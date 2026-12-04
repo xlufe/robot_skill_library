@@ -1,10 +1,8 @@
 """Launch with python -m robot_skill_mcp [--config PATH]."""
 import argparse
 from configparser import ConfigParser
-from contextlib import redirect_stdout
 from functools import wraps
 from pathlib import Path
-import sys
 
 from mcp.server.fastmcp import FastMCP
 
@@ -15,9 +13,11 @@ from .service import SkillService
 def public_tool(method):
     @wraps(method)
     def call(*args, **kwargs):
+        # Do not redirect the global sys.stdout here: MCP stdio transport owns
+        # stdout, and mutating it concurrently would corrupt protocol frames.
+        # Service code does not print to stdout; diagnostics go to stderr via logging.
         try:
-            with redirect_stdout(sys.stderr):
-                return method(*args, **kwargs)
+            return method(*args, **kwargs)
         except SkillNotFoundError:
             code, message = "skill_not_found", "Unknown skill_id"
         except LookupError as exc:

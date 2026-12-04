@@ -1,6 +1,8 @@
 """One service per stdio connection. Only trusted host code supplies backends and skills."""
+from contextvars import ContextVar
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+import threading
 import time
 from typing import Any
 from uuid import uuid4
@@ -34,6 +36,20 @@ class Backend:
     adapter: RobotAdapter | None = None
 
 
+@dataclass
+class ContextEntry:
+    """Context 的生命周期与并发控制。
+
+    lock: 每个 Context 独立的可重入锁，保证同一 Context 的（机器人）动作串行，
+          不同 Context 之间不互相阻塞。
+    closed: 关闭标志，close_context 后拒绝新执行并在执行完成后清理。
+    """
+    executor: "RecordingExecutor"
+    lock: threading.RLock = field(default_factory=threading.RLock)
+    closed: bool = False
+    active_runs: int = 0
+
+
 def unavailable(reason):
     return {"status": "unavailable", "error": {"code": "backend_unavailable", "message": reason}}
 
@@ -45,34 +61,65 @@ def failure(skill_id, exc, ctx):
     return result
 
 
-class RecordingExecutor(SkillExecutor):
-    """All nested workflow dispatches use this executor through SkillContext."""
-    def __init__(self, registry, context):
-        super().__init__(registry, context)
-        self.steps = []
-        self.stack = []
+@dataclass
+class RunRecorder:
+    """单次 run 的独立执行记录。每个 run_id 一个实例，互不共享。"""
+    steps: list[dict[str, Any]] = field(default_factory=list)
+    stack: list[int] = field(default_factory=list)
 
+    def snapshot(self) -> list[dict[str, Any]]:
+        """返回深拷贝快照，防止后续 run 或并发写污染已保存的 Trace。"""
+        return deepcopy(self.steps)
+
+
+# ContextVar 保证同一执行线程内的嵌套调用（复合技能）共享当前 run 的 recorder，
+# 而不同线程/不同 run 自动隔离，无需修改 SkillExecutor 核心算法。
+_current_recorder: ContextVar[RunRecorder | None] = ContextVar(
+    "mcp_current_recorder", default=None
+)
+
+
+class RecordingExecutor(SkillExecutor):
+    """All nested workflow dispatches use this executor through SkillContext.
+
+    steps/stack 不再持有 executor 级共享状态；每次 run 通过 ContextVar 注入
+   独立的 RunRecorder，嵌套调用自动继承，保证父子调用关系与 Trace 隔离。
+    """
     def execute(self, skill_id, inputs=None, context=None, skip_dependency_check=False):
         ctx = context or self.context
-        step = {"index": len(self.steps), "parent": self.stack[-1] if self.stack else None,
-                "skill_id": skill_id, "inputs": encode(inputs or {})}
-        self.steps.append(step)
-        self.stack.append(step["index"])
-        start = time.perf_counter()
+        recorder = _current_recorder.get()
+        token = None
+        if recorder is None:
+            # 兼容直接在 executor 上调用（非 service.run）：创建一次性 recorder
+            recorder = RunRecorder()
+            token = _current_recorder.set(recorder)
         try:
-            meta = self.registry.get(skill_id).metadata
-            if (meta.implementation_type == "controller" or "robot_adapter" in meta.required_state):
-                ctx.require_adapter()
-            if meta.implementation_type == "mock" and (ctx.world_state is None or not ctx.world_state.valid):
-                raise BackendUnavailable("Valid world snapshot unavailable")
-            result = super().execute(skill_id, inputs, ctx, skip_dependency_check)
-        except SkillLibraryError as exc:
-            result = failure(skill_id, exc, ctx)
-            result.execution_time_ms = (time.perf_counter() - start) * 1000
+            step = {
+                "index": len(recorder.steps),
+                "parent": recorder.stack[-1] if recorder.stack else None,
+                "skill_id": skill_id,
+                "inputs": encode(inputs or {}),
+            }
+            recorder.steps.append(step)
+            recorder.stack.append(step["index"])
+            start = time.perf_counter()
+            try:
+                meta = self.registry.get(skill_id).metadata
+                if (meta.implementation_type == "controller" or "robot_adapter" in meta.required_state):
+                    ctx.require_adapter()
+                if meta.implementation_type == "mock" and (ctx.world_state is None or not ctx.world_state.valid):
+                    raise BackendUnavailable("Valid world snapshot unavailable")
+                result = super().execute(skill_id, inputs, ctx, skip_dependency_check)
+            except SkillLibraryError as exc:
+                result = failure(skill_id, exc, ctx)
+                result.execution_time_ms = (time.perf_counter() - start) * 1000
+            finally:
+                recorder.stack.pop()
+            step.update(encode(result.to_dict()))
+            return result
         finally:
-            self.stack.pop()
-        step.update(encode(result.to_dict()))
-        return result
+            if token is not None:
+                _current_recorder.reset(token)
 
 
 def default_registry():
@@ -89,8 +136,11 @@ class SkillService:
         self.registry = default_registry() if registry is None else registry
         self.mode = execution_mode
         self.backend_factory = backend_factory
-        self.contexts = {}
-        self.runs = {}
+        self.contexts: dict[str, ContextEntry] = {}
+        self.runs: dict[str, dict[str, Any]] = {}
+        # 仅保护 contexts/runs 字典的读写（短临界区），不覆盖技能执行，
+        # 避免一个 Context 的锁阻塞其他 Context。
+        self._registry_lock = threading.RLock()
 
     def list_skills(self, domain: str | None = None, level: str | None = None) -> dict[str, Any]:
         """List registered skills. Filter by domain (English or Chinese) and/or L1, L2, L3."""
@@ -112,14 +162,20 @@ class SkillService:
             raise ValidationError("Offline contexts cannot attach a RobotAdapter")
         if self.mode == "mock" and (adapter is None or adapter.source != "mock"):
             raise ValidationError("Test mode requires an explicitly supplied mock adapter")
-        if adapter is not None and any(e.context.robot_adapter is adapter for e in self.contexts.values()):
-            raise ValidationError("Context factory returned a shared adapter")
+        with self._registry_lock:
+            if adapter is not None and any(
+                e.executor.context.robot_adapter is adapter
+                for e in self.contexts.values() if not e.closed
+            ):
+                raise ValidationError("Context factory returned a shared adapter")
         world = deepcopy(backend.world)
         model = adapter.robot_model if adapter is not None else deepcopy(backend.model)
         ctx = OfflineContext(robot_model=model or RobotModel.create_planar_arm(), robot_adapter=adapter,
                              world_state=world, source=adapter.source if adapter else world.source if world else "mock")
         cid = str(uuid4())
-        self.contexts[cid] = RecordingExecutor(self.registry, ctx)
+        entry = ContextEntry(executor=RecordingExecutor(self.registry, ctx))
+        with self._registry_lock:
+            self.contexts[cid] = entry
         # Distinguish an offline computation model from an actually connected robot.
         # A default mock_planar_arm is a model, NOT a connected hardware backend.
         connected = adapter is not None
@@ -143,37 +199,75 @@ class SkillService:
             ),
         }
 
-    def _executor(self, cid):
-        if cid not in self.contexts:
-            raise LookupError("Unknown or closed context_id")
-        return self.contexts[cid]
+    def _entry(self, cid):
+        """Get a live ContextEntry; closed contexts are not usable."""
+        with self._registry_lock:
+            entry = self.contexts.get(cid)
+            if entry is None or entry.closed:
+                raise LookupError("Unknown or closed context_id")
+            return entry
 
     def close_context(self, context_id: str) -> dict[str, Any]:
-        """Release the context and its in-memory run history."""
-        self._executor(context_id)
-        del self.contexts[context_id]
-        self.runs = {rid: record for rid, record in self.runs.items() if record["context_id"] != context_id}
+        """Mark closed, wait for in-flight runs to finish, then purge run history."""
+        with self._registry_lock:
+            entry = self.contexts.get(context_id)
+            if entry is None or entry.closed:
+                raise LookupError("Unknown or closed context_id")
+            entry.closed = True  # reject new executions immediately
+        # Wait for any in-flight run on this context, without holding the
+        # global registry lock (other contexts remain usable).
+        with entry.lock:
+            pass
+        with self._registry_lock:
+            self.contexts.pop(context_id, None)
+            for rid in [rid for rid, rec in self.runs.items()
+                        if rec["context_id"] == context_id]:
+                del self.runs[rid]
         return {"context_id": context_id, "status": "closed"}
 
     def execute_skill(self, skill_id: str, inputs: dict, context_id: str) -> dict[str, Any]:
-        """Execute one registered skill. Read result.status and task outputs; use run_id to inspect nested calls."""
-        executor = self._executor(context_id)
+        """Execute one registered skill. Read result.status and task outputs; use run_id to inspect nested calls.
+
+        Same-context runs are serialized by the context's own lock; different
+        contexts execute independently. Each run owns an isolated RunRecorder.
+        """
+        entry = self._entry(context_id)
+        executor = entry.executor
         rid = str(uuid4())
-        executor.steps = []
+        recorder = RunRecorder()
         started = time.perf_counter()
-        try:
-            meta = self.registry.get(skill_id).metadata
-            params = catalog.parameters(meta)
-            if set(inputs) - params.keys():
-                raise ValidationError("Unknown skill input; consult get_skill_metadata")
-            args = {k: decode(v, params[k]["type_name"]) for k, v in inputs.items()}
-            result = executor.execute(skill_id, args)
-        except (ValueError, TypeError, KeyError, SkillLibraryError) as exc:
-            if not isinstance(exc, SkillLibraryError):
-                exc = ValidationError("Invalid JSON representation of skill input")
-            result = failure(skill_id, exc, executor.context)
-            result.execution_time_ms = (time.perf_counter() - started) * 1000
-            executor.steps.append({"index": 0, "parent": None, "inputs": encode(inputs), **encode(result.to_dict())})
+
+        with entry.lock:
+            # Re-check after acquiring the lock: close_context may have run
+            # while this thread was waiting.
+            with self._registry_lock:
+                if entry.closed or self.contexts.get(context_id) is not entry:
+                    raise LookupError("Context closed while waiting for execution")
+                entry.active_runs += 1
+            try:
+                token = _current_recorder.set(recorder)
+                try:
+                    meta = self.registry.get(skill_id).metadata
+                    params = catalog.parameters(meta)
+                    if set(inputs) - params.keys():
+                        raise ValidationError("Unknown skill input; consult get_skill_metadata")
+                    args = {k: decode(v, params[k]["type_name"]) for k, v in inputs.items()}
+                    result = executor.execute(skill_id, args)
+                except (ValueError, TypeError, KeyError, SkillLibraryError) as exc:
+                    if not isinstance(exc, SkillLibraryError):
+                        exc = ValidationError("Invalid JSON representation of skill input")
+                    result = failure(skill_id, exc, executor.context)
+                    result.execution_time_ms = (time.perf_counter() - started) * 1000
+                    recorder.steps.append({
+                        "index": 0, "parent": None, "inputs": encode(inputs),
+                        **encode(result.to_dict()),
+                    })
+                finally:
+                    _current_recorder.reset(token)
+            finally:
+                with self._registry_lock:
+                    entry.active_runs -= 1
+
         payload = encode(result.to_dict())
         error = None
         if not result.success:
@@ -182,12 +276,18 @@ class SkillService:
                      "ValidationError": "validation_error", "ConfigurationError": "configuration_error"}
             error = {"code": codes.get(result.error_type, "execution_failed"),
                      "message": payload["error"] or result.status.value}
-        self.runs[rid] = {"context_id": context_id, "run_id": rid, "steps": executor.steps}
+        # Store an independent snapshot; future runs cannot mutate this trace.
+        with self._registry_lock:
+            if not entry.closed:
+                self.runs[rid] = {
+                    "context_id": context_id, "run_id": rid,
+                    "steps": recorder.snapshot(),
+                }
         return {"run_id": rid, "context_id": context_id, "result": payload, "error": error}
 
     def get_robot_state(self, context_id: str) -> dict[str, Any]:
         """Read observed robot state, including pose, gripper and capabilities; unavailable without evidence."""
-        ctx = self._executor(context_id).context
+        ctx = self._entry(context_id).executor.context
         if ctx.robot_adapter is not None:
             state = ctx.robot_adapter.get_robot_state()
         elif ctx.world_state is not None and ctx.world_state.valid:
@@ -200,7 +300,7 @@ class SkillService:
 
     def get_world_state(self, context_id: str) -> dict[str, Any]:
         """Read observed world objects and their frame, size, pose, source and observation timestamp."""
-        ctx = self._executor(context_id).context
+        ctx = self._entry(context_id).executor.context
         world = ctx.world_state
         if world is None or not world.valid:
             return unavailable("No valid world snapshot")
@@ -213,6 +313,8 @@ class SkillService:
 
     def get_execution_trace(self, run_id: str) -> dict[str, Any]:
         """Return snapshots of each actual executor call in start order, with parent indexes and provenance."""
-        if run_id not in self.runs:
-            raise LookupError("Unknown run_id or context closed")
-        return deepcopy(self.runs[run_id])
+        with self._registry_lock:
+            record = self.runs.get(run_id)
+            if record is None:
+                raise LookupError("Unknown run_id or context closed")
+            return deepcopy(record)

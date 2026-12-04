@@ -16,7 +16,7 @@ python -m pip install -e '.[mcp]'      # 安装 mcp>=1.26,<2
 验证安装：
 
 ```bash
-python -c "import mcp; print(mcp.__version__)"
+python -c "from mcp import ClientSession, StdioServerParameters; print('MCP client ready')"
 ```
 
 ## 2. 启动 Server
