@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robot-skill-library"
+version = "0.1.0"
+description = "面向具身智能 Agent 的分层机器人技能库（第一阶段：基础运行框架，无 LLM）"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "PyYAML>=6.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["core*", "skills*", "common*", "runtime*", "workflows*", "examples*", "robot_skill_mcp*"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.26,<2"]
+
+[project.scripts]
+robot-skill-mcp = "robot_skill_mcp.__main__:main"
+
+[tool.setuptools.package-data]
+robot_skill_mcp = ["server.ini"]
