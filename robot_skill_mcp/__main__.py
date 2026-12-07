@@ -7,7 +7,25 @@ from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 
 from core import SkillNotFoundError, ValidationError
+from core.exceptions import SkillLibraryError, error_code_for, is_recoverable
 from .service import SkillService
+
+
+def _tool_error(exc: BaseException, legacy_code: str) -> dict:
+    """把工具级异常转换为统一结构化错误对象。"""
+    details = dict(getattr(exc, "details", {}) or {})
+    skill_id = details.get("skill_id") or ""
+    return {
+        "status": "error",
+        "error": {
+            "error_code": error_code_for(exc) if isinstance(exc, SkillLibraryError) else "INTERNAL_ERROR",
+            "message": str(exc) or "Tool call failed",
+            "details": details,
+            "skill_id": str(skill_id),
+            "recoverable": is_recoverable(exc),
+            "code": legacy_code,
+        },
+    }
 
 
 def public_tool(method):
@@ -18,21 +36,26 @@ def public_tool(method):
         # Service code does not print to stdout; diagnostics go to stderr via logging.
         try:
             return method(*args, **kwargs)
-        except SkillNotFoundError:
-            code, message = "skill_not_found", "Unknown skill_id"
+        except SkillNotFoundError as exc:
+            return _tool_error(exc, "skill_not_found")
         except LookupError as exc:
-            code, message = "not_found", str(exc)
+            return _tool_error(exc, "not_found")
         except (ValueError, ValidationError) as exc:
-            code, message = "validation_error", str(exc)
-        except Exception:
-            code, message = "internal_error", "Tool call failed"
-        return {"status": "error", "error": {"code": code, "message": message}}
+            return _tool_error(exc, "validation_error")
+        except Exception as exc:  # noqa: BLE001
+            return _tool_error(exc, "internal_error")
     return call
 
 
 def build_server(service):
     server = FastMCP("Robot Skill Library", log_level="WARNING", instructions=(
-        "Discover skill contracts via get_skill_metadata (agent_contract) before calling. "
+        "Discover skills via search_skills/list_skills, then call get_skill_metadata before executing. "
+        "METADATA READ POLICY: prefer get_skill_metadata(mode='compact') first; it gives the short "
+        "function, input/output summary, scope and required calling constraints. Read "
+        "get_skill_metadata(mode='full') only when compact information is insufficient (you need the "
+        "math formula, algorithm notes, full parameter contract or examples). Do not repeatedly read "
+        "the full description of a skill you already fetched in this context; reuse the information "
+        "you already have. "
         "Create a context and reuse it for related calls. "
         "PROVENANCE RULE: result.provenance is the authoritative record of execution origin "
         "(execution_source, observation_source, adapter_source, validation_environment, execution_mode). "

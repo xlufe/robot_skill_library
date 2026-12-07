@@ -137,9 +137,16 @@ class TestPlanningLimits(P1Base):
                 self.assertTrue(self.model.within_limits(result.outputs["joint_positions"]))
 
     def test_empty_constraints_respect_locked_model_joints(self):
-        self.model.joint_lower[:] = 0
-        self.model.joint_upper[:] = 0
-        result = self.executor.execute("planning.solve_constrained_ik", {
+        # V9.2 §3.4：模型数组只读，不能用原地写入锁定关节；改用显式构造。
+        locked = RobotModel.create_planar_arm(
+            joint_lower=[0.0, 0.0, 0.0], joint_upper=[0.0, 0.0, 0.0])
+        adapter = MockRobotAdapter(locked)
+        context = SkillContext(
+            robot_adapter=adapter, robot_model=locked,
+            world_state=self.world, source="mock",
+        )
+        executor = SkillExecutor(self.registry, context)
+        result = executor.execute("planning.solve_constrained_ik", {
             "target_pose": Pose([0.5, 0.2, 0]), "constraints": PlanningConstraints(),
         })
         self.assertFalse(result.success)

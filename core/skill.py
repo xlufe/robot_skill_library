@@ -15,7 +15,7 @@ import yaml
 
 from .exceptions import ValidationError, ExecutionError
 from .skill_result import ExecutionStatus, SkillResult, VerificationInfo, Provenance
-from .types import JointVector, PlanningConstraints, Pose, Trajectory
+from .types import JointVector, PlanningConstraints, Pose, RobotModel, Trajectory
 
 
 class SkillCategory(str, Enum):
@@ -106,6 +106,11 @@ class SkillMetadata:
     frame_requirement: str = ""
     unsupported_conditions: tuple[str, ...] = ()
     success_criteria: tuple[str, ...] = ()
+    # 完整 Metadata（full 模式）字段：数学公式、算法说明、异常清单、调用示例
+    math_formula: str = ""
+    algorithm: str = ""
+    exceptions: tuple[str, ...] = ()
+    examples: tuple[dict[str, Any], ...] = ()
 
     def __post_init__(self) -> None:
         if isinstance(self.category, str):
@@ -170,6 +175,22 @@ class SkillMetadata:
             setattr(self, field_name, tuple(value))
         if not isinstance(self.frame_requirement, str):
             raise ValidationError("frame_requirement 必须为字符串")
+        for field_name in ("math_formula", "algorithm"):
+            if not isinstance(getattr(self, field_name), str):
+                raise ValidationError(f"{field_name} 必须为字符串")
+        for field in ("exceptions",):
+            value = getattr(self, field)
+            if not isinstance(value, (tuple, list)) or any(
+                not isinstance(item, str) or not item.strip() for item in value
+            ):
+                raise ValidationError(f"{field} 必须为非空字符串列表")
+            setattr(self, field, tuple(value))
+        examples = self.examples
+        if not isinstance(examples, (tuple, list)) or any(
+            not isinstance(item, dict) or not item for item in examples
+        ):
+            raise ValidationError("examples 必须为非空字典列表")
+        self.examples = tuple(examples)
 
         names = set()
         for spec in self.parameter_specs:
@@ -208,6 +229,10 @@ class SkillMetadata:
             "frame_requirement": self.frame_requirement,
             "unsupported_conditions": list(self.unsupported_conditions),
             "success_criteria": list(self.success_criteria),
+            "math_formula": self.math_formula,
+            "algorithm": self.algorithm,
+            "exceptions": list(self.exceptions),
+            "examples": [dict(item) for item in self.examples],
         }
 
     @classmethod
@@ -218,9 +243,12 @@ class SkillMetadata:
                 SkillParameter(**spec) if isinstance(spec, dict) else spec
                 for spec in fields.get("parameter_specs", ())
             )
-            for key in ("required_state", "preconditions", "postconditions", "tags"):
+            for key in ("required_state", "preconditions", "postconditions", "tags",
+                        "exceptions"):
                 if key in fields:
                     fields[key] = tuple(fields[key])
+            if "examples" in fields:
+                fields["examples"] = tuple(dict(item) for item in fields["examples"])
             meta = cls(**fields)
         except TypeError as exc:
             raise ValidationError("技能元数据字段不合法", detail=str(exc)) from exc
@@ -270,7 +298,8 @@ class BaseSkill(ABC):
         "float": (int, float, np.integer, np.floating), "bool": (bool, np.bool_),
         "str": str, "dict": dict, "list": list, "tuple": tuple,
         "Pose": Pose, "JointVector": JointVector, "Trajectory": Trajectory,
-        "PlanningConstraints": PlanningConstraints, "np.ndarray": np.ndarray,
+        "PlanningConstraints": PlanningConstraints, "RobotModel": RobotModel,
+        "np.ndarray": np.ndarray,
         "numpy.ndarray": np.ndarray, "ndarray": np.ndarray,
     }
 
@@ -321,7 +350,8 @@ class BaseSkill(ABC):
                 arr = np.asarray(value.values if isinstance(value, JointVector) else value)
                 lo, hi = spec.value_range
                 if arr.dtype.kind not in "iuf" or not np.all(np.isfinite(arr) & (arr >= lo) & (arr <= hi)):
-                    raise ValidationError("输入数值超出范围", name=name, value_range=spec.value_range, unit=spec.unit)
+                    raise ValidationError("输入数值超出范围", name=name, value_range=spec.value_range,
+                                          unit=spec.unit, error_code="OUT_OF_RANGE")
         for name, type_name in self.metadata.inputs.items():
             if name in declared:
                 continue

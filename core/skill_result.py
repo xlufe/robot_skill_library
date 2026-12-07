@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-from .exceptions import SkillLibraryError
+from .exceptions import SkillLibraryError, error_code_for, is_recoverable
 
 
 class ExecutionStatus(str, Enum):
@@ -78,6 +78,9 @@ class SkillResult:
     outputs: dict[str, Any] = field(default_factory=dict)
     error: str = ""
     error_type: str = ""
+    error_code: str = ""
+    error_details: dict[str, Any] = field(default_factory=dict)
+    recoverable: bool = False
     execution_time_ms: float = 0.0
     verification: VerificationInfo | None = None
     source: str = "mock"
@@ -99,9 +102,20 @@ class SkillResult:
 
     @classmethod
     def failure(cls, skill_id: str, exc: BaseException, source: str = "mock") -> "SkillResult":
+        """由异常构造失败结果，并提取统一错误码 / details / recoverable。
+
+        异常可在 details 中显式覆盖 ``error_code``（例如既有 ValidationError
+        路径把“数值越界”标为 OUT_OF_RANGE），未覆盖时按异常类映射。
+        """
+        details = dict(getattr(exc, "details", {}) or {})
+        explicit_code = details.pop("error_code", None)
+        explicit_recoverable = details.pop("recoverable", None)
+        code = explicit_code if isinstance(explicit_code, str) and explicit_code else error_code_for(exc)
+        recoverable = bool(explicit_recoverable) if explicit_recoverable is not None else is_recoverable(exc)
         return cls(
             skill_id=skill_id, status=ExecutionStatus.FAILED,
             error=str(exc), error_type=type(exc).__name__, source=source,
+            error_code=code, error_details=details, recoverable=recoverable,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -111,6 +125,9 @@ class SkillResult:
             "outputs": self.outputs,
             "error": self.error,
             "error_type": self.error_type,
+            "error_code": self.error_code,
+            "error_details": dict(self.error_details),
+            "recoverable": self.recoverable,
             "execution_time_ms": self.execution_time_ms,
             "verification": None if self.verification is None else {
                 "passed": self.verification.passed,

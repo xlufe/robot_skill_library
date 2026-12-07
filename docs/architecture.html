@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Skill Library — 架构与用途</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --text: #334155;
+    --muted: #64748b;
+    --line: #dbe3ec;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --blue: #2563eb;
+    --amber: #d97706;
+    --violet: #4338ca;
+    --teal: #0f766e;
+    --cyan: #0e7490;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    line-height: 1.6;
+  }
+  main { max-width: 1800px; margin: 0 auto; padding: 40px 32px 56px; }
+  header { max-width: 1180px; margin-bottom: 26px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--blue); font-weight: 700;
+  }
+  .eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--blue); border-radius: 2px; }
+  h1 { margin: 10px 0 8px; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.2; color: var(--ink); letter-spacing: .2px; }
+  .lead { margin: 0; max-width: 980px; font-size: 16px; color: var(--text); }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 14px; font-size: 12.5px; color: var(--text); font-weight: 600;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+  .dot.blue { background: var(--blue); }
+  .dot.amber { background: var(--amber); }
+  .dot.muted { background: #94a3b8; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(15,23,42,.06);
+  }
+  .diagram { padding: 14px; overflow: auto; margin-bottom: 26px; }
+  .diagram img { display: block; width: 100%; height: auto; border-radius: 10px; }
+
+  .grid { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 24px; margin-bottom: 26px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+  .card-pad { padding: 26px 28px; }
+  h2 { margin: 0 0 16px; font-size: 20px; color: var(--ink); letter-spacing: .2px; }
+  h2 .sub { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 8px; letter-spacing: 0; }
+
+  .uses { list-style: none; margin: 0; padding: 0; display: grid; gap: 15px; }
+  .uses li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; }
+  .num {
+    width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+    background: #eff6ff; color: var(--blue); font-weight: 800; font-size: 13px;
+    border: 1px solid #bfdbfe;
+  }
+  .uses b { display: block; color: var(--ink); font-size: 14.5px; margin-bottom: 2px; }
+  .uses span { font-size: 13px; color: var(--text); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
+  th { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { white-space: nowrap; font-weight: 700; color: var(--ink); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .tag.l1 { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+  .tag.l2 { background: #ecfdf5; color: #0f766e; border: 1px solid #99f6e4; }
+  .tag.l3 { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+  .tag.core { background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; }
+
+  .flow-card { padding: 26px 28px; }
+  .flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: stretch; }
+  @media (max-width: 1200px) { .flow { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 720px) { .flow { grid-template-columns: 1fr; } }
+  .step {
+    position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 12px;
+    background: linear-gradient(180deg, #ffffff, #fbfdff);
+  }
+  .step .idx { font-size: 11px; font-weight: 800; color: var(--blue); letter-spacing: .1em; }
+  .step b { display: block; margin: 4px 0 3px; color: var(--ink); font-size: 14px; }
+  .step small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+  .step::after {
+    content: "→"; position: absolute; right: -13px; top: 50%; transform: translateY(-50%);
+    color: #94a3b8; font-size: 16px; font-weight: 700;
+  }
+  .step:last-child::after { content: none; }
+  @media (max-width: 1200px) { .step::after { content: none; } }
+
+  .boundary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 4px; }
+  @media (max-width: 900px) { .boundary { grid-template-columns: 1fr; } }
+  .boundary div { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fbfdff; }
+  .boundary b { display: block; color: var(--ink); font-size: 13.5px; margin-bottom: 4px; }
+  .boundary span { font-size: 12.5px; color: var(--text); }
+
+  footer { margin-top: 28px; color: var(--muted); font-size: 12px; }
+  code { font-family: "Cascadia Code", Consolas, monospace; font-size: .92em; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">robot_skill_library · v0.1.0</div>
+    <h1>面向具身智能 Agent 的分层机器人技能库</h1>
+    <p class="lead">
+      把机器人能力拆成可检索、可组合、可验证的技能。LLM Agent 或 Python 程序通过统一契约发现技能、读取参数、执行任务，
+      并拿到带来源标记的结果——同一套技能同时服务代码调用与 Agent 工具调用。
+    </p>
+    <div class="badges">
+      <span class="badge"><span class="dot blue"></span>46 个已注册技能 · L1 24 / L2 19 / L3 3</span>
+      <span class="badge"><span class="dot"></span>9 个 MCP 工具</span>
+      <span class="badge"><span class="dot amber"></span>Mock + 数值计算已验证</span>
+      <span class="badge"><span class="dot muted"></span>MuJoCo / 真机为预留接入位</span>
+    </div>
+  </header>
+
+  <section class="card diagram">
+    <img src="architecture.svg" alt="Robot Skill Library 分层架构图：调用方、MCP/Python 接口、编排层、L3/L2/L1 技能层、RobotAdapter 适配层与 core 契约层">
+  </section>
+
+  <section class="grid">
+    <article class="card card-pad">
+      <h2>用途：它解决什么问题</h2>
+      <ul class="uses">
+        <li>
+          <span class="num">01</span>
+          <div><b>统一调用面</b><span>同一套技能既能被 Python 直接调用，也能被 LLM 通过 MCP 发现、读契约并调用，避免为 Agent 另写一套接口。</span></div>
+        </li>
+        <li>
+          <span class="num">02</span>
+          <div><b>分层复用</b><span>L1 数值计算由工程师保证正确；L2 提供原子能力；L3 组合程序可被 LLM 生成、验证后注册复用。</span></div>
+        </li>
+        <li>
+          <span class="num">03</span>
+          <div><b>可验证、可追溯</b><span>每次执行返回 <code>SkillResult</code>，通过 <code>Provenance</code> 区分计算 / Mock / 仿真 / 硬件来源，不把模拟结果冒充真机执行。</span></div>
+        </li>
+        <li>
+          <span class="num">04</span>
+          <div><b>可扩展适配</b><span><code>RobotAdapter</code> 协议隔离厂商 SDK。当前实现 Mock 与任务级模拟，MuJoCo 与真实机械臂作为接入位保留。</span></div>
+        </li>
+      </ul>
+    </article>
+
+    <article class="card card-pad">
+      <h2>分层职责 <span class="sub">自上而下的调用与依赖</span></h2>
+      <table>
+        <thead>
+          <tr><th>层级</th><th>组成</th><th>职责</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>调用方</td><td>LLM Agent / Python 程序</td><td>通过 MCP 或 Python API 发起任务</td></tr>
+          <tr><td>接口层</td><td>MCP Server（9 tools）· Python API</td><td>工具协议、参数编解码、错误码结构化</td></tr>
+          <tr><td>编排层</td><td>SkillService · SkillExecutor · SkillRegistry</td><td>Context 隔离、校验、依赖检查、检索、调用轨迹</td></tr>
+          <tr><td><span class="tag l3">L3</span></td><td>3 个组合工作流</td><td>Pick-and-Place、Cube Lift、Cube Stack 基线</td></tr>
+          <tr><td><span class="tag l2">L2</span></td><td>感知 / 决策 / 规划 / 执行 / 反馈 · 19 个</td><td>可独立调用的原子机器人能力</td></tr>
+          <tr><td><span class="tag l1">L1</span></td><td>数学 / 几何 / 运动学 / 验证 · 24 个</td><td>可靠的基础计算；动力学仅保留接口</td></tr>
+          <tr><td>适配层</td><td>RobotAdapter → Mock / MuJoCo / 真机</td><td>动作执行与状态观察；当前 Mock 已实现</td></tr>
+          <tr><td><span class="tag core">core</span></td><td>types · states · skill · skill_result · exceptions</td><td>全局数据契约、技能元数据与异常体系</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </section>
+
+  <section class="card flow-card">
+    <h2>一次技能调用如何流转 <span class="sub">以 execute_skill 为例</span></h2>
+    <div class="flow">
+      <div class="step"><span class="idx">01 CALLER</span><b>调用方</b><small>LLM Agent 发 MCP 工具调用，或 Python 直接调用 executor</small></div>
+      <div class="step"><span class="idx">02 INTERFACE</span><b>接口层</b><small>校验 JSON 参数与技能输入契约，分配 context_id</small></div>
+      <div class="step"><span class="idx">03 ORCHESTRATE</span><b>编排层</b><small>Registry 查找技能并检查依赖；Executor 计时、日志、异常归一</small></div>
+      <div class="step"><span class="idx">04 SKILLS</span><b>技能层</b><small>L3 组合程序按需调用 L2 原子技能与 L1 基础计算</small></div>
+      <div class="step"><span class="idx">05 ADAPTER</span><b>适配层</b><small>通过 RobotAdapter 执行动作、读取机器人 / 场景观察</small></div>
+      <div class="step"><span class="idx">06 RESULT</span><b>返回</b><small>SkillResult + Provenance + 嵌套调用 Trace，统一编码返回</small></div>
+    </div>
+  </section>
+
+  <section class="card card-pad" style="margin-top:26px;">
+    <h2>当前边界 <span class="sub">明确区分已实现与预留</span></h2>
+    <div class="boundary">
+      <div><b>已实现并测试</b><span>L1 数值计算、Mock 机器人状态模拟、L2/L3 技能、MCP 协议与并发、46 个技能注册。</span></div>
+      <div><b>仅 Mock 验证</b><span>抓取附着、物体移动与释放落位、任务级状态模拟；不等同于物理仿真或真机动作。</span></div>
+      <div><b>预留未实现</b><span>MuJoCo 物理仿真、真实硬件适配、动力学算法、力控与碰撞检测。</span></div>
+    </div>
+  </section>
+
+  <footer>
+    来源：<code>robot_skill_library</code> 当前工作区 · 统计口径：<code>examples/_setup.py</code> 的 <code>ALL_CLASSES</code> 与 <code>robot_skill_mcp/__main__.py</code> · 图文件：<code>docs/architecture.svg</code>
+  </footer>
+</main>
+</body>
+</html>

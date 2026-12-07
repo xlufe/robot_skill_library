@@ -1,0 +1,5 @@
+# 实验侧依赖（技能库本身依赖见项目根 pyproject.toml）
+mcp>=1.26,<2
+openai>=2.0
+numpy>=1.24
+PyYAML>=6.0

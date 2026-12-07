@@ -19,6 +19,16 @@ Cube Lift、Pick-and-Place 和 Cube Stack 保留为组合示例、集成测试�
 - 仿真平台规划为 MuJoCo，具体环境与任务由用户提供后接入；当前全部结果 `source=mock`。
 - 目标机器人由用户提供后建立具体 RobotModel，当前使用平面测试模型。
 
+## Common 算法与 MCP 检索接口扩展（第三批）
+- Common L1 技能 12 → **24**：新增 SE(3) 组合/求逆/转换 6 个、数值验证 6 个；
+  `normalize_vector`/`transform_points` 支持单条与批量 Shape 兼容（批量调用把 N 次
+  MCP 往返降为 1 次）。
+- `search_skills` 支持 skill_id/name/description/tags 加权检索、category 筛选、
+  相关性排序与 top_k，空 query 不返回全部技能、无匹配明确返回空结果。
+- `get_skill_metadata` 新增 compact/full 双模式；错误返回统一为 7 类 `error_code`
+  （含 message/details/skill_id/recoverable）。
+- 性能与接口对比见 `docs/Common算法与MCP接口优化报告.md`，测试结果见 `docs/测试报告.md`。
+
 ## 快速开始
 ```bash
 cd robot_skill_library

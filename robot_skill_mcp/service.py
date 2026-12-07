@@ -8,7 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 from core import RobotModel, SkillResult, ValidationError, WorldState
-from core.exceptions import SkillLibraryError
+from core.exceptions import SkillLibraryError, error_code_for, is_recoverable
 from examples._setup import ALL_CLASSES
 from runtime import SkillContext, SkillExecutor, SkillRegistry
 from runtime.interfaces import RobotAdapter
@@ -19,6 +19,10 @@ from .codec import decode, encode
 
 class BackendUnavailable(SkillLibraryError):
     """This operation needs an observation or action backend."""
+
+    # offline 模式下机器人动作属于“当前环境不支持该操作”，而不是输入错误
+    error_code = "UNSUPPORTED_OPERATION"
+    recoverable = False
 
 
 class OfflineContext(SkillContext):
@@ -146,13 +150,18 @@ class SkillService:
         """List registered skills. Filter by domain (English or Chinese) and/or L1, L2, L3."""
         return {"skills": [catalog.summary(m) for m in catalog.select(self.registry, domain, level)]}
 
-    def search_skills(self, query: str, domain: str | None = None) -> dict[str, Any]:
-        """Rank registered skills by words in the name, identifier, description, scope and tags."""
-        return {"skills": catalog.search(self.registry, query, domain)}
+    def search_skills(self, query: str | None = None, category: str | None = None,
+                      top_k: int = 10, domain: str | None = None) -> dict[str, Any]:
+        """Rank skills by relevance over skill_id/name/description/tags; filter by category; top_k.
 
-    def get_skill_metadata(self, skill_id: str) -> dict[str, Any]:
-        """Read a skill's wire parameters, units, dependencies, constraints and call example."""
-        return catalog.describe(self.registry, skill_id)
+        query 为空时：有 category 则只按 category 过滤（category_only），否则明确报错，
+        不会默认返回全部技能；无匹配时返回空 skills 与 match_mode='no_match'。
+        """
+        return catalog.search(self.registry, query, category=category or domain, top_k=top_k)
+
+    def get_skill_metadata(self, skill_id: str, mode: str = "full") -> dict[str, Any]:
+        """Read one skill contract. mode='full' (default) or 'compact' (short read)."""
+        return catalog.describe(self.registry, skill_id, mode=mode)
 
     def create_context(self) -> dict[str, Any]:
         """Allocate isolated working state. Use the returned ID for subsequent calls."""
@@ -271,11 +280,19 @@ class SkillService:
         payload = encode(result.to_dict())
         error = None
         if not result.success:
+            # 兼容字段 code 保留旧值；error_code 为统一错误码规范（7 类之一）
             codes = {"BackendUnavailable": "backend_unavailable", "SkillNotFoundError": "skill_not_found",
                      "DependencyError": "missing_dependency", "MissingSkillDependency": "missing_dependency",
                      "ValidationError": "validation_error", "ConfigurationError": "configuration_error"}
-            error = {"code": codes.get(result.error_type, "execution_failed"),
-                     "message": payload["error"] or result.status.value}
+            legacy_code = codes.get(result.error_type, "execution_failed")
+            error = {
+                "error_code": result.error_code or "INTERNAL_ERROR",
+                "message": payload["error"] or result.status.value,
+                "details": dict(result.error_details or {}),
+                "skill_id": skill_id,
+                "recoverable": bool(result.recoverable),
+                "code": legacy_code,
+            }
         # Store an independent snapshot; future runs cannot mutate this trace.
         with self._registry_lock:
             if not entry.closed:

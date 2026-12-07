@@ -1,7 +1,92 @@
 # common — 公共计算基础
 
-一些基础计算能力同时服务多个能力域，不强制归属某一技能类别，集中于此模块。
-优先复用 NumPy、SciPy、Pinocchio、PyRoki、MoveIt 等成熟库中适用算法，不重复实现复杂求解器。
-算法实现尽可能与具体机器人任务解耦。
+状态：**已实现**。第一批数学/几何基础算法（7 个）+ 第二批运动学算法（5 个）+
+SE(3)/批量/数值验证扩展（12 个），共 **24 个已注册 L1 技能**：
+数学 3、几何 10、运动学 5、数值验证 6。实现遵循 NumPy 原生数值计算，不重复实现
+成熟求解器；算法输入契约集中在 `common/_validation.py`，全部技能的元数据通过
+`robot_skill_mcp.catalog` 暴露为 MCP `agent_contract`（full）与 compact 精简视图。
 
-> 状态：骨架，待实现
+## 统一约定（与 ROS 2 tf2 / Eigen / SciPy 对齐）
+
+| 项 | 约定 | 参考 |
+|---|---|---|
+| 坐标系 | 右手系，世界系 Z 向上 | `core.types.COORDINATE_CONVENTIONS` |
+| 长度 / 角度 | m / rad | 同上 |
+| 四元数 | `(x, y, z, w)` scalar-last，单位范数；`q` 与 `-q` 等价 | Eigen `Quaterniond.coeffs()`、SciPy `Rotation.as_quat()`、ROS 2 tf2 |
+| 齐次变换 | `T = [[R, t], [0, 0, 0, 1]] ∈ SE(3)`，`R ∈ SO(3)`，`t ∈ R³ (m)` | ROS 2 `geometry_msgs/TransformStamped` |
+| 变换方向 | `T_target_source`（parent ← child）：`p_target = R·p_source + t` | ROS 2 tf2（`header.frame_id`=target、`child_frame_id`=source） |
+| 数组 | `numpy.ndarray`，float，拒绝 NaN/Inf；形状在元数据中声明 | — |
+| 空输入 | 数学上无意义的空数组一律拒绝（如空点集、空向量、空变换链） | — |
+
+## 技能清单（24）
+
+### 数学（`common.math.*`，3）
+
+| skill_id | 数学 | 输入 | 输出 |
+|---|---|---|---|
+| `common.math.normalize_vector` | `v̂ = v/‖v‖₂` | `(D,)` 或 `(N,D)` 非零有限向量 | 同形单位向量 + 标量/`(N,)` 范数 |
+| `common.math.transform_points` | `p_t = R·p_s + t` | `(4,4)` SE(3) + `(3,)` 或 `(N,3)` 点 | 同秩变换后点 |
+| `common.math.interpolate_segment` | `p(t)=(1−t)a+t·b`，`t=i/(steps−1)` | 两个 `(D,)` 端点 + `steps≥2` | `(steps,D)` 含首尾 |
+
+### 几何（`common.geometry.*`，10）
+
+| skill_id | 数学 | 输入 → 输出 |
+|---|---|---|
+| `rotmat_to_quat` | Shepperd 四分支法 | `(3,3)` SO(3) → `(4,)` 单位四元数 |
+| `quat_to_rotmat` | `R(q)=I+2w[q]×+2[q]×²` | `(4,)` 非零四元数 → `(3,3)` SO(3) |
+| `decompose_transform` | `T → (t, q)` | `(4,4)` SE(3) → `(3,)` + `(4,)` |
+| `coordinate_transform` | `p_target=R·p_source+t` | `(3,)` 点 + `Pose` → `(3,)` |
+| `pose_compose` | `T_A_C = T_A_B·T_B_C` | 两个 `Pose` → `Pose` |
+| `pose_inverse` | `T⁻¹=[[Rᵀ,−Rᵀt],[0,1]]` | `Pose` → `Pose`（可选 `source_frame` 标签） |
+| `transform_compose` | `result=T_n@…@T_1`（链式） | `(4,4)` 或 `(N,4,4)`，`1≤N≤256` → `(4,4)` |
+| `transform_inverse` | `T⁻¹=[[Rᵀ,−Rᵀt],[0,1]]` | `(4,4)` → `(4,4)` |
+| `pose_to_transform` | `T=[[R(q),p],[0,1]]` | `Pose` → `(4,4)` |
+| `transform_to_pose` | `p=T[:3,3]`，`q=rotmat_to_quat(R)` | `(4,4)` → `Pose`（可选 `frame_id` 标签） |
+
+### 运动学（`common.kinematics.*`，5）
+
+| skill_id | 数学 | 输入 → 输出 |
+|---|---|---|
+| `forward_kinematics` | 平面累计角 FK | `(dof,)` → `Pose`（base） |
+| `inverse_kinematics` | DLS `Δq=(JᵀJ+λI)⁻¹Jᵀe` + 多起点 | `Pose` → `(dof,)` + status |
+| `compute_jacobian` | `J_i=ẑ×(p_end−p_i)` | `(dof,)` → `(3,dof)` |
+| `check_joint_limits` | `within=all(|clip(q)−q|≤tol)` | `(dof,)` → `bool` + 裁剪值 |
+| `check_reachability` | position-only IK 是否收敛 | `Pose` → `bool` + 关节角 + status |
+
+### 数值验证（`common.verification.*`，6）
+
+| skill_id | 验证内容 | 输入 → 输出 |
+|---|---|---|
+| `rotation_matrix_validity` | SO(3)：形状/有限/正交/det=+1 | `(3,3)` → `valid` 等 7 字段 |
+| `quaternion_validity` | 四元数：形状/有限/非零/单位范数 | `(4,)` → `valid` 等 7 字段 |
+| `transform_inverse_consistency` | SE(3) 逆一致性 `T·T⁻¹` | `(4,4)` → `consistent`/误差/`inverse` |
+| `pose_error` | 位置误差 + 相对旋转角 | 两个 `Pose` → 误差/判定/`relative_pose` |
+| `fk_ik_residual` | FK(q) 相对目标位姿残差 | `(dof,)` + `Pose` → 残差/判定/`fk_pose` |
+| `jacobian_numerical_verification` | 解析 J vs FK 中心差分 | `(dof,)` → `matches`/误差/两个 J |
+
+## 批量与单条兼容（Shape 契约）
+
+- `normalize_vector`：`(D,)` → 标量范数；`(N,D)` → `(N,)` 范数。批量中任一行
+  范数 ≤ `eps` 时整批拒绝，`error_details.invalid_rows` 给出索引。
+- `transform_points`：`(3,)` → `(3,)`；`(N,3)` → `(N,3)`，输出保持输入秩。
+- 批量调用把 N 次 MCP 往返降为 1 次（见 `docs/benchmark_common_skills.json`）。
+
+## 错误与否定判定
+
+- 统一错误码（MCP `error.error_code`）：`VALIDATION_ERROR` / `UNSUPPORTED_OPERATION` /
+  `OUT_OF_RANGE` / `UNREACHABLE` / `NUMERICAL_FAILURE` / `DEPENDENCY_ERROR` /
+  `INTERNAL_ERROR`；错误对象含 `error_code/message/details/skill_id/recoverable`。
+- 限定型技能（关节限位、可达性）与验证技能的否定结果**不**是执行失败：
+  `status=success`，判定结果在 outputs（如 `within_limits`、`valid=false`）。
+- 验证技能 `strict=True` 时数值不一致升级为 `NUMERICAL_FAILURE`。
+
+## 测试
+
+- `tests/unit/test_common_math.py`、`test_common_vectors.py`、`test_common_batch.py`
+  — 数学/向量/批量 Shape 契约与边界
+- `tests/unit/test_common_geometry.py`、`test_common_se3.py` — 旋转/SE(3) 组合、求逆、转换
+- `tests/unit/test_common_kinematics.py`、`test_ik_position_only.py` — 运动学
+- `tests/unit/test_common_verification.py` — 6 个数值验证技能
+- `tests/unit/test_error_codes.py` — 7 类错误码与错误对象结构
+- `tests/integration/test_common_contract.py` — 24 个技能的 MCP `agent_contract`/
+  full Metadata 完整性

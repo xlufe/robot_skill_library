@@ -144,6 +144,20 @@ class MCPProtocolTest(unittest.IsolatedAsyncioTestCase):
             await call(session, "close_context", {"context_id": cid}, self)
         await with_session(check)
 
+    async def test_08_instructions_prefer_compact_metadata(self):
+        """Server instructions 必须指导 Client 优先 compact、必要时 full、避免重复读取。"""
+        async def check(session, init):
+            instructions = (getattr(init, "instructions", "") or "")
+            lowered = instructions.lower()
+            self.assertTrue(lowered, "server instructions 不应为空")
+            self.assertIn("prefer get_skill_metadata(mode='compact')", lowered)
+            self.assertIn("get_skill_metadata(mode='full')", lowered)
+            self.assertTrue(
+                any(phrase in lowered for phrase in (
+                    "do not repeatedly read", "do not re-read", "reuse the information")),
+                instructions)
+        await with_session(check)
+
     async def test_07_stdout_not_polluted_by_logs(self):
         """普通日志必须走 stderr；stdout 只承载 MCP 协议帧。"""
         params = server_params()

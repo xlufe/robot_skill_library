@@ -1,0 +1,135 @@
+{
+  "generated_at": "2026-12-05 12:14:06",
+  "mcp": {
+    "server": "Robot Skill Library",
+    "version": "1.26.0",
+    "protocol": "2025-11-25",
+    "tools": 9
+  },
+  "method": {
+    "batch_size": 32,
+    "repeats": 3,
+    "chars_per_token": 3.5,
+    "tokens_est_formula": "(request args + response payload 字符数) / 3.5，不含 MCP/JSON-RPC 协议帧开销",
+    "time_measure": "同一 MCP 会话内顺序调用，重复 3 次取中位数"
+  },
+  "scenarios": {
+    "normalize_vector": {
+      "before_single_calls": {
+        "calls": 32,
+        "request_chars": 5879,
+        "response_chars": 30674,
+        "payload_chars": 36553,
+        "tokens_est": 10443.7,
+        "elapsed_s": 0.096,
+        "errors": 0,
+        "elapsed_runs_s": [
+          0.096,
+          0.099,
+          0.0858
+        ],
+        "repeats": 3
+      },
+      "after_batch_call": {
+        "calls": 1,
+        "request_chars": 2161,
+        "response_chars": 3564,
+        "payload_chars": 5725,
+        "tokens_est": 1635.7,
+        "elapsed_s": 0.0035,
+        "errors": 0,
+        "elapsed_runs_s": [
+          0.0035,
+          0.0036,
+          0.0031
+        ],
+        "repeats": 3
+      }
+    },
+    "transform_points": {
+      "before_single_point_calls": {
+        "calls": 32,
+        "request_chars": 10741,
+        "response_chars": 30320,
+        "payload_chars": 41061,
+        "tokens_est": 11731.7,
+        "elapsed_s": 0.0869,
+        "errors": 0,
+        "elapsed_runs_s": [
+          0.0851,
+          0.0869,
+          0.088
+        ],
+        "repeats": 3
+      },
+      "old_batch_path": {
+        "calls": 1,
+        "request_chars": 2324,
+        "response_chars": 2876,
+        "payload_chars": 5200,
+        "tokens_est": 1485.7,
+        "elapsed_s": 0.0031,
+        "errors": 0,
+        "elapsed_runs_s": [
+          0.004,
+          0.0029,
+          0.0031
+        ],
+        "repeats": 3
+      },
+      "after_batch_call": {
+        "calls": 1,
+        "request_chars": 2324,
+        "response_chars": 2876,
+        "payload_chars": 5200,
+        "tokens_est": 1485.7,
+        "elapsed_s": 0.0029,
+        "errors": 0,
+        "elapsed_runs_s": [
+          0.0029,
+          0.0032,
+          0.0028
+        ],
+        "repeats": 3
+      }
+    },
+    "metadata_modes": {
+      "skills": 24,
+      "full": {
+        "calls": 24,
+        "payload_chars": 127193,
+        "tokens_est": 36340.9,
+        "mean_tokens_per_skill": 1514.2,
+        "elapsed_s": 0.0731
+      },
+      "compact": {
+        "calls": 24,
+        "payload_chars": 34319,
+        "tokens_est": 9805.4,
+        "mean_tokens_per_skill": 408.6,
+        "elapsed_s": 0.0558
+      },
+      "compact_vs_full_ratio": 0.2698
+    },
+    "search_skills": {
+      "queries": [
+        "normalize vector",
+        "transform",
+        "validity",
+        "pose",
+        "jacobian"
+      ],
+      "top_k": {
+        "calls": 5,
+        "payload_chars": 4804,
+        "tokens_est": 1372.6,
+        "elapsed_s": 0.0145
+      },
+      "list_all": {
+        "calls": 1,
+        "payload_chars": 9384,
+        "tokens_est": 2681.1
+      }
+    }
+  }
+}

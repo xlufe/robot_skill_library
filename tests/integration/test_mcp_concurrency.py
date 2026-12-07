@@ -179,29 +179,56 @@ class TestContextSerialization(ServiceTestBase):
 
 class TestCloseSemantics(ServiceTestBase):
     def test_07_close_waits_for_inflight_run(self):
-        """关闭 Context 时不能遗留正在执行的任务。"""
+        """关闭 Context 时不能遗留正在执行的任务。
+
+        在 execute_skill 的锁内、active_runs 已加 1 之后注入 0.3s 延迟，
+        使「正在执行」窗口可控可观测，避免因技能过快产生的观察竞态。
+        """
+        from unittest.mock import patch
+        from robot_skill_mcp import catalog as catalog_module
+
         cid = self.new_context()
         entry = self.service._entry(cid)
         started = threading.Event()
         finished = threading.Event()
+        errors = []
+        delay_s = 0.3
+        original_parameters = catalog_module.parameters
+
+        def slow_parameters(meta):
+            time.sleep(delay_s)  # 处于 entry.lock 内且 active_runs == 1
+            return original_parameters(meta)
 
         def slow_run():
             started.set()
-            result = self.run_skill(cid)
-            finished.set()
-            return result
+            try:
+                self.run_skill(cid)
+            except BaseException as exc:  # pragma: no cover
+                errors.append(exc)
+            finally:
+                finished.set()
 
-        worker = threading.Thread(target=slow_run)
-        worker.start()
-        self.assertTrue(started.wait(timeout=2))
-        # 等执行真正进入 per-context 锁后再关闭
-        while entry.active_runs == 0:
-            time.sleep(0.005)
-        closed = self.service.close_context(cid)
+        with patch.object(catalog_module, "parameters", slow_parameters):
+            worker = threading.Thread(target=slow_run, daemon=True)
+            worker.start()
+            self.assertTrue(started.wait(timeout=2))
+            deadline = time.time() + 5
+            while entry.active_runs == 0:
+                self.assertLess(time.time(), deadline,
+                                f"执行未进入 per-context 锁; worker errors={errors}")
+                time.sleep(0.001)
+            # 此时确有一个 run 正在执行，close 必须等它结束
+            started_close = time.perf_counter()
+            closed = self.service.close_context(cid)
+            close_elapsed = time.perf_counter() - started_close
+            worker.join(timeout=3)
+
         self.assertEqual(closed["status"], "closed")
         self.assertTrue(finished.is_set(), "close 返回时执行应已完成")
-        worker.join(timeout=3)
         self.assertFalse(worker.is_alive())
+        self.assertGreaterEqual(close_elapsed, delay_s * 0.5,
+                                "close_context 未等待正在执行的任务")
+        self.assertFalse(errors, f"worker 执行出错: {errors}")
         # 关闭后 run 记录必须被清理
         with self.assertRaises(LookupError):
             self.service.get_robot_state(cid)

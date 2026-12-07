@@ -1,0 +1,303 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1245" viewBox="0 0 1720 1245" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Robot Skill Library 分层架构图</title>
+  <desc id="svgDesc">面向具身智能 Agent 的分层机器人技能库：调用方经 MCP Server 或 Python API 进入，由 SkillService、SkillExecutor、SkillRegistry 编排，按 L3 复合原语、L2 五大能力域、L1 公共计算技能分层组织，经 RobotAdapter 访问 Mock、MuJoCo 或真实硬件，全部层共享 core 数据契约。</desc>
+
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#475569"/>
+    </marker>
+    <marker id="arrowDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", sans-serif; }
+      .mono { font-family: "Cascadia Code", Consolas, "Microsoft YaHei", monospace; }
+      .h1 { font-size: 34px; font-weight: 800; fill: #0f172a; letter-spacing: 0.2px; }
+      .h2 { font-size: 14px; fill: #475569; }
+      .legend { font-size: 11px; fill: #64748b; }
+      .layer { font-size: 13px; font-weight: 700; fill: #334155; }
+      .bt { font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .bt-amber { fill: #7c2d12; }
+      .bt-blue { fill: #1e3a8a; }
+      .bt-violet { fill: #3730a3; }
+      .bt-teal { fill: #0f766e; }
+      .bt-green { fill: #15803d; }
+      .bt-sky { fill: #0369a1; }
+      .bt-orange { fill: #c2410c; }
+      .bt-purple { fill: #6d28d9; }
+      .bt-slate { fill: #1e293b; }
+      .bt-cyan { fill: #155e75; }
+      .body { font-size: 12px; fill: #334155; }
+      .body-amber { fill: #78350f; }
+      .body-blue { fill: #1e3a8a; }
+      .body-violet { fill: #4338ca; }
+      .small { font-size: 10px; fill: #64748b; }
+      .note { font-size: 10.5px; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect width="1720" height="1245" fill="#f7f9fc"/>
+
+  <!-- 标题 -->
+  <text class="h1" x="60" y="50">Robot Skill Library — 分层机器人技能库</text>
+  <text class="h2" x="60" y="80">面向具身智能 Agent：以统一契约发现、组合、执行并验证机器人技能 ｜ L1 计算 · L2 原子能力 · L3 复合原语</text>
+
+  <!-- 图例 -->
+  <g class="legend">
+    <line x1="1015" y1="48" x2="1050" y2="48" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="1058" y="52">调用 / 数据流</text>
+    <line x1="1165" y1="48" x2="1200" y2="48" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowDash)"/>
+    <text x="1208" y="52">组合 / 依赖</text>
+    <rect x="1312" y="39" width="18" height="14" rx="3" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="1337" y="52">层级色块</text>
+    <rect x="1418" y="39" width="18" height="14" rx="3" fill="#f8fafc" stroke="#64748b"/>
+    <text x="1443" y="52">全局契约</text>
+  </g>
+
+  <!-- 左侧层级标签 -->
+  <g>
+    <rect x="40" y="135" width="130" height="40" rx="8" fill="#eef2f7" stroke="#d5dee8"/>
+    <text class="layer" x="105" y="160" text-anchor="middle">调用方</text>
+
+    <rect x="40" y="270" width="130" height="60" rx="8" fill="#eef2f7" stroke="#d5dee8"/>
+    <text class="layer" x="105" y="305" text-anchor="middle">接口层</text>
+
+    <rect x="40" y="435" width="130" height="70" rx="8" fill="#eef2f7" stroke="#d5dee8"/>
+    <text class="layer" x="105" y="475" text-anchor="middle">编排层</text>
+
+    <rect x="40" y="610" width="130" height="60" rx="8" fill="#eef2f7" stroke="#d5dee8"/>
+    <text class="layer" x="105" y="645" text-anchor="middle">L3 复合</text>
+
+    <rect x="40" y="730" width="130" height="80" rx="8" fill="#eef2f7" stroke="#d5dee8"/>
+    <text class="layer" x="105" y="774" text-anchor="middle">L2 原子</text>
+
+    <rect x="40" y="885" width="130" height="50" rx="8" fill="#eef2f7" stroke="#d5dee8"/>
+    <text class="layer" x="105" y="915" text-anchor="middle">L1 计算</text>
+
+    <rect x="40" y="1035" width="130" height="60" rx="8" fill="#eef2f7" stroke="#d5dee8"/>
+    <text class="layer" x="105" y="1070" text-anchor="middle">适配层</text>
+
+    <rect x="40" y="1162" width="130" height="48" rx="8" fill="#eef2f7" stroke="#d5dee8"/>
+    <text class="layer" x="105" y="1191" text-anchor="middle">契约层</text>
+  </g>
+
+  <!-- 连接线（先画，避免遮挡盒子） -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 调用方 → 接口 -->
+    <path d="M510,190 V245" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M1210,190 V245" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- 接口 → 编排 -->
+    <path d="M510,355 V380 H400 V400" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M1210,355 V380 H860 V400" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- 编排层内部 -->
+    <path d="M600,470 H655" stroke="#475569" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path d="M1060,470 H1115" stroke="#475569" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+    <!-- 编排 → L3 -->
+    <path d="M860,535 V595" stroke="#475569" stroke-width="2.4" marker-end="url(#arrow)"/>
+    <text x="876" y="570" class="note">execute_skill / dispatch</text>
+
+    <!-- L3 → L2 组合 -->
+    <path d="M400,680 V697" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowDash)"/>
+    <path d="M860,680 V697" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowDash)"/>
+    <path d="M1320,680 V697" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowDash)"/>
+    <text x="412" y="695" class="note" font-size="9.5">组合调用</text>
+
+    <!-- L2 → L1 复用 -->
+    <path d="M320,840 V857" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowDash)"/>
+    <path d="M860,840 V857" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowDash)"/>
+    <path d="M1400,840 V857" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowDash)"/>
+    <text x="332" y="855" class="note" font-size="9.5">复用 L1 计算</text>
+
+    <!-- 技能层 → 适配层：动作与观察 -->
+    <path d="M1000,840 V1008" stroke="#475569" stroke-width="2.4" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text transform="rotate(-90 992 928)" x="992" y="928" text-anchor="middle" class="note" font-size="10">动作 / 观察</text>
+
+    <!-- 运动学 → 模型参数 -->
+    <path d="M860,960 V1008" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowDash)"/>
+    <text x="872" y="988" class="note" font-size="10">模型参数</text>
+  </g>
+
+  <!-- 调用方 -->
+  <g filter="url(#shadow)">
+    <rect x="200" y="120" width="620" height="70" rx="12" fill="#0f172a"/>
+    <text x="224" y="150" font-size="17" font-weight="700" fill="#ffffff">LLM Agent / MCP Client</text>
+    <text x="224" y="174" font-size="12" fill="#cbd5e1">通过官方 MCP（stdio）发现技能、读取契约、组合调用</text>
+
+    <rect x="900" y="120" width="620" height="70" rx="12" fill="#0f172a"/>
+    <text x="924" y="150" font-size="17" font-weight="700" fill="#ffffff">Python 开发者 / 集成程序</text>
+    <text x="924" y="174" font-size="12" fill="#cbd5e1">examples · tests · 高层工作流；统一 SkillExecutor 接口</text>
+  </g>
+
+  <!-- 接口层 -->
+  <g filter="url(#shadow)">
+    <rect x="200" y="250" width="620" height="105" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+    <text class="bt bt-amber" x="224" y="282">MCP Server（FastMCP · stdio）</text>
+    <text x="224" y="307" font-size="11.5" fill="#78350f">9 个工具：list_skills · search_skills · get_skill_metadata</text>
+    <text x="224" y="328" font-size="11.5" fill="#78350f">create_context · close_context · execute_skill</text>
+    <text x="224" y="349" font-size="11.5" fill="#78350f">get_robot_state · get_world_state · get_execution_trace · server.ini = offline</text>
+
+    <rect x="900" y="250" width="620" height="105" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+    <text class="bt bt-amber" x="924" y="282">Python API</text>
+    <text class="body body-amber" x="924" y="310">build_system() 装配 Registry + Executor + Mock Context</text>
+    <text class="body body-amber" x="924" y="334">executor.execute(skill_id, inputs) → SkillResult + Provenance</text>
+  </g>
+
+  <!-- 编排层 -->
+  <g filter="url(#shadow)">
+    <rect x="200" y="405" width="400" height="130" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text class="bt bt-blue" x="224" y="435">SkillService</text>
+    <text class="body body-blue" x="224" y="463">MCP 工具分发 · Context 生命周期</text>
+    <text class="body body-blue" x="224" y="487">RunRecorder 记录嵌套调用轨迹</text>
+    <text class="body body-blue" x="224" y="511">每个 Context 独立串行锁，隔离并发</text>
+
+    <rect x="660" y="405" width="400" height="130" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text class="bt bt-blue" x="684" y="435">SkillExecutor</text>
+    <text class="body body-blue" x="684" y="463">输入校验 · 依赖检查 · 计时</text>
+    <text class="body body-blue" x="684" y="487">异常归一 · 日志 · 结果验证</text>
+    <text class="body body-blue" x="684" y="511">注入 Executor 与 Provenance</text>
+
+    <rect x="1120" y="405" width="400" height="130" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text class="bt bt-blue" x="1144" y="435">SkillRegistry</text>
+    <text class="body body-blue" x="1144" y="463">注册 / 注销 / 检索 / 分类过滤</text>
+    <text class="body body-blue" x="1144" y="487">依赖检查 · 循环检测</text>
+    <text class="body body-blue" x="1144" y="511">46 个已注册技能统一契约</text>
+  </g>
+
+  <!-- L3 工作流 -->
+  <g filter="url(#shadow)">
+    <rect x="200" y="600" width="400" height="80" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+    <text class="bt bt-violet mono" x="224" y="628">workflow.pick_and_place</text>
+    <text class="body body-violet" x="224" y="650">抓取 → 搬运 → 放置（组合基线）</text>
+    <text class="small" x="224" y="670">skill_dependencies · required_state · L3</text>
+
+    <rect x="660" y="600" width="400" height="80" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+    <text class="bt bt-violet mono" x="684" y="628">workflow.cube_lift</text>
+    <text class="body body-violet" x="684" y="650">立方体抬升（组合基线）</text>
+    <text class="small" x="684" y="670">planning.compute_lift_pose · feedback.verify_lift</text>
+
+    <rect x="1120" y="600" width="400" height="80" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+    <text class="bt bt-violet mono" x="1144" y="628">workflow.cube_stack</text>
+    <text class="body body-violet" x="1144" y="650">立方体堆叠（组合基线）</text>
+    <text class="small" x="1144" y="670">feedback.verify_stack · 空间关系校验</text>
+  </g>
+
+  <!-- L2 五大能力域 -->
+  <g filter="url(#shadow)">
+    <rect x="200" y="700" width="240" height="140" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.6"/>
+    <text class="bt bt-teal" x="220" y="728">感知 perception</text>
+    <text class="small" x="220" y="747">3 个技能 · L2</text>
+    <text class="mono" x="220" y="768" font-size="10.5" fill="#1e293b">perception.detect_object</text>
+    <text class="mono" x="220" y="785" font-size="10.5" fill="#1e293b">perception.estimate_object_pose</text>
+    <text class="mono" x="220" y="802" font-size="10.5" fill="#1e293b">perception.get_scene_state</text>
+
+    <rect x="460" y="700" width="240" height="140" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+    <text class="bt bt-green" x="480" y="728">决策 decision</text>
+    <text class="small" x="480" y="747">3 个技能 · L2</text>
+    <text class="mono" x="480" y="768" font-size="10.5" fill="#1e293b">decision.select_target_object</text>
+    <text class="mono" x="480" y="785" font-size="10.5" fill="#1e293b">decision.select_grasp_strategy</text>
+    <text class="mono" x="480" y="802" font-size="10.5" fill="#1e293b">decision.generate_task_sequence</text>
+
+    <rect x="720" y="700" width="240" height="140" rx="10" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.6"/>
+    <text class="bt bt-sky" x="740" y="728">规划 planning</text>
+    <text class="small" x="740" y="747">4 个技能 · L2</text>
+    <text class="mono" x="740" y="768" font-size="10.5" fill="#1e293b">planning.solve_constrained_ik</text>
+    <text class="mono" x="740" y="785" font-size="10.5" fill="#1e293b">planning.plan_trajectory</text>
+    <text class="mono" x="740" y="802" font-size="10.5" fill="#1e293b">planning.compute_grasp_pose</text>
+    <text class="mono" x="740" y="819" font-size="10.5" fill="#1e293b">planning.compute_lift_pose</text>
+
+    <rect x="980" y="700" width="260" height="140" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="1.6"/>
+    <text class="bt bt-orange" x="1000" y="728">执行 execution</text>
+    <text class="small" x="1000" y="747">4 个技能 · L2</text>
+    <text class="mono" x="1000" y="768" font-size="10.5" fill="#1e293b">execution.move_to_pose</text>
+    <text class="mono" x="1000" y="785" font-size="10.5" fill="#1e293b">execution.execute_trajectory</text>
+    <text class="mono" x="1000" y="802" font-size="10.5" fill="#1e293b">execution.grasp</text>
+    <text class="mono" x="1000" y="819" font-size="10.5" fill="#1e293b">execution.place</text>
+
+    <rect x="1260" y="700" width="260" height="140" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+    <text class="bt bt-purple" x="1280" y="728">反馈 feedback</text>
+    <text class="small" x="1280" y="747">5 个技能 · L2</text>
+    <text class="mono" x="1280" y="766" font-size="10.5" fill="#1e293b">feedback.verify_grasp</text>
+    <text class="mono" x="1280" y="781" font-size="10.5" fill="#1e293b">feedback.verify_lift</text>
+    <text class="mono" x="1280" y="796" font-size="10.5" fill="#1e293b">feedback.verify_placement</text>
+    <text class="mono" x="1280" y="811" font-size="10.5" fill="#1e293b">feedback.verify_stack</text>
+    <text class="mono" x="1280" y="826" font-size="10.5" fill="#1e293b">feedback.diagnose_failure</text>
+  </g>
+
+  <!-- L1 公共计算 -->
+  <g filter="url(#shadow)">
+    <rect x="200" y="860" width="220" height="100" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+    <text class="bt bt-slate" x="220" y="884" font-size="13">数学 common.math</text>
+    <text class="small" x="220" y="901">3 个技能 · L1</text>
+    <text class="mono" x="220" y="920" font-size="9.8" fill="#334155">normalize_vector</text>
+    <text class="mono" x="220" y="937" font-size="9.8" fill="#334155">transform_points</text>
+    <text class="mono" x="220" y="954" font-size="9.8" fill="#334155">interpolate_segment</text>
+
+    <rect x="460" y="860" width="240" height="100" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+    <text class="bt bt-slate" x="480" y="884" font-size="13">几何 common.geometry</text>
+    <text class="small" x="480" y="901">10 个技能 · L1</text>
+    <text x="480" y="920" font-size="10" fill="#334155">旋转矩阵 ↔ 四元数</text>
+    <text x="480" y="937" font-size="10" fill="#334155">Pose / Transform 组合、求逆</text>
+    <text x="480" y="954" font-size="10" fill="#334155">变换分解 · 坐标变换</text>
+
+    <rect x="740" y="860" width="240" height="100" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+    <text class="bt bt-slate" x="760" y="884" font-size="13">运动学 common.kinematics</text>
+    <text class="small" x="760" y="901">5 个技能 · L1</text>
+    <text x="760" y="920" font-size="10" fill="#334155">FK · IK(DLS) · Jacobian</text>
+    <text x="760" y="937" font-size="10" fill="#334155">关节限位 · 可达性</text>
+    <text x="760" y="954" font-size="10" fill="#334155">多起点数值求解</text>
+
+    <rect x="1020" y="860" width="240" height="100" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+    <text class="bt bt-slate" x="1040" y="884" font-size="13">验证 common.verification</text>
+    <text class="small" x="1040" y="901">6 个技能 · L1</text>
+    <text x="1040" y="920" font-size="10" fill="#334155">旋转 / 四元数 / 逆一致性</text>
+    <text x="1040" y="937" font-size="10" fill="#334155">位姿误差 · FK/IK 残差</text>
+    <text x="1040" y="954" font-size="10" fill="#334155">Jacobian 数值校验</text>
+
+    <rect x="1300" y="860" width="220" height="100" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <text class="bt bt-slate" x="1320" y="884" font-size="13">动力学 common.dynamics</text>
+    <text class="small" x="1320" y="901">接口预留</text>
+    <text x="1320" y="920" font-size="10" fill="#334155">仅接口与数据结构</text>
+    <text x="1320" y="937" font-size="10" fill="#334155">算法未实现</text>
+    <text x="1320" y="954" font-size="10" fill="#334155">供后续扩展</text>
+  </g>
+
+  <!-- 适配层 -->
+  <g filter="url(#shadow)">
+    <rect x="200" y="1010" width="1320" height="34" rx="8" fill="#ecfeff" stroke="#0e7490" stroke-width="1.4"/>
+    <text class="bt bt-cyan" x="218" y="1033" font-size="13">RobotAdapter — 统一机器人接口：技能只依赖协议，不绑定任何厂商 SDK</text>
+
+    <rect x="200" y="1054" width="250" height="66" rx="9" fill="#f0fdff" stroke="#0e7490" stroke-width="1.4"/>
+    <text class="bt bt-cyan" x="218" y="1078" font-size="12.5">MockRobotAdapter</text>
+    <text class="small" x="218" y="1098">状态模拟 · 抓取附着 · 释放落位</text>
+
+    <rect x="470" y="1054" width="250" height="66" rx="9" fill="#f0fdff" stroke="#0e7490" stroke-width="1.4"/>
+    <text class="bt bt-cyan" x="488" y="1078" font-size="12.5">TaskStateSimulator</text>
+    <text class="small" x="488" y="1098">任务级演示 · task_state_simulation</text>
+
+    <rect x="740" y="1054" width="250" height="66" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <text class="bt bt-slate" x="758" y="1078" font-size="12.5">MuJoCo Adapter（预留）</text>
+    <text class="small" x="758" y="1098">物理仿真接入位</text>
+
+    <rect x="1010" y="1054" width="250" height="66" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <text class="bt bt-slate" x="1028" y="1078" font-size="12.5">Hardware Adapter（预留）</text>
+    <text class="small" x="1028" y="1098">真实机械臂 SDK 适配位</text>
+
+    <rect x="1280" y="1054" width="240" height="66" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+    <text class="bt bt-slate" x="1298" y="1078" font-size="12.5">RobotModel / configs</text>
+    <text class="small" x="1298" y="1098">planar_revolute · 能力声明</text>
+  </g>
+
+  <!-- 契约层 -->
+  <g filter="url(#shadow)">
+    <rect x="200" y="1150" width="1320" height="75" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+    <text class="bt bt-slate" x="220" y="1177" font-size="13.5">core — 全局数据契约与异常体系（所有层共同依赖）</text>
+    <text x="220" y="1200" font-size="10.5" fill="#475569">运动数据：Pose · Transform · JointVector · Trajectory　　场景状态：RobotModel · RobotState · ObjectState · WorldState</text>
+    <text x="220" y="1218" font-size="10.5" fill="#475569">技能契约：SkillMetadata · BaseSkill · SkillResult · Provenance　　错误体系：7 类 error_code · 统一异常与可恢复性</text>
+  </g>
+</svg>

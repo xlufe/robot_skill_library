@@ -141,5 +141,67 @@ class TestPositionOnlySemantics(unittest.TestCase):
         self.assertEqual(bad.status, "unreachable")
 
 
+class TestIKOptionalParameters(unittest.TestCase):
+    """core 层 IK 可选参数：damping / timeout / max_iterations / 容差校验。"""
+
+    def setUp(self):
+        self.model = RobotModel.create_planar_arm()
+
+    def test_damping_is_not_silently_clamped(self):
+        """P1-5 回归：damping 在 [1e-6, 1e-2] 内应产生不同的第一步。"""
+        target = Pose([0.5, 0.2, 0.0])
+        results = {}
+        for damping in (1e-6, 1e-2):
+            results[damping] = inverse_kinematics(
+                target, self.model, seed_q=np.zeros(3),
+                damping=damping, max_iterations=1, position_tolerance=1e-9,
+            ).joint_positions
+        self.assertFalse(
+            np.allclose(results[1e-6], results[1e-2]),
+            f"damping 被抹平: {results[1e-6]} vs {results[1e-2]}",
+        )
+
+    def test_tiny_timeout_reports_timeout(self):
+        result = inverse_kinematics(
+            Pose([0.5, 0.2, 0.0]), self.model, timeout_s=1e-12,
+        )
+        self.assertEqual(result.status, "timeout")
+        self.assertFalse(result.success)
+        self.assertIn("超时", result.reason)
+
+    def test_timeout_validation(self):
+        for bad in (0.0, -1.0, float("inf"), float("nan")):
+            with self.subTest(timeout_s=bad), self.assertRaises(ValidationError):
+                inverse_kinematics(Pose([0.5, 0.2, 0.0]), self.model, timeout_s=bad)
+
+    def test_position_tolerance_validation(self):
+        for bad in (0.0, -1.0, float("inf"), float("nan")):
+            with self.subTest(tolerance=bad), self.assertRaises(ValidationError):
+                inverse_kinematics(Pose([0.5, 0.2, 0.0]), self.model, position_tolerance=bad)
+
+    def test_damping_validation(self):
+        for bad in (0.0, -1.0, float("inf"), float("nan")):
+            with self.subTest(damping=bad), self.assertRaises(ValidationError):
+                inverse_kinematics(Pose([0.5, 0.2, 0.0]), self.model, damping=bad)
+
+    def test_max_iterations_validation(self):
+        for bad in (-1, 1.5, True):
+            with self.subTest(max_iterations=bad), self.assertRaises(ValidationError):
+                inverse_kinematics(Pose([0.5, 0.2, 0.0]), self.model, max_iterations=bad)
+        result = inverse_kinematics(Pose([0.5, 0.2, 0.0]), self.model, max_iterations=0)
+        self.assertIn(result.status, ("ok", "unreachable"))
+
+    def test_joint_limits_must_have_two_sides(self):
+        with self.assertRaises(ValidationError):
+            inverse_kinematics(Pose([0.5, 0.2, 0.0]), self.model, joint_limits=([-1.0],))
+
+    def test_same_input_is_reproducible(self):
+        target = Pose([0.5, 0.2, 0.0])
+        first = inverse_kinematics(target, self.model)
+        second = inverse_kinematics(target, self.model)
+        np.testing.assert_array_equal(first.joint_positions, second.joint_positions)
+        self.assertEqual(first.status, second.status)
+
+
 if __name__ == "__main__":
     unittest.main()

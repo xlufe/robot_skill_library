@@ -12,18 +12,30 @@ from common.mathematics import (
 from common.geometry import (
     RotationMatrixToQuaternionSkill, QuaternionToRotationMatrixSkill,
     DecomposeTransformSkill, CoordinateTransformSkill,
+    PoseComposeSkill, PoseInverseSkill, TransformComposeSkill, TransformInverseSkill,
+    PoseToTransformSkill, TransformToPoseSkill,
 )
 from common.kinematics import (
     ForwardKinematicsSkill, InverseKinematicsSkill, ComputeJacobianSkill,
-    CheckJointLimitsSkill, CheckReachabilitySkill,
+    CheckJointLimitsSkill, CheckReachabilitySkill, ALL_3D_SKILL_CLASSES,
+)
+from common.verification import (
+    RotationMatrixValiditySkill, QuaternionValiditySkill,
+    TransformInverseConsistencySkill, PoseErrorSkill,
+    FKIKResidualSkill, JacobianNumericalVerificationSkill,
 )
 
-ALL_CLASSES = ALL_SKILL_CLASSES + ALL_WORKFLOW_CLASSES + [
+ALL_CLASSES = ALL_SKILL_CLASSES + ALL_WORKFLOW_CLASSES + ALL_3D_SKILL_CLASSES + [
     NormalizeVectorSkill, TransformPointsSkill, InterpolateSegmentSkill,
     RotationMatrixToQuaternionSkill, QuaternionToRotationMatrixSkill,
     DecomposeTransformSkill, CoordinateTransformSkill,
+    PoseComposeSkill, PoseInverseSkill, TransformComposeSkill, TransformInverseSkill,
+    PoseToTransformSkill, TransformToPoseSkill,
     ForwardKinematicsSkill, InverseKinematicsSkill, ComputeJacobianSkill,
     CheckJointLimitsSkill, CheckReachabilitySkill,
+    RotationMatrixValiditySkill, QuaternionValiditySkill,
+    TransformInverseConsistencySkill, PoseErrorSkill,
+    FKIKResidualSkill, JacobianNumericalVerificationSkill,
 ]
 
 

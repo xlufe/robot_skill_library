@@ -11,11 +11,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from enum import Enum
 from typing import Any, Optional
 
 import numpy as np
 
-from .exceptions import ValidationError
+from .exceptions import ConfigurationError, ValidationError
 
 COORDINATE_CONVENTIONS: dict[str, str] = {
     "handedness": "right",
@@ -48,8 +49,59 @@ def _as_quat(value: Any, name: str) -> np.ndarray:
     return arr / norm
 
 
+def _readonly_array(value: Any, name: str, shape: tuple[int, ...] | None = None) -> np.ndarray:
+    """复制为内部只读数组；返回的 view 不能再被重新开启 writeable。
+
+    公开属性必须返回 ``_copy_array`` 的副本；本函数只供模型内部存储使用。
+    """
+    arr = np.array(value, dtype=float, copy=True)
+    if shape is not None and arr.shape != shape:
+        raise ValidationError(f"{name} shape 非法", expected=shape, actual=arr.shape)
+    if not np.all(np.isfinite(arr)):
+        raise ValidationError(f"{name} 含 NaN 或 Inf")
+    arr.flags.writeable = False
+    view = arr.view()
+    view.flags.writeable = False
+    return view
+
+
+def _copy_array(value: Any) -> np.ndarray:
+    """返回防御性只读副本；写入抛 ValueError，重新解冻也只影响副本。"""
+    arr = np.array(value, dtype=float, copy=True)
+    arr.flags.writeable = False
+    return arr
+
+
+def _se3_array(value: Any, name: str = "transform") -> np.ndarray:
+    arr = np.array(value, dtype=float, copy=True)
+    if arr.shape != (4, 4):
+        raise ValidationError(f"{name} 必须为 4x4", shape=arr.shape)
+    if not np.all(np.isfinite(arr)):
+        raise ValidationError(f"{name} 含 NaN 或 Inf")
+    if not np.allclose(arr[3, :], np.array([0.0, 0.0, 0.0, 1.0]), atol=1e-9):
+        raise ValidationError(f"{name} 最后一行必须为 [0,0,0,1]")
+    rot = arr[:3, :3]
+    if not np.allclose(rot.T @ rot, np.eye(3), atol=1e-9):
+        raise ValidationError(f"{name} 旋转块不满足正交性")
+    if abs(float(np.linalg.det(rot)) - 1.0) > 1e-9:
+        raise ValidationError(f"{name} 旋转块行列式不为 1")
+    return arr
+
+
 def quat_to_rotmat(q: np.ndarray) -> np.ndarray:
-    """四元数 (x,y,z,w) → 3x3 旋转矩阵。"""
+    """四元数 (x,y,z,w) → 3x3 旋转矩阵。
+
+    数学（scalar-last，与 Eigen ``Quaterniond`` / SciPy ``Rotation`` /
+    ROS 2 tf2 的 [x,y,z,w] 约定一致）::
+
+        R(q) = I + 2w·[q_v]× + 2·[q_v]×² ，按分量展开：
+        R = [[1-2(y²+z²), 2(xy-zw),   2(xz+yw)],
+             [2(xy+zw),   1-2(x²+z²), 2(yz-xw)],
+             [2(xz-yw),   2(yz+xw),   1-2(x²+y²)]]
+
+    输入先归一化：非单位四元数按 q/‖q‖ 解释（q 与 -q 表示同一旋转），
+    零范数四元数会被拒绝。
+    """
     x, y, z, w = _as_quat(q, "quaternion")
     return np.array([
         [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
@@ -58,8 +110,44 @@ def quat_to_rotmat(q: np.ndarray) -> np.ndarray:
     ])
 
 
-def rotmat_to_quat(R: np.ndarray) -> np.ndarray:
-    """3x3 旋转矩阵 → 四元数 (x,y,z,w)，采用数值稳定分支法。"""
+def _canonicalize_quat(q: np.ndarray) -> np.ndarray:
+    """返回等价四元数的规范符号：w>0；w==0 时取首个非零分量为正。"""
+    if q[3] > 0:
+        return q
+    if q[3] < 0:
+        return -q
+    for component in q[:3]:
+        if component > 0:
+            return q
+        if component < 0:
+            return -q
+    return q
+
+
+def rotmat_to_quat(R: np.ndarray, *, canonical: bool = False) -> np.ndarray:
+    """3x3 旋转矩阵 → 单位四元数 (x,y,z,w)，采用数值稳定分支法。
+
+    数学（Shepperd 分支法，与 Drake ``RotationMatrixToQuaternion``、
+    Eigen ``Quaterniond(Matrix3d)`` 同构）。设 ``t = tr(R)``，选择使
+    分母 ``s`` 最大的分支：::
+
+        t > 0        : s = 2√(t+1),        w = s/4, x = (R21-R12)/s, ...
+        R00 最大     : s = 2√(1+R00-R11-R22), x = s/4, w = (R21-R12)/s, ...
+        R11 最大     : s = 2√(1+R11-R00-R22), y = s/4, w = (R02-R20)/s, ...
+        R22 最大     : s = 2√(1+R22-R00-R11), z = s/4, w = (R10-R01)/s, ...
+
+    因为 s 对应四元数最大分量，180° 等临界旋转不会除以接近 0 的数，返回
+    的总是一个单位四元数。
+
+    Parameters
+    ----------
+    R : (3,3) ndarray
+        旋转矩阵，必须满足 RᵀR=I、det(R)=+1（容差 1e-6）。
+    canonical : bool, default False
+        True 时返回 w>=0 的规范符号（对应 SciPy ``as_quat(canonical=True)``）；
+        False 时返回与 R 等价的一个单位四元数，符号不作保证。q 与 -q 表示
+        同一旋转。
+    """
     R = np.asarray(R, dtype=float)
     if R.shape != (3, 3):
         raise ValidationError("旋转矩阵必须为 3x3", shape=R.shape)
@@ -94,7 +182,8 @@ def rotmat_to_quat(R: np.ndarray) -> np.ndarray:
         qx = (R[0, 2] + R[2, 0]) / s
         qy = (R[1, 2] + R[2, 1]) / s
         qz = 0.25 * s
-    return _as_quat(np.array([qx, qy, qz, qw]), "result quaternion")
+    quaternion = _as_quat(np.array([qx, qy, qz, qw]), "result quaternion")
+    return _canonicalize_quat(quaternion) if canonical else quaternion
 
 
 def quat_conjugate(q: np.ndarray) -> np.ndarray:
@@ -295,6 +384,86 @@ class PlanningConstraints:
         return effective
 
 
+class JointType(str, Enum):
+    """三维串联链关节类型。"""
+    REVOLUTE = "revolute"
+    PRISMATIC = "prismatic"
+
+
+_JOINT_ARRAY_FIELDS = frozenset({"axis", "origin_position", "origin_quaternion"})
+_JOINT_PRIVATE = {name: f"_{name}" for name in _JOINT_ARRAY_FIELDS}
+
+
+@dataclass(frozen=True)
+class JointModel:
+    """三维串联链的单关节几何与限位描述。
+
+    ``axis`` 在关节零位系中表达；``origin_position/origin_quaternion`` 为父连杆系
+    → 关节零位系的固定 SE(3)。数组为内部只读，公开属性返回防御性副本。
+    """
+    name: str
+    joint_type: JointType
+    axis: np.ndarray
+    origin_position: np.ndarray
+    origin_quaternion: np.ndarray
+    lower: float
+    upper: float
+    home: float = 0.0
+    max_velocity: float | None = None
+
+    def __getattribute__(self, name: str):
+        if name in _JOINT_ARRAY_FIELDS:
+            state = object.__getattribute__(self, "__dict__")
+            private = _JOINT_PRIVATE[name]
+            if private in state:
+                return _copy_array(state[private])
+        return object.__getattribute__(self, name)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValidationError("JointModel.name 必须为非空字符串")
+        joint_type = self.joint_type
+        if isinstance(joint_type, str):
+            joint_type = JointType(joint_type)
+        if not isinstance(joint_type, JointType):
+            raise ValidationError("JointModel.joint_type 必须为 revolute 或 prismatic")
+        object.__setattr__(self, "joint_type", joint_type)
+
+        axis = _readonly_array(self.axis, "JointModel.axis", (3,))
+        norm = float(np.linalg.norm(axis))
+        if norm <= 1e-12 or abs(norm - 1.0) > 1e-9:
+            raise ValidationError(
+                "JointModel.axis 必须为单位向量", norm=norm, tolerance=1e-9)
+        object.__setattr__(self, "axis", axis)
+        object.__setattr__(
+            self, "origin_position",
+            _readonly_array(self.origin_position, "JointModel.origin_position", (3,)))
+        quat = _readonly_array(
+            self.origin_quaternion, "JointModel.origin_quaternion", (4,))
+        qnorm = float(np.linalg.norm(quat))
+        if qnorm <= 1e-12:
+            raise ValidationError("JointModel.origin_quaternion 不得为零四元数")
+        object.__setattr__(self, "origin_quaternion", _readonly_array(
+            quat / qnorm, "JointModel.origin_quaternion", (4,)))
+
+        for field_name in ("lower", "upper", "home"):
+            value = getattr(self, field_name)
+            if isinstance(value, (bool, np.bool_)) or not np.isfinite(value):
+                raise ValidationError(f"JointModel.{field_name} 必须为有限数值")
+        if not (self.lower <= self.home <= self.upper):
+            raise ValidationError(
+                "JointModel 必须满足 lower <= home <= upper",
+                lower=self.lower, home=self.home, upper=self.upper)
+        if self.max_velocity is not None:
+            if (isinstance(self.max_velocity, (bool, np.bool_))
+                    or not np.isfinite(self.max_velocity) or self.max_velocity <= 0):
+                raise ValidationError("JointModel.max_velocity 必须为有限正数或 None")
+        # 数组转入私有只读存储；公开字段名仅通过只读属性访问副本。
+        for public, private in _JOINT_PRIVATE.items():
+            object.__setattr__(self, private, object.__getattribute__(self, public))
+            object.__delattr__(self, public)
+
+
 @dataclass(frozen=True, slots=True)
 class RobotCapabilities:
     """机器人能力声明：明确区分运动学能力与任务级状态模拟。
@@ -340,12 +509,24 @@ class RobotCapabilities:
         return tuple(c for c in capabilities if not self.requires(c))
 
 
+_ROBOT_ARRAY_FIELDS = frozenset({
+    "joint_lower", "joint_upper", "link_lengths", "home_configuration",
+    "max_velocity", "end_effector_offset",
+})
+_ROBOT_PRIVATE = {name: f"_{name}" for name in _ROBOT_ARRAY_FIELDS}
+_ROBOT_STRUCTURAL_FIELDS = frozenset({
+    "dof", "joint_names", "joints", "kinematics_type", "base_frame",
+    "end_effector_frame", "link_lengths",
+})
+
+
 @dataclass
 class RobotModel:
-    """统一机器人模型描述。
+    """统一机器人模型描述，支持 planar_revolute 与 serial_chain。
 
-    kinematics_type 当前支持 planar_revolute（串联旋转关节，连杆沿局部 X 轴），
-    用于通用 FK/IK/Jacobian 计算；不假设具体厂商结构。
+    ``planar_revolute`` 继续以 ``link_lengths`` + 既有数组为权威来源；
+    ``serial_chain`` 以 ``joints`` 为唯一权威来源，其余关节数组为派生只读视图。
+    所有数组字段在公开访问时返回防御性副本，内部存储为只读。
     """
     name: str
     dof: int
@@ -358,49 +539,177 @@ class RobotModel:
     kinematics_type: str = "planar_revolute"
     capabilities: Optional[RobotCapabilities] = None
     valid: bool = True
+    joints: tuple[JointModel, ...] = ()
+    base_frame: str = "base"
+    end_effector_frame: str = "ee"
+    end_effector_offset: np.ndarray = field(default_factory=lambda: np.eye(4))
+
+    def __getattribute__(self, name: str):
+        if name in _ROBOT_ARRAY_FIELDS:
+            state = object.__getattribute__(self, "__dict__")
+            private = _ROBOT_PRIVATE[name]
+            if private in state:
+                internal = state[private]
+                return None if internal is None else _copy_array(internal)
+        return object.__getattribute__(self, name)
 
     def __setattr__(self, name: str, value: Any) -> None:
-        if name == "kinematics_type" and value != "planar_revolute":
-            raise ValidationError("不支持的 kinematics_type", value=value)
+        state = object.__getattribute__(self, "__dict__")
+        initialized = bool(state.get("_initialized", False))
+        if not initialized:
+            if name == "kinematics_type" and value not in ("planar_revolute", "serial_chain"):
+                raise ValidationError("不支持的 kinematics_type", value=value)
+            if name == "capabilities" and value is not None:
+                if not isinstance(value, RobotCapabilities):
+                    raise ValidationError("capabilities 必须为 RobotCapabilities")
+                current = state.get("kinematics_type", "planar_revolute")
+                if current == "planar_revolute" and (
+                        value.supports_vertical_motion or value.supports_orientation_control
+                        or "z" in value.cartesian_translation_axes
+                        or value.execution_mode != "kinematics"):
+                    raise ValidationError("planar_revolute 仅支持平面运动学，不支持 Z 轴或末端姿态控制")
+            super().__setattr__(name, value)
+            return
+        if (name in _ROBOT_ARRAY_FIELDS or name in _ROBOT_STRUCTURAL_FIELDS
+                or name in _ROBOT_PRIVATE.values()):
+            raise ValidationError("RobotModel 的结构与数组字段不可修改", field=name)
         if name == "capabilities":
             if value is None:
                 value = RobotCapabilities()
             if not isinstance(value, RobotCapabilities):
                 raise ValidationError("capabilities 必须为 RobotCapabilities")
-            if (value.supports_vertical_motion or value.supports_orientation_control
-                    or "z" in value.cartesian_translation_axes or value.execution_mode != "kinematics"):
+            if self.kinematics_type == "planar_revolute" and (
+                    value.supports_vertical_motion or value.supports_orientation_control
+                    or "z" in value.cartesian_translation_axes
+                    or value.execution_mode != "kinematics"):
                 raise ValidationError("planar_revolute 仅支持平面运动学，不支持 Z 轴或末端姿态控制")
         super().__setattr__(name, value)
 
     def __post_init__(self) -> None:
-        if self.dof <= 0:
+        object.__setattr__(self, "_initialized", False)
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValidationError("RobotModel.name 必须为非空字符串")
+        if isinstance(self.dof, (bool, np.bool_)) or not isinstance(self.dof, (int, np.integer)):
+            raise ValidationError("RobotModel.dof 必须为正整数")
+        if int(self.dof) <= 0:
             raise ValidationError("RobotModel.dof 必须为正")
-        self.joint_lower = np.asarray(self.joint_lower, dtype=float)
-        self.joint_upper = np.asarray(self.joint_upper, dtype=float)
-        self.link_lengths = np.asarray(self.link_lengths, dtype=float)
-        self.home_configuration = np.asarray(self.home_configuration, dtype=float)
+        object.__setattr__(self, "dof", int(self.dof))
+        kinematics_type = self.kinematics_type
+        if kinematics_type not in ("planar_revolute", "serial_chain"):
+            raise ValidationError("不支持的 kinematics_type", value=kinematics_type)
+        object.__setattr__(self, "kinematics_type", kinematics_type)
+
+        raw_lower = object.__getattribute__(self, "joint_lower")
+        raw_upper = object.__getattribute__(self, "joint_upper")
+        raw_link = object.__getattribute__(self, "link_lengths")
+        raw_home = object.__getattribute__(self, "home_configuration")
+        raw_velocity = object.__getattribute__(self, "max_velocity")
+        raw_offset = object.__getattribute__(self, "end_effector_offset")
+        raw_joints = object.__getattribute__(self, "joints")
+
+        if kinematics_type == "serial_chain":
+            if raw_joints is None:
+                raw_joints = ()
+            joints = tuple(raw_joints)
+            if not joints or any(not isinstance(j, JointModel) for j in joints):
+                raise ValidationError("serial_chain 的 joints 必须为非空 JointModel 元组")
+            if self.dof != len(joints):
+                raise ValidationError(
+                    "serial_chain 的 dof 必须等于 len(joints)",
+                    dof=self.dof, joints=len(joints))
+            names = tuple(j.name for j in joints)
+            if len(set(names)) != len(names):
+                raise ValidationError("serial_chain 关节名称必须唯一")
+            if self.joint_names and tuple(self.joint_names) != names:
+                raise ValidationError("joint_names 与 joints 不一致", expected=names,
+                                      actual=tuple(self.joint_names))
+            lower = np.array([j.lower for j in joints], dtype=float)
+            upper = np.array([j.upper for j in joints], dtype=float)
+            home = np.array([j.home for j in joints], dtype=float)
+            for field_name, provided, derived in (
+                    ("joint_lower", raw_lower, lower),
+                    ("joint_upper", raw_upper, upper),
+                    ("home_configuration", raw_home, home)):
+                arr = np.asarray(provided, dtype=float) if provided is not None else np.array([])
+                if arr.size and (arr.shape != (self.dof,) or not np.allclose(arr, derived, atol=1e-12, rtol=0)):
+                    raise ValidationError(f"RobotModel.{field_name} 与 joints 不一致", field=field_name)
+            link = np.asarray(raw_link, dtype=float) if raw_link is not None else np.array([])
+            if link.size:
+                raise ValidationError("serial_chain 不允许非空 link_lengths")
+            link = np.array([])
+            if raw_velocity is None:
+                if all(j.max_velocity is not None for j in joints):
+                    velocity = np.array([float(j.max_velocity) for j in joints])
+                else:
+                    velocity = None
+            else:
+                velocity = np.asarray(raw_velocity, dtype=float)
+                if velocity.shape != (self.dof,):
+                    raise ValidationError("max_velocity 长度必须等于 dof")
+            object.__setattr__(self, "joints", joints)
+            object.__setattr__(self, "joint_names", names)
+        else:
+            if raw_joints is not None and len(tuple(raw_joints)):
+                raise ValidationError("planar_revolute 不允许非空 joints")
+            link = np.asarray(raw_link, dtype=float) if raw_link is not None else np.array([])
+            if link.shape != (self.dof,):
+                raise ValidationError("RobotModel.link_lengths 长度必须等于 dof", shape=link.shape)
+            if np.any(link <= 0):
+                raise ValidationError("RobotModel 连杆长度必须为正")
+            lower = np.asarray(raw_lower, dtype=float) if raw_lower is not None else np.array([])
+            upper = np.asarray(raw_upper, dtype=float) if raw_upper is not None else np.array([])
+            home = np.asarray(raw_home, dtype=float) if raw_home is not None else np.array([])
+            velocity = None if raw_velocity is None else np.asarray(raw_velocity, dtype=float)
+            object.__setattr__(self, "joints", ())
+
         for field_name, arr in (
-            ("joint_lower", self.joint_lower), ("joint_upper", self.joint_upper),
-            ("link_lengths", self.link_lengths), ("home_configuration", self.home_configuration),
-        ):
+                ("joint_lower", lower), ("joint_upper", upper),
+                ("home_configuration", home)):
             if arr.shape != (self.dof,):
                 raise ValidationError(f"RobotModel.{field_name} 长度必须等于 dof", shape=arr.shape)
-        for field_name, arr in (("joint_lower", self.joint_lower), ("joint_upper", self.joint_upper),
-                                ("link_lengths", self.link_lengths), ("home_configuration", self.home_configuration)):
             if not np.all(np.isfinite(arr)):
                 raise ValidationError(f"RobotModel.{field_name} 含 NaN 或 Inf")
-        if np.any(self.link_lengths <= 0):
-            raise ValidationError("RobotModel 连杆长度必须为正")
-        if np.any(self.joint_lower > self.joint_upper):
+        if np.any(lower > upper):
             raise ValidationError("关节下限大于上限")
-        if not self.within_limits(self.home_configuration):
+        if not np.all((home >= lower - 1e-12) & (home <= upper + 1e-12)):
             raise ValidationError("home_configuration 必须满足关节限位")
-        if self.max_velocity is not None:
-            self.max_velocity = np.asarray(self.max_velocity, dtype=float)
-            if self.max_velocity.shape != (self.dof,):
+        if velocity is not None:
+            if velocity.shape != (self.dof,):
                 raise ValidationError("max_velocity 长度必须等于 dof")
+            if not np.all(np.isfinite(velocity)):
+                raise ValidationError("max_velocity 含 NaN 或 Inf")
         if self.joint_names and len(self.joint_names) != self.dof:
             raise ValidationError("关节名称数量必须等于 dof")
+        if not isinstance(self.base_frame, str) or not self.base_frame.strip():
+            raise ValidationError("base_frame 必须为非空字符串")
+        if not isinstance(self.end_effector_frame, str) or not self.end_effector_frame.strip():
+            raise ValidationError("end_effector_frame 必须为非空字符串")
+        offset = _se3_array(raw_offset, "RobotModel.end_effector_offset")
+
+        object.__setattr__(self, "joint_lower", _readonly_array(lower, "joint_lower", (self.dof,)))
+        object.__setattr__(self, "joint_upper", _readonly_array(upper, "joint_upper", (self.dof,)))
+        object.__setattr__(self, "home_configuration",
+                           _readonly_array(home, "home_configuration", (self.dof,)))
+        object.__setattr__(self, "link_lengths",
+                           _readonly_array(link, "link_lengths", link.shape))
+        object.__setattr__(self, "max_velocity",
+                           None if velocity is None else _readonly_array(velocity, "max_velocity", (self.dof,)))
+        object.__setattr__(self, "end_effector_offset",
+                           _readonly_array(offset, "end_effector_offset", (4, 4)))
+        # 数组转入私有只读存储；公开字段名仅通过只读属性访问副本。
+        for public, private in _ROBOT_PRIVATE.items():
+            object.__setattr__(self, private, object.__getattribute__(self, public))
+            object.__delattr__(self, public)
+        if self.capabilities is None:
+            object.__setattr__(self, "capabilities", RobotCapabilities())
+        elif not isinstance(self.capabilities, RobotCapabilities):
+            raise ValidationError("capabilities 必须为 RobotCapabilities")
+        elif kinematics_type == "planar_revolute" and (
+                self.capabilities.supports_vertical_motion or self.capabilities.supports_orientation_control
+                or "z" in self.capabilities.cartesian_translation_axes
+                or self.capabilities.execution_mode != "kinematics"):
+            raise ValidationError("planar_revolute 仅支持平面运动学，不支持 Z 轴或末端姿态控制")
+        object.__setattr__(self, "_initialized", True)
 
     @classmethod
     def create_planar_arm(
@@ -423,6 +732,43 @@ class RobotModel:
             max_velocity=np.full(dof, 1.5),
         )
 
+    @classmethod
+    def create_serial_chain(
+        cls,
+        name: str,
+        joints: Any,
+        *,
+        base_frame: str = "base",
+        end_effector_frame: str = "ee",
+        end_effector_offset: Any = None,
+        capabilities: RobotCapabilities | None = None,
+    ) -> "RobotModel":
+        """按 joints 构造 serial_chain 模型；派生字段由 joints 计算。"""
+        joint_tuple = tuple(joints)
+        if not joint_tuple or any(not isinstance(j, JointModel) for j in joint_tuple):
+            raise ValidationError("create_serial_chain 需要非空 JointModel 序列")
+        dof = len(joint_tuple)
+        names = tuple(j.name for j in joint_tuple)
+        if len(set(names)) != dof:
+            raise ValidationError("serial_chain 关节名称必须唯一")
+        lower = np.array([j.lower for j in joint_tuple], dtype=float)
+        upper = np.array([j.upper for j in joint_tuple], dtype=float)
+        home = np.array([j.home for j in joint_tuple], dtype=float)
+        if all(j.max_velocity is not None for j in joint_tuple):
+            velocity = np.array([float(j.max_velocity) for j in joint_tuple])
+        else:
+            velocity = None
+        offset = np.eye(4) if end_effector_offset is None else end_effector_offset
+        return cls(
+            name=name, dof=dof, joint_names=names,
+            joint_lower=lower, joint_upper=upper,
+            link_lengths=np.array([]), home_configuration=home,
+            max_velocity=velocity, kinematics_type="serial_chain",
+            capabilities=capabilities, joints=joint_tuple,
+            base_frame=base_frame, end_effector_frame=end_effector_frame,
+            end_effector_offset=offset,
+        )
+
     def effective_joint_limits(self, lower=None, upper=None) -> tuple[np.ndarray, np.ndarray]:
         """按关节合并请求与硬限位；省略的一侧沿用模型限位。"""
         for bound in (self.joint_lower, self.joint_upper, lower, upper):
@@ -439,5 +785,12 @@ class RobotModel:
         return q.shape == (self.dof,) and bool(np.all(q >= self.joint_lower - 1e-9) and np.all(q <= self.joint_upper + 1e-9))
 
     def clip_to_limits(self, q: Any) -> np.ndarray:
+        """把关节向量裁剪到模型限位；形状必须为 (dof,)，拒绝广播。"""
         q = np.asarray(q, dtype=float)
+        if q.shape != (self.dof,):
+            raise ValidationError(
+                "关节向量长度必须等于模型 dof", expected=self.dof, actual=q.shape,
+            )
+        if not np.all(np.isfinite(q)):
+            raise ValidationError("关节向量必须为有限值（拒绝 NaN/Inf）")
         return np.clip(q, self.joint_lower, self.joint_upper)

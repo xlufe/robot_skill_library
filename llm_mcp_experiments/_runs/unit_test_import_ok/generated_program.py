@@ -1,0 +1,1 @@
+import skill_client; print(skill_client.PROJECT_ROOT)

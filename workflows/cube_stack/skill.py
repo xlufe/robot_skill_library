@@ -37,7 +37,7 @@ class CubeStackSkill(BaseSkill):
             },
             unsupported_conditions=("源物体与目标为同一对象", "运动学模式下不支持垂直抬升", "堆叠验证失败"),
             success_criteria=("源物体位于目标物体上方且无穿透，或任务级模拟状态满足堆叠关系",),
-            outputs={"success": "bool", "steps": "list", "stack_pose": "object",
+            outputs={"success": "bool", "steps": "list", "stack_pose": "Pose",
                      "verification": "dict", "execution_mode": "str", "failure_reason": "str"},
             skill_dependencies=("perception.detect_object", "perception.estimate_object_pose",
                                 "decision.select_grasp_strategy", "feedback.verify_stack", *cls._motion_skills),
