@@ -256,7 +256,12 @@ class Pose:
 
 @dataclass
 class JointVector:
-    """关节向量：位置或速度，单位 rad（旋转关节）或 m（移动关节）。"""
+    """关节向量：位置或速度，单位 rad（旋转关节）或 m（移动关节）。
+
+    ``timestamp`` 是关节样本的采集/更新时刻（Unix 秒），不是读取请求时刻；
+    0.0 表示未提供。重复读取同一缓存必须保持原时间戳，不能重新打时间戳伪造
+    新鲜度；执行后验证据此判断读数是否为执行后的新样本。
+    """
     values: np.ndarray
     names: tuple[str, ...] = ()
     timestamp: float = 0.0

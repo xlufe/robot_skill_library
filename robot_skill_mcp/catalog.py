@@ -30,6 +30,23 @@ EXAMPLES = {
     "lift_height_m": .04, "required_lift_m": .04, "initial_height_m": 0,
     "trajectory": {"$type": "Trajectory", "points": [{"values":[0,0,0]}, {"values":[.1,0,0]}],
                    "timestamps": [0,1]},
+    "task_description": "grasp the red cube",
+    "attempt": 0, "max_attempts": 2,
+    "offset_m": [0, 0, 0], "approach_height_m": 0.02, "target_xy": [.4, 0],
+    "support_surface_z": 0.0, "start_pose": POSE, "goal_pose": POSE,
+    "actual_pose": POSE, "expected_pose": POSE,
+    "pixel": [320, 240], "depth_m": 0.5,
+    "camera_intrinsics": {"fx": 500, "fy": 500, "cx": 320, "cy": 240},
+    "camera_pose": POSE,
+    "checks": [{"name": "grasp", "success": True}],
+    "before": {"$type": "WorldState", "source": "mock", "objects": {},
+               "robot_state": {"$type": "RobotState", "source": "mock",
+                               "joint_positions": {"$type": "JointVector",
+                                                   "values": [0, 0, 0]}}},
+    "after": {"$type": "WorldState", "source": "mock", "objects": {},
+              "robot_state": {"$type": "RobotState", "source": "mock",
+                              "joint_positions": {"$type": "JointVector",
+                                                  "values": [0, 0, 0]}}},
 }
 PROVENANCE_GUIDE = (
     "Provenance is authoritative for execution origin. Read result.provenance.execution_source, "

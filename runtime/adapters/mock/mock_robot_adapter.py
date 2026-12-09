@@ -29,7 +29,16 @@ GRASP_DISTANCE_TOLERANCE = 0.05  # Mock 抓取允许末端与物体的最大距�
 
 
 class MockRobotAdapter(RobotAdapter):
-    """内存态模拟机械臂 + Mock 场景物体状态管理。"""
+    """内存态模拟机械臂 + Mock 场景物体状态管理。
+
+    时间戳契约：``JointVector.timestamp`` 表示关节样本被采集/更新的时刻，
+    不是读取请求的时刻。重复读取同一状态返回同一时间戳；只有关节状态真正
+    更新（运动/reset）才推进该时间戳。夹爪等非关节状态只推进 RobotState
+    容器时间戳，不推进关节样本时间戳。
+
+    关节名称契约：返回的 ``JointVector.names`` 恒等于 ``RobotModel.joint_names``，
+    values 按该顺序排列。
+    """
 
     def __init__(self, robot_model: RobotModel | None = None) -> None:
         self._model = robot_model or RobotModel.create_planar_arm()
@@ -37,6 +46,10 @@ class MockRobotAdapter(RobotAdapter):
         self._qd = np.zeros(self._model.dof)
         self._gripper = GripperState()
         self._stopped = False
+        # 样本时间戳：表示关节/状态“被更新”的时刻，而不是每次读取的请求时间。
+        # 读取旧状态必须返回同一时间戳，供上层判断数据新鲜度。
+        self._joint_sample_ts = time.time()
+        self._state_sample_ts = time.time()
         # 物体状态表：object_id -> ObjectState（深拷贝，避免外部篡改）
         self._objects: dict[str, ObjectState] = {}
         self._initial_objects: dict[str, ObjectState] = {}  # 初始场景快照，reset 用
@@ -54,6 +67,21 @@ class MockRobotAdapter(RobotAdapter):
     def _guard(self) -> None:
         if self._stopped:
             raise RobotAdapterError("机器人处于急停状态")
+
+    @staticmethod
+    def _next_sample_time(current: float) -> float:
+        """保证样本时间戳严格递增，避免 Windows 粗时钟把两次更新压成同一值。"""
+        now = time.time()
+        return now if now > current else current + 1e-6
+
+    def _mark_joint_sample(self) -> None:
+        """关节状态发生更新：同时刷新关节样本与容器样本时间戳。"""
+        self._joint_sample_ts = self._next_sample_time(self._joint_sample_ts)
+        self._state_sample_ts = self._next_sample_time(self._state_sample_ts)
+
+    def _mark_state_sample(self) -> None:
+        """非关节状态（夹爪/急停等）发生更新：只刷新容器样本时间戳。"""
+        self._state_sample_ts = self._next_sample_time(self._state_sample_ts)
 
     # ---------- 场景状态管理 ----------
     def set_objects(self, objects: dict[str, ObjectState]) -> None:
@@ -117,10 +145,11 @@ class MockRobotAdapter(RobotAdapter):
 
     # ---------- 状态读取 ----------
     def get_joint_positions(self) -> JointVector:
-        return JointVector(self._q.copy(), self._model.joint_names, time.time())
+        # 时间戳是样本更新时刻；重复读取同一状态返回同一时间戳。
+        return JointVector(self._q.copy(), self._model.joint_names, self._joint_sample_ts)
 
     def get_joint_velocities(self) -> JointVector:
-        return JointVector(self._qd.copy(), self._model.joint_names, time.time())
+        return JointVector(self._qd.copy(), self._model.joint_names, self._state_sample_ts)
 
     def get_end_effector_pose(self) -> Pose:
         return forward_kinematics(self._q, self._model)
@@ -131,7 +160,7 @@ class MockRobotAdapter(RobotAdapter):
             joint_velocities=self.get_joint_velocities(),
             end_effector_pose=self.get_end_effector_pose(),
             gripper=self._gripper,
-            timestamp=time.time(),
+            timestamp=self._state_sample_ts,
             source=self.source,
         )
 
@@ -148,6 +177,7 @@ class MockRobotAdapter(RobotAdapter):
             self._q = target.copy()
             self._qd = np.zeros(self._model.dof)
             self._sync_attached_object()
+            self._mark_joint_sample()
             return SkillResult(
                 skill_id="adapter.move_to_joints", status=ExecutionStatus.SUCCESS,
                 outputs={"joint_positions": self._q.copy()},
@@ -169,6 +199,7 @@ class MockRobotAdapter(RobotAdapter):
             self._q = result.joint_positions
             self._qd = np.zeros(self._model.dof)
             self._sync_attached_object()
+            self._mark_joint_sample()
             return SkillResult(
                 skill_id="adapter.move_to_pose", status=ExecutionStatus.SUCCESS,
                 outputs={"joint_positions": self._q.copy(), "position_error_m": result.error_m},
@@ -223,6 +254,7 @@ class MockRobotAdapter(RobotAdapter):
                                  rp.frame_id, rp.timestamp, rp.valid) if rp else None
             self._gripper = GripperState(open_amount=1.0, is_gripping=False, object_id=None)
             self._attached_tf = None
+            self._mark_state_sample()
             return SkillResult(
                 skill_id="adapter.open_gripper", status=ExecutionStatus.SUCCESS,
                 outputs={"open_amount": 1.0, "released_object_id": released,
@@ -242,6 +274,7 @@ class MockRobotAdapter(RobotAdapter):
             if not object_id:
                 # 允许无目标闭合（空抓），不视为抓取成功
                 self._gripper = GripperState(open_amount=0.0, is_gripping=False, object_id=None)
+                self._mark_state_sample()
                 return SkillResult(
                     skill_id="adapter.close_gripper", status=ExecutionStatus.SUCCESS,
                     outputs={"object_id": None, "is_gripping": False, "grasp": False},
@@ -265,6 +298,7 @@ class MockRobotAdapter(RobotAdapter):
             rel_ori = quat_multiply(quat_conjugate(ee.orientation), obj.pose.orientation)
             self._attached_tf = (rel_pos, rel_ori)
             self._gripper = GripperState(open_amount=0.0, is_gripping=True, object_id=object_id)
+            self._mark_state_sample()
             return SkillResult(
                 skill_id="adapter.close_gripper", status=ExecutionStatus.SUCCESS,
                 outputs={"object_id": object_id, "is_gripping": True, "grasp": True,
@@ -277,6 +311,7 @@ class MockRobotAdapter(RobotAdapter):
     def emergency_stop(self) -> SkillResult:
         self._stopped = True
         self._qd = np.zeros(self._model.dof)
+        self._mark_state_sample()
         return SkillResult(skill_id="adapter.emergency_stop", status=ExecutionStatus.SUCCESS,
                            outputs={"stopped": True}, source=self.source)
 
@@ -289,3 +324,4 @@ class MockRobotAdapter(RobotAdapter):
         self._attached_tf = None
         self._objects = {oid: self._clone_object(o)
                          for oid, o in self._initial_objects.items()}
+        self._mark_joint_sample()

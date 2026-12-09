@@ -15,6 +15,7 @@ import yaml
 
 from .exceptions import ValidationError, ExecutionError
 from .skill_result import ExecutionStatus, SkillResult, VerificationInfo, Provenance
+from .states import GripperState, ObjectState, RobotState, WorldState
 from .types import JointVector, PlanningConstraints, Pose, RobotModel, Trajectory
 
 
@@ -299,6 +300,8 @@ class BaseSkill(ABC):
         "str": str, "dict": dict, "list": list, "tuple": tuple,
         "Pose": Pose, "JointVector": JointVector, "Trajectory": Trajectory,
         "PlanningConstraints": PlanningConstraints, "RobotModel": RobotModel,
+        "GripperState": GripperState, "ObjectState": ObjectState,
+        "RobotState": RobotState, "WorldState": WorldState,
         "np.ndarray": np.ndarray,
         "numpy.ndarray": np.ndarray, "ndarray": np.ndarray,
     }

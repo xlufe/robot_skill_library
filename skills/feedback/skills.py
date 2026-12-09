@@ -10,8 +10,16 @@ import numpy as np
 
 from core import (
     BaseSkill, SkillMetadata, SkillCategory, SkillLevel, ImplementationType,
-    Pose, VerificationInfo, ValidationError, SkillParameter,
+    Pose, WorldState, VerificationInfo, ValidationError, ConfigurationError, SkillParameter,
 )
+
+
+def _quat_angle(q0: np.ndarray, q1: np.ndarray) -> float:
+    """两个单位四元数之间的旋转角（rad），取最短弧。"""
+    a = np.asarray(q0, dtype=float) / np.linalg.norm(q0)
+    b = np.asarray(q1, dtype=float) / np.linalg.norm(q1)
+    dot = float(np.clip(abs(np.dot(a, b)), -1.0, 1.0))
+    return 2.0 * float(np.arccos(dot))
 
 
 class VerifyGraspSkill(BaseSkill):
@@ -269,3 +277,264 @@ class VerifyLiftSkill(BaseSkill):
 
     def verify(self, result, context=None):
         return VerificationInfo(isinstance(result.get("success"), bool), {"has_success": "success" in result})
+
+
+class CompareSceneChangesSkill(BaseSkill):
+    @classmethod
+    def build_metadata(cls):
+        return SkillMetadata(
+            skill_id="feedback.compare_scene_changes", name="Compare Scene Changes",
+            description="比较执行前后的世界状态，输出新增、移除、移动与未变化的物体",
+            category=SkillCategory.FEEDBACK, level=SkillLevel.L2,
+            inputs={"before": "WorldState", "after": "WorldState"},
+            parameter_specs=(SkillParameter(
+                "tolerance_m", "float", required=False, default=1e-6, unit="m",
+                description="位置变化超过该值视为移动", value_range=(0.0, 1.0),
+            ),),
+            outputs={"added": "list", "removed": "list", "moved": "list",
+                     "added_count": "int", "removed_count": "int", "moved_count": "int",
+                     "unchanged_count": "int"},
+            output_semantics={"added": "after 中存在而 before 中不存在的物体",
+                              "removed": "before 中存在而 after 中不存在的物体",
+                              "moved": "双方都存在但位置或姿态变化超过容差的物体"},
+            units={"tolerance_m": "m"},
+            unsupported_conditions=("输入不是 WorldState", "同一物体在两帧中坐标系不一致"),
+            success_criteria=("计数与列表一致，且每个移动物体记录位移与姿态变化",),
+            scope="轴对齐/刚体状态差分；不做像素级视觉差分",
+            implementation_type=ImplementationType.RULE, tags=["verification", "diff"],
+        )
+
+    def execute(self, inputs, context):
+        before, after = inputs["before"], inputs["after"]
+        for name, world in (("before", before), ("after", after)):
+            if not isinstance(world, WorldState) or not world.valid:
+                raise ValidationError(f"{name} 必须为有效 WorldState", name=name)
+        tolerance = float(inputs.get("tolerance_m", 1e-6))
+        if not np.isfinite(tolerance) or tolerance < 0:
+            raise ValidationError("tolerance_m 必须为非负有限值", value=tolerance)
+
+        added, removed, moved = [], [], []
+        for oid in sorted(set(after.objects) - set(before.objects)):
+            added.append({"object_id": oid,
+                          "position": after.objects[oid].pose.position.copy()})
+        for oid in sorted(set(before.objects) - set(after.objects)):
+            removed.append({"object_id": oid,
+                            "position": before.objects[oid].pose.position.copy()})
+        for oid in sorted(set(before.objects) & set(after.objects)):
+            b_obj, a_obj = before.objects[oid], after.objects[oid]
+            if b_obj.pose.frame_id != a_obj.pose.frame_id:
+                raise ConfigurationError("同一物体在两帧中的坐标系不一致",
+                                         object_id=oid, before_frame=b_obj.pose.frame_id,
+                                         after_frame=a_obj.pose.frame_id)
+            displacement = float(np.linalg.norm(a_obj.pose.position - b_obj.pose.position))
+            orientation_change = _quat_angle(b_obj.pose.orientation, a_obj.pose.orientation)
+            if displacement > tolerance or orientation_change > tolerance:
+                moved.append({
+                    "object_id": oid, "displacement_m": displacement,
+                    "orientation_change_rad": orientation_change,
+                    "before_position": b_obj.pose.position.copy(),
+                    "after_position": a_obj.pose.position.copy(),
+                })
+        unchanged = len(before.objects) - len(removed) - len(moved)
+        return {
+            "added": added, "removed": removed, "moved": moved,
+            "added_count": len(added), "removed_count": len(removed),
+            "moved_count": len(moved), "unchanged_count": int(unchanged),
+        }
+
+    def verify(self, result, context=None):
+        ok = (isinstance(result.get("added"), list) and isinstance(result.get("removed"), list)
+              and isinstance(result.get("moved"), list))
+        return VerificationInfo(ok, {"change_lists_valid": ok})
+
+
+class VerifyTargetPoseSkill(BaseSkill):
+    @classmethod
+    def build_metadata(cls):
+        return SkillMetadata(
+            skill_id="feedback.verify_target_pose", name="Verify Target Pose",
+            description="比较目标位姿与实际位姿的位置/姿态误差并给出达成判定",
+            category=SkillCategory.FEEDBACK, level=SkillLevel.L2,
+            inputs={"target_pose": "Pose", "actual_pose": "Pose"},
+            parameter_specs=(
+                SkillParameter("tolerance_m", "float", required=False, default=0.01,
+                               unit="m", description="位置容差", value_range=(1e-9, 1.0)),
+                SkillParameter("orientation_tolerance_rad", "float", required=False,
+                               default=0.05, unit="rad", description="姿态角容差",
+                               value_range=(1e-9, 3.15)),
+                SkillParameter("check_orientation", "bool", required=False, default=True,
+                               description="是否检查姿态"),
+            ),
+            outputs={"success": "bool", "position_error_m": "float",
+                     "orientation_error_rad": "float", "within_position": "bool",
+                     "within_orientation": "bool", "frame_id": "str"},
+            output_semantics={"success": "位置与姿态均满足容差（或姿态未检查）",
+                              "orientation_error_rad": "最短弧旋转角误差，单位 rad"},
+            units={"position_error_m": "m", "orientation_error_rad": "rad"},
+            unsupported_conditions=("目标与实际坐标系不一致", "位姿无效"),
+            success_criteria=("误差为有限值且 success 与容差判定一致",),
+            scope="位置欧氏距离 + 四元数短弧角；不做轨迹跟踪误差统计",
+            implementation_type=ImplementationType.RULE, tags=["verification", "pose"],
+        )
+
+    def execute(self, inputs, context):
+        target, actual = inputs["target_pose"], inputs["actual_pose"]
+        for name, pose in (("target_pose", target), ("actual_pose", actual)):
+            if not isinstance(pose, Pose) or not pose.valid:
+                raise ValidationError(f"{name} 必须为有效 Pose", name=name)
+        if target.frame_id != actual.frame_id:
+            raise ConfigurationError("目标与实际位姿坐标系不一致",
+                                     target_frame=target.frame_id,
+                                     actual_frame=actual.frame_id)
+        pos_tol = float(inputs.get("tolerance_m", 0.01))
+        ori_tol = float(inputs.get("orientation_tolerance_rad", 0.05))
+        check_orientation = bool(inputs.get("check_orientation", True))
+        if not np.isfinite(pos_tol) or pos_tol <= 0:
+            raise ValidationError("tolerance_m 必须为正且有限", value=pos_tol)
+        if not np.isfinite(ori_tol) or ori_tol <= 0:
+            raise ValidationError("orientation_tolerance_rad 必须为正且有限", value=ori_tol)
+        position_error = float(np.linalg.norm(actual.position - target.position))
+        orientation_error = _quat_angle(target.orientation, actual.orientation)
+        within_position = position_error <= pos_tol
+        within_orientation = (orientation_error <= ori_tol) if check_orientation else True
+        return {
+            "success": bool(within_position and within_orientation),
+            "position_error_m": position_error,
+            "orientation_error_rad": orientation_error,
+            "within_position": bool(within_position),
+            "within_orientation": bool(within_orientation),
+            "frame_id": target.frame_id,
+        }
+
+    def verify(self, result, context=None):
+        ok = isinstance(result.get("success"), bool) and np.isfinite(
+            float(result.get("position_error_m", float("nan"))))
+        return VerificationInfo(ok, {"has_success": ok})
+
+
+class EvaluateTaskSuccessSkill(BaseSkill):
+    @classmethod
+    def build_metadata(cls):
+        return SkillMetadata(
+            skill_id="feedback.evaluate_task_success", name="Evaluate Task Success",
+            description="汇总多项检查结果，按必需项判定任务整体是否成功",
+            category=SkillCategory.FEEDBACK, level=SkillLevel.L2,
+            inputs={"checks": "list"},
+            parameter_specs=(SkillParameter(
+                "required_checks", "list", required=False, allows_none=True,
+                description="必须通过的检查名列表；缺省时所有检查均为必需",
+            ),),
+            outputs={"success": "bool", "total": "int", "passed": "int", "failed": "int",
+                     "failed_checks": "list", "required_checks": "list"},
+            output_semantics={"success": "所有必需检查均为 True",
+                              "failed_checks": "必需检查中 success=False 的名称列表"},
+            unsupported_conditions=("checks 不是非空列表", "检查项缺少 name/success",
+                                    "required_checks 引用了不存在的检查", "检查名重复"),
+            success_criteria=("计数一致且 success 等于必需项全通过",),
+            scope="纯结果聚合；不重新执行或验证物理任务",
+            implementation_type=ImplementationType.RULE, tags=["verification", "aggregation"],
+        )
+
+    def execute(self, inputs, context):
+        checks = inputs["checks"]
+        if not isinstance(checks, list) or not checks:
+            raise ValidationError("checks 必须为非空列表")
+        names, normalized = [], {}
+        for item in checks:
+            if not isinstance(item, dict):
+                raise ValidationError("每个检查项必须为字典")
+            name, success = item.get("name"), item.get("success")
+            if not isinstance(name, str) or not name.strip():
+                raise ValidationError("检查项缺少非空 name")
+            if not isinstance(success, bool):
+                raise ValidationError("检查项 success 必须为 bool", name=name)
+            if name in normalized:
+                raise ValidationError("检查名重复", name=name)
+            names.append(name)
+            normalized[name] = success
+        required = inputs.get("required_checks") or names
+        if not isinstance(required, list) or any(not isinstance(n, str) for n in required):
+            raise ValidationError("required_checks 必须为字符串列表")
+        missing = [n for n in required if n not in normalized]
+        if missing:
+            raise ValidationError("required_checks 引用了不存在的检查", missing=missing)
+        failed = [n for n in required if not normalized[n]]
+        passed = sum(1 for n in names if normalized[n])
+        success = not failed
+        if context is not None:
+            context.set("task_success", success)
+        return {
+            "success": bool(success), "total": len(names), "passed": int(passed),
+            "failed": len(names) - int(passed), "failed_checks": failed,
+            "required_checks": list(required),
+        }
+
+    def verify(self, result, context=None):
+        ok = (isinstance(result.get("success"), bool)
+              and result.get("total") == result.get("passed", -1) + result.get("failed", -1))
+        return VerificationInfo(ok, {"counts_consistent": ok})
+
+
+class DetectObjectSlippageSkill(BaseSkill):
+    @classmethod
+    def build_metadata(cls):
+        return SkillMetadata(
+            skill_id="feedback.detect_object_slippage", name="Detect Object Slippage",
+            description="比较夹爪所持物体当前位姿与抓取时记录的期望位姿，判定是否滑落",
+            category=SkillCategory.FEEDBACK, level=SkillLevel.L2,
+            inputs={"object_id": "str", "expected_pose": "Pose"},
+            parameter_specs=(SkillParameter(
+                "tolerance_m", "float", required=False, default=0.005, unit="m",
+                description="允许的位移上限", value_range=(1e-9, 1.0),
+            ),),
+            outputs={"slipped": "bool", "held": "bool", "assessable": "bool",
+                     "displacement_m": "float", "tolerance_m": "float",
+                     "object_position": "np.ndarray", "source": "str"},
+            output_semantics={"slipped": "位移超过容差或夹爪声称持有但物体位姿缺失",
+                              "assessable": "False 表示物体未被持有，无法评估滑动"},
+            units={"displacement_m": "m", "tolerance_m": "m"},
+            unsupported_conditions=("物体未被夹爪持有（返回 assessable=False）",
+                                    "期望位姿与物体坐标系不一致"),
+            success_criteria=("slipped 为 bool；可评估时 displacement 有限",),
+            scope="基于 Mock/适配器状态的位置差分；不包含真实力觉或视觉滑移检测",
+            implementation_type=ImplementationType.RULE, tags=["monitoring", "slippage"],
+        )
+
+    def execute(self, inputs, context):
+        adapter = context.require_adapter()
+        oid = inputs["object_id"]
+        expected = inputs["expected_pose"]
+        if not isinstance(expected, Pose) or not expected.valid:
+            raise ValidationError("expected_pose 必须为有效 Pose")
+        tolerance = float(inputs.get("tolerance_m", 0.005))
+        if not np.isfinite(tolerance) or tolerance <= 0:
+            raise ValidationError("tolerance_m 必须为正且有限", value=tolerance)
+
+        state = adapter.get_robot_state()
+        held = bool(state.gripper.is_gripping and state.gripper.object_id == oid)
+        if not held:
+            return {"slipped": False, "held": False, "assessable": False,
+                    "displacement_m": None, "tolerance_m": tolerance,
+                    "object_position": None, "source": adapter.source,
+                    "failure_reason": "object_not_held"}
+        pose = adapter.get_object_pose(oid)
+        if pose is None:
+            return {"slipped": True, "held": True, "assessable": True,
+                    "displacement_m": None, "tolerance_m": tolerance,
+                    "object_position": None, "source": adapter.source,
+                    "failure_reason": "object_pose_missing"}
+        if pose.frame_id != expected.frame_id:
+            raise ConfigurationError("期望位姿与物体坐标系不一致",
+                                     expected_frame=expected.frame_id,
+                                     object_frame=pose.frame_id)
+        displacement = float(np.linalg.norm(pose.position - expected.position))
+        return {
+            "slipped": bool(displacement > tolerance), "held": True, "assessable": True,
+            "displacement_m": displacement, "tolerance_m": tolerance,
+            "object_position": pose.position.copy(), "source": adapter.source,
+        }
+
+    def verify(self, result, context=None):
+        ok = (isinstance(result.get("slipped"), bool)
+              and isinstance(result.get("assessable"), bool))
+        return VerificationInfo(ok, {"slippage_decision_valid": ok})

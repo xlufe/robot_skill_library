@@ -47,7 +47,7 @@ class DomainTestBase(unittest.TestCase):
         return r.outputs
 
     def test_registration_integrity(self):
-        self.assertEqual(len(self.registry), 31)
+        self.assertEqual(len(self.registry), 47)
         self.assertEqual(self.registry.check_all_dependencies(), {})
         self.assertEqual(self.registry.detect_cycles(), [])
 

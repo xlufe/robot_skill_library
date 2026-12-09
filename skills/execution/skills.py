@@ -9,48 +9,542 @@ import numpy as np
 
 from core import (
     BaseSkill, SkillMetadata, SkillCategory, SkillLevel, ImplementationType,
-    Pose, Trajectory, VerificationInfo, ValidationError, SkillParameter,
+    Pose, RobotState, Trajectory, VerificationInfo, ValidationError,
+    ConfigurationError, SkillParameter, quat_conjugate, quat_multiply,
 )
+from common.kinematics import forward_kinematics, forward_kinematics_3d
 
 
-class MoveToPoseSkill(BaseSkill):
+class MoveToJointsSkill(BaseSkill):
     @classmethod
     def build_metadata(cls):
         return SkillMetadata(
-            skill_id="execution.move_to_pose", name="Move To Pose",
-            description="移动到目标位姿；若提供规划关节解则直接执行，不重复 IK",
+            skill_id="execution.move_to_joints", name="Move To Joints",
+            description="按关节目标执行运动；目标须在当前模型关节硬限位内",
             category=SkillCategory.EXECUTION, level=SkillLevel.L2,
-            inputs={"target_pose": "Pose"},
+            inputs={"joint_positions": "np.ndarray"},
             parameter_specs=(SkillParameter(
-                "joint_positions", "np.ndarray", required=False,
-                description="Planning 给出的关节解；提供时直接执行，不再求解 IK",
+                "joint_positions", "np.ndarray", unit="rad or m",
+                description="目标关节向量，维度必须等于模型 dof",
             ),),
-            required_capabilities=("translation_xy",),
-            unsupported_conditions=("目标超出平面工作空间", "非恒等末端姿态目标"),
-            success_criteria=("运动执行成功且 FK 回代误差在容差内",),
-            outputs={"position_error_m": "float", "source_of_motion": "str"},
-            implementation_type=ImplementationType.CONTROLLER, tags=["motion"],
+            outputs={"joint_positions": "np.ndarray", "target_joint_positions": "np.ndarray",
+                     "source_of_motion": "str"},
+            output_semantics={"joint_positions": "执行后从适配器读回的关节位置",
+                              "source_of_motion": "恒为 adapter"},
+            units={"joint_positions": "rad or m"},
+            unsupported_conditions=("关节维度不等于模型 dof", "关节值非有限",
+                                    "目标超出关节限位", "机器人处于急停状态"),
+            success_criteria=("适配器报告成功且读回关节维度正确",),
+            implementation_type=ImplementationType.CONTROLLER, tags=["motion", "joints"],
         )
 
     def execute(self, inputs, context):
         adapter = context.require_adapter()
-        # 优先使用 Planning 给出的关节解：规划与执行形成数据链
+        model = context.require_model()
+        target = np.asarray(inputs["joint_positions"], dtype=float)
+        if target.shape != (model.dof,):
+            raise ValidationError("关节向量维度必须等于模型 dof",
+                                  expected=model.dof, shape=target.shape)
+        if not np.all(np.isfinite(target)):
+            raise ValidationError("关节向量必须为有限值")
+        result = adapter.move_to_joints(target)
+        if not result.success:
+            raise ValidationError("关节运动失败", detail=result.error)
+        actual = adapter.get_joint_positions()
+        return {
+            "joint_positions": actual.values.copy(),
+            "target_joint_positions": target.copy(),
+            "source_of_motion": "adapter",
+        }
+
+    def verify(self, result, context=None):
+        actual = result.get("joint_positions")
+        return VerificationInfo(
+            isinstance(actual, np.ndarray) and actual.ndim == 1 and np.all(np.isfinite(actual)),
+            {"joint_positions_valid": isinstance(actual, np.ndarray)})
+
+
+class OpenGripperSkill(BaseSkill):
+    @classmethod
+    def build_metadata(cls):
+        return SkillMetadata(
+            skill_id="execution.open_gripper", name="Open Gripper",
+            description="张开夹爪；若持有物体则释放，释放位置由当前运动状态推导",
+            category=SkillCategory.EXECUTION, level=SkillLevel.L2,
+            inputs={},
+            outputs={"released": "bool", "released_object_id": "str", "open_amount": "float"},
+            output_semantics={"released": "本次调用是否释放了物体（空夹爪张开时为 False）",
+                              "released_object_id": "被释放物体 ID；未持有时为 None"},
+            unsupported_conditions=("机器人处于急停状态",),
+            success_criteria=("适配器报告成功且张开后夹爪不再持有物体",),
+            implementation_type=ImplementationType.CONTROLLER, tags=["manipulation", "gripper"],
+        )
+
+    def execute(self, inputs, context):
+        adapter = context.require_adapter()
+        before = adapter.get_robot_state()
+        opened = adapter.open_gripper()
+        if not opened.success:
+            raise ValidationError("夹爪张开失败", detail=opened.error)
+        after = adapter.get_robot_state()
+        released = bool(before.gripper.is_gripping and not after.gripper.is_gripping)
+        if context is not None:
+            context.set("gripper_open", True)
+        return {
+            "released": released,
+            "released_object_id": opened.outputs.get("released_object_id") if released else None,
+            "open_amount": float(after.gripper.open_amount),
+        }
+
+    def verify(self, result, context=None):
+        ok = (isinstance(result.get("released"), bool)
+              and 0.0 <= float(result.get("open_amount", -1)) <= 1.0)
+        return VerificationInfo(ok, {"released_is_bool": ok})
+
+
+class CloseGripperSkill(BaseSkill):
+    @classmethod
+    def build_metadata(cls):
+        return SkillMetadata(
+            skill_id="execution.close_gripper", name="Close Gripper",
+            description="闭合夹爪；可选携带目标物体 ID，抓取距离检查由适配器执行",
+            category=SkillCategory.EXECUTION, level=SkillLevel.L2,
+            inputs={},
+            parameter_specs=(SkillParameter(
+                "object_id", "str", required=False, allows_none=True,
+                description="可选目标物体 ID；缺省为空抓闭合",
+            ),),
+            outputs={"is_gripping": "bool", "object_id": "str", "grasp": "bool",
+                     "open_amount": "float"},
+            output_semantics={"grasp": "是否真实夹住物体；空抓闭合时为 False",
+                              "object_id": "夹爪当前持有物体 ID；未持有为 None"},
+            required_capabilities=("grasping",),
+            unsupported_conditions=("夹爪已持有其他物体", "目标物体不存在",
+                                    "末端距物体超过适配器抓取容差"),
+            success_criteria=("适配器报告成功且返回的夹爪状态一致",),
+            implementation_type=ImplementationType.CONTROLLER, tags=["manipulation", "gripper"],
+        )
+
+    def execute(self, inputs, context):
+        adapter = context.require_adapter()
+        object_id = inputs.get("object_id")
+        if object_id is not None and (not isinstance(object_id, str) or not object_id.strip()):
+            raise ValidationError("object_id 必须为非空字符串或 None")
+        result = adapter.close_gripper(object_id)
+        if not result.success:
+            raise ValidationError("夹爪闭合失败", detail=result.error,
+                                  object_id=object_id)
+        after = adapter.get_robot_state()
+        gripper = after.gripper
+        grasp = bool(gripper.is_gripping and (
+            object_id is None or gripper.object_id == object_id))
+        if context is not None:
+            context.set("gripper_open", False)
+        return {
+            "is_gripping": bool(gripper.is_gripping),
+            "object_id": gripper.object_id, "grasp": grasp,
+            "open_amount": float(gripper.open_amount),
+        }
+
+    def verify(self, result, context=None):
+        ok = isinstance(result.get("grasp"), bool) and isinstance(result.get("is_gripping"), bool)
+        return VerificationInfo(ok, {"gripper_state_valid": ok})
+
+
+class MoveToPoseSkill(BaseSkill):
+    """移动到位姿，并在执行后用实际关节状态做独立 FK 回代验证。
+
+    机器人报告“执行完成”不等于“已到达目标”。本技能不信任适配器返回的
+    position_error_m，也不使用命令关节值冒充实际状态；只有从适配器读回
+    执行后的关节位置、经当前 RobotModel 的 FK 回代，并与目标位姿比较通过
+    容差后，才报告 SUCCESS。
+    """
+
+    # planar_revolute 的 base/world 重合是项目既有明确约定；serial_chain 不适用。
+    _PLANAR_FRAME_ALIASES = ("base", "world")
+    _IDENTITY_QUAT_ATOL = 1e-6
+
+    @classmethod
+    def build_metadata(cls):
+        return SkillMetadata(
+            skill_id="execution.move_to_pose", name="Move To Pose",
+            description="移动到目标位姿；执行后读取实际关节状态并做 FK 回代验证",
+            category=SkillCategory.EXECUTION, level=SkillLevel.L2,
+            inputs={"target_pose": "Pose"},
+            parameter_specs=(
+                SkillParameter(
+                    "joint_positions", "np.ndarray", required=False,
+                    description="Planning 给出的关节解；提供时直接执行，不再求解 IK",
+                ),
+                SkillParameter(
+                    "position_tolerance_m", "float", required=False, default=0.01,
+                    unit="m", description="执行后位置误差容差", value_range=(1e-9, 1.0),
+                ),
+                SkillParameter(
+                    "orientation_tolerance_rad", "float", required=False, default=0.05,
+                    unit="rad", description="执行后姿态角误差容差",
+                    value_range=(1e-9, 3.15),
+                ),
+            ),
+            required_capabilities=("translation_xy",),
+            unsupported_conditions=(
+                "目标超出平面工作空间",
+                "模型未声明 orientation_control 时提供非恒等目标姿态",
+                "无法读取执行后的实际关节状态",
+                "执行后状态无法证明已更新（时间戳不新或接口不可读）",
+                "关节名称重复、未知、缺失、数量与 dof 不一致或无法建立映射",
+                "执行后 FK 无法完成",
+                "目标与实际位姿坐标系不一致且平面 base/world 约定不适用（无变换来源）",
+                "位置或姿态误差超过容差",
+            ),
+            success_criteria=("运动执行成功，执行后实际关节状态可证明为新数据，"
+                              "且 FK 回代位姿满足位置与姿态容差",),
+            outputs={"position_error_m": "float", "orientation_error_rad": "float",
+                     "target_pose": "Pose", "actual_pose": "Pose",
+                     "actual_joint_positions": "np.ndarray",
+                     "position_tolerance_m": "float", "orientation_tolerance_rad": "float",
+                     "orientation_checked": "bool", "execution_confirmed": "bool",
+                     "verified": "bool", "verification_status": "str",
+                     "failure_stage": "str", "source_of_motion": "str",
+                     "evidence_source": "str", "joint_state_timestamp": "float",
+                     "joint_order_remapped": "bool"},
+            output_semantics={
+                "position_error_m": "actual_pose 与 target_pose 的位置欧氏距离，单位 m",
+                "orientation_error_rad": "actual_pose 与 target_pose 的相对四元数最短弧角，单位 rad",
+                "actual_pose": "执行后实际关节经当前 RobotModel FK 回代的末端位姿",
+                "actual_joint_positions": "执行后从适配器读回并证明新鲜的关节位置",
+                "orientation_checked": "仅当模型声明 orientation_control 时姿态误差参与判定；"
+                                       "不支持时非恒等目标姿态会在执行前被拒绝",
+                "verified": "实际状态证据存在且新鲜、位置/姿态（如启用）均在容差内",
+                "failure_stage": "空串表示成功；result_verification 表示执行后验证失败",
+                "evidence_source": "robot_state 或 get_joint_positions，标明实际关节证据来源",
+                "joint_state_timestamp": "实际关节样本的采集/更新时间戳（Unix 秒）",
+                "joint_order_remapped": "关节名称集合一致但顺序不同时，是否已重排为模型顺序",
+            },
+            units={"position_error_m": "m", "orientation_error_rad": "rad",
+                   "position_tolerance_m": "m", "orientation_tolerance_rad": "rad",
+                   "joint_state_timestamp": "s"},
+            scope="执行后独立 FK 回代；关节样本时间戳必须严格大于执行前基线，相等即拒绝；"
+                  "关节名称须与模型一致，顺序不同自动重排，名称空按 Adapter 模型顺序契约；"
+                  "姿态检查仅在模型声明 orientation_control 时生效；serial_chain 不套用 base/world 重合",
+            implementation_type=ImplementationType.CONTROLLER, tags=["motion"],
+        )
+
+    @staticmethod
+    def _orientation_error_rad(actual_q: np.ndarray, target_q: np.ndarray) -> float:
+        """用归一化相对四元数 + atan2 计算最短弧旋转角（rad）。
+
+        ``theta = 2·atan2(||q_err[:3]||, |q_err[3]|)``。
+        相比 ``arccos(dot)``，在点积接近 1（极小旋转）时不会丢失精度，
+        并通过取标量绝对值保持 q 与 -q 表示同一旋转。
+        """
+        a = np.asarray(actual_q, dtype=float)
+        b = np.asarray(target_q, dtype=float)
+        norm_a, norm_b = float(np.linalg.norm(a)), float(np.linalg.norm(b))
+        if norm_a <= 1e-12 or norm_b <= 1e-12:
+            raise ValidationError("四元数零范数，无法计算姿态误差")
+        a, b = a / norm_a, b / norm_b
+        q_error = quat_multiply(a, quat_conjugate(b))
+        norm_error = float(np.linalg.norm(q_error))
+        if norm_error <= 1e-12:
+            raise ValidationError("相对四元数范数为零，无法计算姿态误差")
+        q_error = q_error / norm_error
+        return 2.0 * float(np.arctan2(
+            float(np.linalg.norm(q_error[:3])), abs(float(q_error[3]))))
+
+    @classmethod
+    def _is_identity_orientation(cls, quaternion: np.ndarray) -> bool:
+        q = np.asarray(quaternion, dtype=float)
+        return bool(q.shape == (4,) and np.allclose(
+            np.abs(q), np.array([0.0, 0.0, 0.0, 1.0]),
+            atol=cls._IDENTITY_QUAT_ATOL, rtol=0))
+
+    @staticmethod
+    def _fk_pose(model, q: np.ndarray) -> Pose:
+        """按模型类型复用现有 FK：平面臂用 2D FK，串联链用 3D FK。"""
+        if model.kinematics_type == "serial_chain":
+            return forward_kinematics_3d(q, model).end_effector_pose
+        return forward_kinematics(q, model)
+
+    @staticmethod
+    def _try_robot_state(adapter):
+        try:
+            state = adapter.get_robot_state()
+        except Exception:
+            return None
+        if (isinstance(state, RobotState) and state.is_valid()
+                and state.joint_positions is not None and state.joint_positions.valid):
+            return state
+        return None
+
+    @staticmethod
+    def _try_joint_positions(adapter):
+        try:
+            joint_vector = adapter.get_joint_positions()
+        except Exception:
+            return None
+        return joint_vector if getattr(joint_vector, "valid", False) else None
+
+    @classmethod
+    def _align_joint_values(cls, values, names, model):
+        """校验关节名称契约，并把关节值重排为 RobotModel.joint_names 顺序。
+
+        返回 ``(q_aligned, remapped)``。名称集合一致但顺序不同时重排；
+        names 为空时按 Adapter 契约视为已按模型关节顺序排列；模型无名称时
+        无法建立映射，保守拒绝。
+        """
+        q = np.asarray(values, dtype=float)
+        if q.shape != (model.dof,) or not np.all(np.isfinite(q)):
+            raise ValidationError("关节状态维度或数值非法", reason="shape_or_finite",
+                                  shape=q.shape, expected=model.dof)
+        model_names = tuple(model.joint_names or ())
+        if names is None:
+            provided = ()
+        elif isinstance(names, (tuple, list)):
+            provided = tuple(names)
+        else:
+            raise ValidationError("JointVector.names 必须为序列", reason="names_not_sequence")
+        if provided:
+            if len(provided) != model.dof:
+                raise ValidationError("关节名称数量与 dof 不一致",
+                                      reason="name_count_mismatch",
+                                      count=len(provided), expected=model.dof)
+            if any(not isinstance(name, str) or not name.strip() for name in provided):
+                raise ValidationError("关节名称必须为非空字符串",
+                                      reason="invalid_name")
+            if len(set(provided)) != len(provided):
+                duplicates = sorted({n for n in provided if provided.count(n) > 1})
+                raise ValidationError("关节名称重复", reason="duplicate_names",
+                                      duplicates=duplicates)
+            if not model_names:
+                raise ValidationError("RobotModel.joint_names 为空，无法建立关节映射",
+                                      reason="model_joint_names_missing")
+            missing = sorted(set(model_names) - set(provided))
+            unknown = sorted(set(provided) - set(model_names))
+            if missing or unknown:
+                raise ValidationError("关节名称集合与模型不一致",
+                                      reason="name_set_mismatch",
+                                      missing=missing, unknown=unknown)
+            if provided == model_names:
+                return q, False
+            index = np.array([provided.index(name) for name in model_names], dtype=int)
+            return q[index], True
+        # names 为空：Adapter 契约要求 values 已按 RobotModel.joint_names 顺序排列。
+        if not model_names:
+            raise ValidationError(
+                "RobotModel.joint_names 为空且 Adapter 未提供名称，无法证明关节映射",
+                reason="model_joint_names_missing")
+        return q, False
+
+    @classmethod
+    def _capture_baseline(cls, adapter, model):
+        """运动执行前抓取关节样本时间戳基线。
+
+        只使用通过关节名称契约校验的 ``JointVector.timestamp``；RobotState
+        容器时间戳不能证明其内部关节数据的新鲜度，不作为基线来源。
+        """
+        timestamps = []
+        state = cls._try_robot_state(adapter)
+        if state is not None:
+            try:
+                cls._align_joint_values(
+                    state.joint_positions.values,
+                    getattr(state.joint_positions, "names", ()), model)
+            except ValidationError:
+                pass
+            else:
+                timestamps.append(float(state.joint_positions.timestamp))
+        joints = cls._try_joint_positions(adapter)
+        if joints is not None:
+            try:
+                cls._align_joint_values(
+                    joints.values, getattr(joints, "names", ()), model)
+            except ValidationError:
+                pass
+            else:
+                timestamps.append(float(joints.timestamp))
+        baseline_ts = None
+        for timestamp in timestamps:
+            if not np.isfinite(timestamp) or timestamp <= 0:
+                continue
+            if baseline_ts is None or timestamp > baseline_ts:
+                baseline_ts = timestamp
+        return {"joint_timestamp": baseline_ts}
+
+    @staticmethod
+    def _is_fresh(joint_timestamp, baseline) -> bool:
+        """关节样本时间戳必须严格大于执行前基线，否则不能证明新鲜。
+
+        时间戳等于基线时，即使关节值不同也可能来自更早的旧缓存，因此一律拒绝。
+        """
+        baseline_ts = baseline.get("joint_timestamp")
+        if baseline_ts is None:
+            return False
+        if not np.isfinite(joint_timestamp) or joint_timestamp <= 0:
+            return False
+        return joint_timestamp > baseline_ts
+
+    @classmethod
+    def _read_actual_joint_positions(cls, adapter, model, baseline):
+        """读取执行后的实际关节位置，并严格验证其新鲜度。
+
+        优先完整 RobotState；若其关节样本时间戳不能证明更新，则独立检查
+        get_joint_positions()。两个接口都不满足严格时间戳条件时保守失败。
+        """
+        state = cls._try_robot_state(adapter)
+        joints = cls._try_joint_positions(adapter)
+        candidates = []
+        if state is not None:
+            candidates.append(("robot_state", state.joint_positions.values,
+                               getattr(state.joint_positions, "names", ()),
+                               float(state.joint_positions.timestamp)))
+        if joints is not None:
+            candidates.append(("get_joint_positions", joints.values,
+                               getattr(joints, "names", ()),
+                               float(joints.timestamp)))
+        observed = []
+        for source, values, names, joint_ts in candidates:
+            record = {"evidence_source": source,
+                      "joint_timestamp": joint_ts if np.isfinite(joint_ts) else None}
+            observed.append(record)
+            try:
+                q, remapped = cls._align_joint_values(values, names, model)
+            except ValidationError as exc:
+                record["rejected_reason"] = exc.details.get("reason", "invalid_joint_names")
+                record["rejected_detail"] = dict(exc.details)
+                continue
+            if not cls._is_fresh(joint_ts, baseline):
+                record["rejected_reason"] = "stale_timestamp"
+                continue
+            return {"joint_positions": q, "evidence_source": source,
+                    "joint_timestamp": joint_ts, "joint_order_remapped": remapped}
+        if not candidates:
+            raise ValidationError("无法读取执行后的实际关节状态",
+                                  stage="result_verification")
+        raise ValidationError(
+            "无法获得满足新鲜度与关节名称契约的实际关节状态"
+            "（拒绝旧缓存或错误关节映射）",
+            stage="result_verification",
+            baseline_joint_timestamp=baseline.get("joint_timestamp"),
+            observed=observed,
+        )
+
+    def execute(self, inputs, context):
+        adapter = context.require_adapter()
+        model = context.require_model()
+        target = inputs["target_pose"]
+        if not isinstance(target, Pose) or not target.valid:
+            raise ValidationError("target_pose 必须为有效 Pose", stage="motion_execution")
+
+        position_tolerance = float(inputs.get("position_tolerance_m", 0.01))
+        orientation_tolerance = float(inputs.get("orientation_tolerance_rad", 0.05))
+        if not np.isfinite(position_tolerance) or position_tolerance <= 0:
+            raise ValidationError("position_tolerance_m 必须为正且有限",
+                                  stage="input_validation", value=position_tolerance)
+        if not np.isfinite(orientation_tolerance) or orientation_tolerance <= 0:
+            raise ValidationError("orientation_tolerance_rad 必须为正且有限",
+                                  stage="input_validation", value=orientation_tolerance)
+
+        orientation_supported = bool(model.capabilities.requires("orientation_control"))
+        if not orientation_supported and not self._is_identity_orientation(target.orientation):
+            raise ConfigurationError(
+                "模型未声明 orientation_control，拒绝非恒等目标姿态",
+                stage="input_validation", orientation=target.orientation.tolist(),
+            )
+
+        # 0) 运动执行前抓取时间戳基线，执行后用于证明状态已更新。
+        baseline = self._capture_baseline(adapter, model)
+
+        # 1) 执行运动：优先使用 Planning 给出的关节解，否则由适配器求解 IK。
         planned_q = inputs.get("joint_positions")
         if planned_q is not None:
-            move = adapter.move_to_joints(np.asarray(planned_q, dtype=float))
+            target_q = np.asarray(planned_q, dtype=float)
+            if target_q.shape != (model.dof,) or not np.all(np.isfinite(target_q)):
+                raise ValidationError("joint_positions 必须为与模型 dof 一致的有限向量",
+                                      stage="motion_execution", shape=target_q.shape,
+                                      expected=model.dof)
+            move = adapter.move_to_joints(target_q)
             source_of_motion = "planned_joint_positions"
         else:
-            target = inputs["target_pose"]
-            if not isinstance(target, Pose):
-                raise ValidationError("target_pose 必须为 Pose")
             move = adapter.move_to_pose(target)
             source_of_motion = "adapter_ik"
-        if not move.success:
-            raise ValidationError("运动执行失败", detail=move.error, source_of_motion=source_of_motion)
+        if move is None or not getattr(move, "success", False):
+            raise ValidationError(
+                "运动执行失败", stage="motion_execution",
+                detail=getattr(move, "error", "适配器未返回执行结果"),
+                source_of_motion=source_of_motion,
+            )
+
+        # 2) 读取执行后的实际关节状态：拒绝命令值、旧缓存或不新鲜读数。
+        evidence = self._read_actual_joint_positions(adapter, model, baseline)
+        actual_q = evidence["joint_positions"]
+
+        # 3) 用当前模型 FK 回代实际末端位姿。
+        try:
+            actual_pose = self._fk_pose(model, actual_q)
+        except Exception as exc:
+            raise ValidationError("执行后 FK 验证失败", stage="result_verification",
+                                  detail=str(exc)) from exc
+
+        # 4) 坐标系一致性：同系可直接比较；仅 planar_revolute 保留 base/world
+        #    重合约定。serial_chain 或缺少变换来源时明确失败。
+        if actual_pose.frame_id != target.frame_id:
+            planar_alias = (
+                model.kinematics_type == "planar_revolute"
+                and target.frame_id in self._PLANAR_FRAME_ALIASES
+                and actual_pose.frame_id in self._PLANAR_FRAME_ALIASES
+            )
+            if not planar_alias:
+                raise ConfigurationError(
+                    "目标与实际末端位姿坐标系不一致且无可用变换",
+                    stage="result_verification", target_frame=target.frame_id,
+                    actual_frame=actual_pose.frame_id, missing_transform=True,
+                )
+
+        # 5) 独立计算位置/姿态误差并与容差比较。
+        position_error = float(np.linalg.norm(actual_pose.position - target.position))
+        orientation_error = self._orientation_error_rad(
+            actual_pose.orientation, target.orientation)
+        position_ok = position_error <= position_tolerance
+        orientation_ok = (not orientation_supported
+                          or orientation_error <= orientation_tolerance)
+        verified = bool(position_ok and orientation_ok)
+
+        if context is not None:
+            context.set("actual_end_effector_pose", actual_pose)
+            context.set("actual_joint_positions", actual_q.copy())
         return {
-            "position_error_m": move.outputs.get("position_error_m", 0.0),
+            "position_error_m": position_error,
+            "orientation_error_rad": orientation_error,
+            "target_pose": target,
+            "actual_pose": actual_pose,
+            "actual_joint_positions": actual_q.copy(),
+            "position_tolerance_m": position_tolerance,
+            "orientation_tolerance_rad": orientation_tolerance,
+            "orientation_checked": orientation_supported,
+            "execution_confirmed": True,
+            "verified": verified,
+            "verification_status": "passed" if verified else "failed",
+            "failure_stage": "" if verified else "result_verification",
             "source_of_motion": source_of_motion,
+            "evidence_source": evidence["evidence_source"],
+            "joint_state_timestamp": evidence["joint_timestamp"],
+            "joint_order_remapped": evidence["joint_order_remapped"],
         }
+
+    def verify(self, result, context=None):
+        if not result.get("execution_confirmed") or "verified" not in result:
+            return VerificationInfo(False, {"execution_evidence": False},
+                                    "缺少执行后实际状态或 FK 验证证据")
+        checks = {
+            "execution_evidence": True,
+            "position_within_tolerance": (
+                result["position_error_m"] <= result["position_tolerance_m"]),
+            "orientation_within_tolerance": (
+                not result["orientation_checked"]
+                or result["orientation_error_rad"] <= result["orientation_tolerance_rad"]),
+        }
+        return VerificationInfo(bool(result["verified"]), checks)
 
 
 class ExecuteTrajectorySkill(BaseSkill):

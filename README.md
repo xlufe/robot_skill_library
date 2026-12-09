@@ -29,6 +29,20 @@ Cube Lift、Pick-and-Place 和 Cube Stack 保留为组合示例、集成测试�
   （含 message/details/skill_id/recoverable）。
 - 性能与接口对比见 `docs/Common算法与MCP接口优化报告.md`，测试结果见 `docs/测试报告.md`。
 
+## Skills 层 L2 原子技能补全（第四批）
+- 五大能力域原子技能 19 → **35**（注册表总数 50 → 66）：新增感知 4、决策 2、
+  规划 3、执行 3、反馈 4，均按现有 Mock/规则/纯计算能力实现并注册，不引入占位函数。
+- 感知：`estimate_object_dimensions`、`estimate_robot_state`、`pixel_to_world_point`、
+  `depth_to_point_cloud`。
+- 决策：`select_skill`（注册表加权检索）、`decide_recovery_action`（retry/replan/abort）。
+- 规划：`compute_target_pose`、`compute_placement_pose`、`plan_cartesian_trajectory`
+  （五阶位置插值 + 四元数 slerp）。
+- 执行：`move_to_joints`、`open_gripper`、`close_gripper` 原语。
+- 反馈：`compare_scene_changes`、`verify_target_pose`、`evaluate_task_success`、
+  `detect_object_slippage`。
+- 未实现的视觉分割、力控、碰撞检测、装配操作、双臂与 VLA 在 `docs/项目说明.md`
+  未实现清单与各子域 README 中显式列出。
+
 ## 快速开始
 ```bash
 cd robot_skill_library

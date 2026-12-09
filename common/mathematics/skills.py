@@ -325,7 +325,10 @@ class InterpolateSegmentSkill(BaseSkill):
         """
         start = as_vector(inputs["start"], "start")
         end = as_vector(inputs["end"], "end")
-        steps = int(inputs["steps"])
+        raw_steps = inputs["steps"]
+        if isinstance(raw_steps, bool) or not isinstance(raw_steps, (int, np.integer)):
+            raise ValidationError("steps 必须为整数", steps=raw_steps)
+        steps = int(raw_steps)
         if steps < self.MIN_STEPS or steps > self.MAX_STEPS:
             raise ValidationError(
                 f"插值采样点数必须在 [{self.MIN_STEPS}, {self.MAX_STEPS}] 内",

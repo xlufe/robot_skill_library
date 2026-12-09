@@ -48,7 +48,7 @@ code{background:#f0f3f8;padding:2px 5px;border-radius:4px;font-size:.92em;overfl
 <path d="M400 536V560" stroke="#78859a" stroke-width="2" marker-end="url(#a)"/>
 <rect x="160" y="568" width="480" height="36" rx="9" fill="#fff6e5" stroke="#e5c98d"/><text x="400" y="591" font-size="14" font-weight="bold" fill="#805411">外部机器人 / 仿真 / 环境系统</text>
 </g></svg></div>
-<div class="callout warn"><strong>数量口径：</strong>24 / 18 / 4 来自此前后续架构快照，合计 46。它不是本次重新读取源码注册表得到的实时数量。12 月 4 日验收包和 12 月 5 日周报采用了不同时间点的 Common 统计口径。</div></section>
+<div class="callout warn"><strong>数量口径：</strong>当前注册表为 L1 28 / L2 34 / L3 4，合计 66（2026-12-08 补全 16 个 L2 原子技能后重新核验）。此前的 24 / 18 / 4 快照与 12 月 4 日验收包、12 月 5 日周报采用不同时间点的统计口径。</div></section>
 
 <section id="core"><h2>2. Core：底层基础契约</h2><p>Core 是整个技能库的基础，不负责具体机器人任务，而是为不同技能提供统一的数据类型、执行结果和错误语义。</p>
 <table><tr><th>模块</th><th>主要职责</th></tr>
@@ -63,7 +63,7 @@ code{background:#f0f3f8;padding:2px 5px;border-radius:4px;font-size:.92em;overfl
 <h3>近期 Common 扩充记录</h3><ul><li>补充 SE(3) 位姿与变换运算。</li><li>完善向量归一化和点集变换的批量输入能力。</li><li>补充数值验证类技能。</li><li>优化 MCP 技能搜索：相关性排序、分类筛选和 Top-K 返回。</li><li>完善 Compact / Full 两种 Metadata 读取模式。</li><li>统一技能执行错误的结构化返回格式。</li></ul>
 <div class="callout warn"><strong>运动学能力边界：</strong>现有验收材料记录的既有运动学技能以 <code>planar_revolute</code> 平面模型为基础。V9.1 设计中的三维 FK、IK、Jacobian 和 Reachability 属于待实施设计，不能直接计为已经实现的 3D 能力。</div></section>
 
-<section id="l2"><h2>4. L2：Skills 技能层</h2><div class="layer l2"><div class="count">18</div><strong>L2 · 较高层可复用技能</strong><p class="muted">数量来自此前架构快照，不代表本次已从当前注册表重新核验。</p></div>
+<section id="l2"><h2>4. L2：Skills 技能层</h2><div class="layer l2"><div class="count">34</div><strong>L2 · 较高层可复用技能</strong><p class="muted">数量来自 2026-12-08 当前注册表核验（原有 18 + 本轮补全 16）。</p></div>
 <p>L2 与 L1 的区别在于抽象层级：</p><ul><li><strong>L1</strong> 提供独立算法和数学计算。</li><li><strong>L2</strong> 将算法封装成具有明确输入、输出和语义的技能。</li><li>L2 可以组合多个 L1，但不应重复实现已经存在的 L1 主算法。</li></ul>
 <p>例如，高层几何处理技能可以调用多个 SE(3) 和向量计算原语，而不是重新编写矩阵计算。</p></section>
 
