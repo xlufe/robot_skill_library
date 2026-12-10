@@ -30,12 +30,17 @@ KNOWN_DEFECTS: dict[str, dict[str, Any]] = {
             "缺少属性访问兼容。"
         ),
         "impact": "该技能在任务级 MCP 编排中不可用；不得据此推断真实视觉测量能力。",
-        "status": "known_open",
+        "status": "fixed",
+        "fixed_in": "phase1 remediation: ObjectState/dict compatible dimensions reader",
         "mitigation": (
             "不修改感知算法、不静默捕获；实验中若调用该技能，必须记录 error_code 与 "
             "known_defect_observed=True，并由 Oracle 判为失败/不相关，不得当作成功。"
         ),
         "owner_domain": "perception",
+        "regression_resolution": (
+            "ObjectState and plain dict inputs are normalized through one dimensions reader; "
+            "three-value finite positive validation and m/m^3 outputs are preserved."
+        ),
     },
 }
 

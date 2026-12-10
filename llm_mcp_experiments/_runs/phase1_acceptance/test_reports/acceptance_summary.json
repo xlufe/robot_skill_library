@@ -1,0 +1,110 @@
+{
+  "acceptance_date": "2026-12-10",
+  "phase": "phase1",
+  "skill_counts": {
+    "total": 71,
+    "L1": 28,
+    "L2": 39,
+    "L3": 4,
+    "breakdown": {
+      "perception": 9,
+      "decision": 4,
+      "planning": 8,
+      "execution": 7,
+      "feedback": 11
+    }
+  },
+  "documentation": {
+    "README.md": "L2 39 / L3 4",
+    "docs/项目说明.md": "L2 39 / L3 4",
+    "consistent": true
+  },
+  "perception_dimensions": {
+    "objectstate_input": "pass",
+    "plain_dict_input": "pass",
+    "json_roundtrip_input": "pass",
+    "invalid_dimensions": "VALIDATION_ERROR",
+    "dimensions_volume_units": "pass",
+    "mcp_stdio_plain_json": "success",
+    "known_defect_status": "fixed",
+    "regression_tests": "pass"
+  },
+  "mcp": {
+    "tools": [
+      "list_skills",
+      "search_skills",
+      "get_skill_metadata",
+      "create_context",
+      "close_context",
+      "execute_skill",
+      "get_robot_state",
+      "get_world_state",
+      "get_execution_trace"
+    ],
+    "tool_count": 9,
+    "signatures_unchanged": true
+  },
+  "interfaces": {
+    "robot_adapter_unchanged": true,
+    "robot_model_unchanged": true,
+    "skill_ids_unchanged": true,
+    "skill_id_count": 71,
+    "unique_skill_ids": 71
+  },
+  "tests": {
+    "tests_tree": {
+      "ran": 845,
+      "passed": 845,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "log": "llm_mcp_experiments/_runs/phase1_acceptance/test_reports/tests_tree.log"
+    },
+    "llm_mcp": {
+      "ran": 215,
+      "passed": 215,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "log": "llm_mcp_experiments/_runs/phase1_acceptance/test_reports/llm_mcp_tests.log"
+    },
+    "total_ran": 1060,
+    "total_passed": 1060,
+    "total_failures": 0,
+    "total_errors": 0,
+    "total_skipped": 0,
+    "dependencies_available": [
+      "numpy 2.2.4",
+      "PyYAML 6.0.4",
+      "mcp 1.26.0",
+      "openai 2.26.0",
+      "jsonschema 4.26.0"
+    ],
+    "not_executed_due_to_missing_dependency": []
+  },
+  "independent_checks": {
+    "ran": 4,
+    "passed": 4,
+    "failed": 0,
+    "exit_code": 0,
+    "log": "llm_mcp_experiments/_runs/phase1_acceptance/test_reports/independent_checks.log"
+  },
+  "historical_data": {
+    "prior_freeze_files": 722,
+    "changed_files": 5,
+    "changed_paths": [
+      "README.md",
+      "docs/项目说明.md",
+      "llm_mcp_experiments/test_v13_mcp_integration.py",
+      "llm_mcp_experiments/v13/known_defects.py",
+      "skills/perception/skills.py"
+    ],
+    "historical_experiment_data_changed": 0,
+    "v13_runs": 34
+  },
+  "phase1_accepted": true,
+  "phase2_gate": "OPEN",
+  "python": "3.12.0"
+}

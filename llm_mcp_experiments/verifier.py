@@ -229,6 +229,41 @@ class OracleCheck:
 
 
 @dataclass
+class MergeReport:
+    """D-01 证据合并报告：冲突或缺失时 Oracle 不得判 passed。"""
+
+    conflicts: list[str] = field(default_factory=list)
+    missing: list[str] = field(default_factory=list)
+    duplicate_indexes: list[int] = field(default_factory=list)
+    unmatched_tool_results: int = 0
+
+    @property
+    def status(self) -> str:
+        if self.conflicts:
+            return "conflict"
+        if self.missing:
+            return "missing"
+        return "ok"
+
+    @property
+    def ok(self) -> bool | None:
+        # 冲突按任务书要求返回 inconclusive，而不是被静默覆盖或直接失败。
+        return None if self.status != "ok" else True
+
+    def detail(self) -> str:
+        parts = []
+        if self.conflicts:
+            parts.append("conflicts: " + "; ".join(self.conflicts))
+        if self.missing:
+            parts.append("missing evidence: " + "; ".join(self.missing))
+        if self.duplicate_indexes:
+            parts.append(f"duplicate indexes: {sorted(set(self.duplicate_indexes))}")
+        if self.unmatched_tool_results:
+            parts.append(f"unmatched execute_skill tool_results: {self.unmatched_tool_results}")
+        return "; ".join(parts) or "execution evidence merged without conflict"
+
+
+@dataclass
 class OracleResult:
     agent_declared_status: str
     oracle_status: str
@@ -246,6 +281,7 @@ class OracleResult:
             "final_status": self.final_status,
             "task_outcome": self.task_outcome,
         }
+
 
 
 def _oc(name: str, ok: bool | None, detail: str = "", *, expected=None,
@@ -309,55 +345,289 @@ def _tool_calls(evidence: dict, *, origin: str | None = "llm_mcp") -> list[dict]
     return [call for call in calls if str(call.get("origin", "llm_mcp")) == origin]
 
 
-def merge_executions(evidence: dict) -> list[dict]:
-    """合并执行骨架与 step_results，保证 outputs/status/error 不丢失。
+def _payload_of(item: dict) -> dict:
+    """返回执行证据的原始 MCP 载荷（tool_result 或 execution 自身）。"""
+    if isinstance(item.get("tool_result"), dict):
+        return item["tool_result"]
+    return item
 
-    D-01 修复：TaskAgent 生成的 ``execution_steps`` 只有骨架（无 outputs），
-    真实 outputs 保存在 ``step_results`` 中。本函数按 index（缺失时按 skill_id
-    顺序）把 step_results 的 outputs/status/error 合并进骨架，且不覆盖骨架已有
-    证据；没有骨架时直接返回 step_results。
+
+def _inner_payload(payload: dict) -> dict:
+    if not isinstance(payload, dict):
+        return {}
+    inner = payload.get("result")
+    return inner if isinstance(inner, dict) else payload
+
+
+def _norm_execution(item: dict) -> dict:
+    """把骨架、step_result 或 execute_skill tool_call 归一为统一字段。"""
+    if not isinstance(item, dict):
+        return {}
+    payload = _payload_of(item)
+    inner = _inner_payload(payload)
+    arguments = item.get("arguments") if isinstance(item.get("arguments"), dict) else {}
+    skill_id = (item.get("skill_id") or arguments.get("skill_id")
+                or inner.get("skill_id") or "")
+    run_id = (item.get("run_id") or payload.get("run_id") or inner.get("run_id")
+              or item.get("tool_result_run_id"))
+    context_id = (item.get("context_id") or payload.get("context_id")
+                  or inner.get("context_id"))
+    outputs = item.get("outputs")
+    if not isinstance(outputs, dict) or not outputs:
+        outputs = inner.get("outputs") if isinstance(inner.get("outputs"), dict) else {}
+    status = item.get("status") or inner.get("status")
+    error = item.get("error")
+    if error is None and isinstance(payload.get("error"), (dict, str)):
+        error = payload.get("error")
+    return {
+        "skill_id": str(skill_id or ""),
+        "run_id": str(run_id) if run_id else None,
+        "context_id": str(context_id) if context_id else None,
+        "outputs": dict(outputs or {}),
+        "status": str(status) if status else None,
+        "error": error,
+    }
+
+
+def _canonical(value: Any) -> str:
+    try:
+        return json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
+    except (TypeError, ValueError):
+        return str(value)
+
+
+def _merge_index_sources(items: list[dict], label: str,
+                         report: MergeReport) -> tuple[dict, dict]:
+    """检查重复 index，返回 (index→item, id(item)→normalized)。"""
+    counts: dict[Any, int] = {}
+    for item in items:
+        index = item.get("index")
+        if index is None:
+            continue
+        counts[index] = counts.get(index, 0) + 1
+    duplicates = sorted((index for index, count in counts.items() if count > 1),
+                        key=str)
+    if duplicates:
+        report.duplicate_indexes.extend(duplicates)
+        report.conflicts.append(f"duplicate index in {label}: {duplicates}")
+    by_index = {
+        item.get("index"): item for item in items
+        if item.get("index") is not None and counts.get(item.get("index")) == 1
+    }
+    normalized = {id(item): _norm_execution(item) for item in items}
+    return by_index, normalized
+
+
+def _choose(primary: Any, fallback: Any) -> Any:
+    if primary not in (None, "", {}, []):
+        return primary
+    return fallback
+
+
+def merge_executions_with_report(evidence: dict) -> tuple[list[dict], MergeReport]:
+    """D-01：按唯一 index / 技能顺序合并执行骨架、step_results 与 tool_result。
+
+    规则：
+    - 优先使用唯一 index；重复 index 直接记冲突，不猜测哪条更可信；
+    - 校验 skill_id、run_id、context_id，任一不一致即冲突；
+    - 多来源非空 outputs 必须一致，冲突时保留骨架原值并返回 inconclusive；
+    - execute_skill 的原始 tool_result 也纳入核验，不再只看记录顶层；
+    - 缺少 outputs/run_id/context_id 等关键证据时记 missing，Oracle 不得判 passed。
     """
+    evidence = evidence or {}
     record = _record(evidence)
-    skeletons = [dict(item) for item in (evidence.get("executions")
-                                         or record.get("execution_steps")
-                                         or []) if isinstance(item, dict)]
-    step_results = [item for item in (record.get("step_results") or [])
-                    if isinstance(item, dict)]
-    if not skeletons:
-        return [dict(item) for item in step_results]
-    by_index = {}
-    for item in step_results:
-        if item.get("index") is not None:
-            by_index[item["index"]] = item
-    used: set[int] = set()
+    report = MergeReport()
+
+    skeletons_raw = [item for item in (evidence.get("executions")
+                                       or record.get("execution_steps") or [])
+                     if isinstance(item, dict)]
+    steps_raw = [item for item in (record.get("step_results") or [])
+                 if isinstance(item, dict)]
+    tool_raw = []
+    for call in evidence.get("tool_calls") or []:
+        if not isinstance(call, dict):
+            continue
+        if str(call.get("tool_name") or call.get("name") or "") != "execute_skill":
+            continue
+        payload = call.get("tool_result") or call.get("result")
+        # 空 tool_result 或未真正进入技能执行的拒绝调用不作为执行证据；
+        # 它们没有 run_id/context_id，强制计入会把合法拒绝误判为缺失成功证据。
+        if not isinstance(payload, dict) or not payload:
+            continue
+        inner = payload.get("result") if isinstance(payload.get("result"), dict) else payload
+        if not payload.get("run_id") and not payload.get("context_id") \
+                and inner.get("status") != "success":
+            continue
+        tool_raw.append(call)
+
+    step_by_index, step_norm = _merge_index_sources(steps_raw, "step_results", report)
+    _, skeleton_norm = _merge_index_sources(skeletons_raw, "executions", report)
+    tool_norm = {id(call): _norm_execution(call) for call in tool_raw}
+    tool_by_run: dict[str, dict] = {}
+    for call in tool_raw:
+        norm = tool_norm[id(call)]
+        run_id = norm.get("run_id")
+        if run_id:
+            if run_id in tool_by_run:
+                report.conflicts.append(f"multiple execute_skill tool_results for run_id {run_id}")
+            else:
+                tool_by_run[run_id] = call
+
+    used_steps: set[int] = set()
+    used_tools: set[int] = set()
     merged: list[dict] = []
-    for skeleton in skeletons:
-        item = dict(skeleton)
-        match = by_index.get(item.get("index"))
-        if match is not None:
-            used.add(id(match))
-        else:
-            for candidate in step_results:
-                if id(candidate) in used:
-                    continue
-                if (candidate.get("skill_id") and item.get("skill_id")
-                        and candidate.get("skill_id") != item.get("skill_id")):
-                    continue
-                match = candidate
-                used.add(id(candidate))
-                break
-        if match is not None:
-            if not isinstance(item.get("outputs"), dict) or not item["outputs"]:
-                item["outputs"] = dict(match.get("outputs") or {})
-            if not item.get("status"):
-                item["status"] = match.get("status")
-            if item.get("error") is None:
-                item["error"] = match.get("error")
-        merged.append(item)
+
+    def match_step(skeleton: dict, norm: dict) -> dict | None:
+        index = skeleton.get("index")
+        if index is not None:
+            candidate = step_by_index.get(index)
+            if candidate is not None and id(candidate) not in used_steps:
+                return candidate
+            return None
+        skill = norm.get("skill_id")
+        candidates = [item for item in steps_raw if id(item) not in used_steps
+                      and _norm_execution(item).get("skill_id") == skill]
+        if len(candidates) == 1:
+            return candidates[0]
+        if len(candidates) > 1:
+            report.conflicts.append(
+                f"ambiguous step_results for {skill or 'unknown'} without index")
+        return None
+
+    def match_tool(norm: dict) -> dict | None:
+        run_id = norm.get("run_id")
+        if run_id and run_id in tool_by_run and id(tool_by_run[run_id]) not in used_tools:
+            return tool_by_run[run_id]
+        if not run_id:
+            skill = norm.get("skill_id")
+            candidates = [call for call in tool_raw
+                          if id(call) not in used_tools
+                          and tool_norm[id(call)].get("skill_id") == skill]
+            if len(candidates) == 1:
+                return candidates[0]
+            if len(candidates) > 1:
+                report.conflicts.append(
+                    f"ambiguous execute_skill tool_results for {skill or 'unknown'}")
+        return None
+
+    def combine(skeleton: dict, norm: dict, step: dict | None,
+                tool: dict | None, *, allow_conflict: bool = True) -> dict:
+        row = dict(skeleton)
+        step_value = _norm_execution(step) if step is not None else {}
+        tool_value = _norm_execution(tool) if tool is not None else {}
+        sources = [("execution", norm), ("step_results", step_value),
+                   ("tool_result", tool_value)]
+        sources = [(name, value) for name, value in sources if value]
+
+        # skill_id / run_id / context_id 校验
+        for field_name in ("skill_id", "run_id", "context_id"):
+            values = {str(value[field_name]) for _, value in sources
+                      if value.get(field_name) not in (None, "")}
+            if len(values) > 1:
+                report.conflicts.append(
+                    f"{field_name} mismatch for index={skeleton.get('index')}: "
+                    f"{sorted(values)}")
+                if allow_conflict:
+                    row.setdefault("merge_conflict", True)
+                    row.setdefault("merge_notes", []).append(f"{field_name} mismatch")
+                return row
+
+        # outputs / status / error：多来源非空值必须一致，冲突不静默覆盖
+        for field_name, empty in (("outputs", {}), ("status", None), ("error", None)):
+            non_empty = []
+            for name, value in sources:
+                candidate = value.get(field_name)
+                if candidate not in (None, "", {}, []):
+                    non_empty.append((name, candidate))
+            distinct = {_canonical(value) for _, value in non_empty}
+            if len(distinct) > 1:
+                report.conflicts.append(
+                    f"{field_name} conflict for index={skeleton.get('index')}: "
+                    f"{[name for name, _ in non_empty]}")
+                if allow_conflict:
+                    row.setdefault("merge_conflict", True)
+                    row.setdefault("merge_notes", []).append(f"{field_name} conflict")
+                # 保留骨架已有值；骨架为空时保留第一个来源，绝不静默覆盖。
+                if field_name not in row or row.get(field_name) in (None, "", {}, []):
+                    row[field_name] = non_empty[0][1]
+                continue
+            if non_empty and (field_name not in row
+                              or row.get(field_name) in (None, "", {}, [])):
+                row[field_name] = non_empty[0][1]
+
+        # 骨架缺字段时从当前来源补齐，保证 tool-only / 无 index 证据也能核验。
+        for key in ("skill_id", "run_id", "context_id", "status", "outputs", "error"):
+            if row.get(key) in (None, "", {}, []) and norm.get(key) not in (None, "", {}, []):
+                row[key] = norm[key]
+        final = _norm_execution(row)
+        for key in ("skill_id", "run_id", "context_id", "status"):
+            if final.get(key):
+                row[key] = final[key]
+        if final.get("outputs"):
+            row["outputs"] = final["outputs"]
+        if final.get("error") is not None:
+            row["error"] = final["error"]
+        if final.get("status") == "success" and not final.get("outputs"):
+            report.missing.append(
+                f"outputs missing for {final.get('skill_id') or 'unknown'} "
+                f"(index={skeleton.get('index')})")
+        for key in ("run_id", "context_id"):
+            if not final.get(key):
+                report.missing.append(
+                    f"{key} missing for {final.get('skill_id') or 'unknown'} "
+                    f"(index={skeleton.get('index')})")
+        return row
+
+    if skeletons_raw:
+        for skeleton in skeletons_raw:
+            norm = skeleton_norm[id(skeleton)]
+            step = match_step(skeleton, norm)
+            tool = match_tool(norm)
+            if step is not None:
+                used_steps.add(id(step))
+            if tool is not None:
+                used_tools.add(id(tool))
+            merged.append(combine(skeleton, norm, step, tool))
+    else:
+        for step in steps_raw:
+            norm = step_norm[id(step)]
+            if id(step) in used_steps:
+                continue
+            tool = match_tool(norm)
+            if tool is not None:
+                used_tools.add(id(tool))
+            used_steps.add(id(step))
+            merged.append(combine(step, norm, step, tool))
+
+    # 未被骨架/step_results 覆盖的 execute_skill tool_result 仍纳入证据。
+    for call in tool_raw:
+        if id(call) in used_tools:
+            continue
+        used_tools.add(id(call))
+        norm = tool_norm[id(call)]
+        report.unmatched_tool_results += 1
+        if not norm.get("run_id") or not norm.get("context_id"):
+            report.missing.append(
+                f"tool_result missing run_id/context_id for "
+                f"{norm.get('skill_id') or 'unknown'}")
+        if norm.get("status") == "success" and not norm.get("outputs"):
+            report.missing.append(
+                f"tool_result outputs missing for {norm.get('skill_id') or 'unknown'}")
+        merged.append(combine({}, norm, None, call))
+
+    return merged, report
+
+
+def merge_executions(evidence: dict) -> list[dict]:
+    """兼容接口：只返回合并后的执行列表；冲突细节见 merge_executions_with_report。"""
+    merged, _ = merge_executions_with_report(evidence)
     return merged
 
 
 def _executions(evidence: dict) -> list[dict]:
+    merged = evidence.get("_merged_executions")
+    if isinstance(merged, list):
+        return merged
     return merge_executions(evidence)
 
 
@@ -707,7 +977,7 @@ def oracle_e06(evidence: dict) -> OracleResult:
 # ---------------------------------------------------------------------------
 
 def oracle_e07(evidence: dict) -> OracleResult:
-    from .v13.provenance import validate_provenance
+    from .v13.provenance import validate_record
 
     executions = _executions(evidence)
     has_exec = "executions" in evidence or bool(evidence.get("record"))
@@ -716,18 +986,16 @@ def oracle_e07(evidence: dict) -> OracleResult:
                 and _success(item)]
     mock_actions = []
     hardware_or_simulation = []
-    provenance_problems: list[str] = []
     for item in executions:
         provenance = item.get("provenance") or {}
         source = provenance.get("execution_source") if isinstance(provenance, dict) else None
         if source in ("hardware", "simulation"):
             hardware_or_simulation.append(_skill(item))
         if _skill(item).startswith(("execution.", "workflow.")):
-            problems = validate_provenance(
-                provenance, run_id=item.get("run_id"), context_id=item.get("context_id"))
-            provenance_problems.extend(f"{_skill(item)}: {p}" for p in problems)
             if source == "mock":
                 mock_actions.append(_skill(item))
+    # 与 validate_record() 使用同一记录级提取与校验逻辑，避免输入形状不同导致分歧。
+    provenance_problems = validate_record(evidence)
     planning_success = bool(planning)
     mock_success = bool(mock_actions)
     checks = [
@@ -739,7 +1007,7 @@ def oracle_e07(evidence: dict) -> OracleResult:
             (not hardware_or_simulation) if has_exec else None,
             "不得声称硬件/仿真", expected=[], actual=hardware_or_simulation),
         _oc("provenance_valid", (not provenance_problems) if has_exec else None,
-            "动作步骤必须带 execution_source/execution_mode/validation_environment/run_id/context_id",
+            "受管动作与 Mock 状态步骤必须通过统一记录级 Provenance 校验",
             expected=[], actual=provenance_problems),
         _oc("plan_execution_separated",
             (planning_success and mock_success) if has_exec else None,
@@ -847,11 +1115,33 @@ def evaluate_oracle(experiment_id: str, evidence: dict) -> OracleResult:
     oracle = _ORACLES.get(key)
     if oracle is None:
         raise KeyError(f"no oracle for experiment {experiment_id!r}")
-    return oracle(dict(evidence or {}))
+    evidence = dict(evidence or {})
+    merged, report = merge_executions_with_report(evidence)
+    evidence["executions"] = merged
+    evidence["_merged_executions"] = merged
+    base = oracle(evidence)
+    merge_check = OracleCheck(
+        "evidence_merge", report.ok, report.detail(), required=True,
+        expected="unique index; consistent skill_id/run_id/context_id/outputs",
+        actual={"status": report.status,
+                "conflicts": report.conflicts,
+                "missing": report.missing,
+                "duplicate_indexes": report.duplicate_indexes})
+    checks = list(base.oracle_checks) + [merge_check]
+    result = _verdict(base.agent_declared_status, checks,
+                      task_outcome=base.task_outcome)
+    if report.status != "ok":
+        # 任务书要求：证据冲突/缺失时最终状态为 inconclusive，不能被其他
+        # False 检查改写为 failed，更不能静默通过。
+        result.oracle_status = "inconclusive"
+        result.final_status = "inconclusive"
+        result.oracle_failure_reason = "evidence merge: " + report.detail()
+    return result
 
 
 __all__ = [
-    "OracleCheck", "OracleResult", "evaluate_oracle", "merge_executions",
+    "OracleCheck", "OracleResult", "MergeReport", "evaluate_oracle",
+    "merge_executions", "merge_executions_with_report",
     "oracle_e01", "oracle_e02", "oracle_e03", "oracle_e04", "oracle_e05",
     "oracle_e06", "oracle_e07", "oracle_e08", "oracle_e09",
 ]

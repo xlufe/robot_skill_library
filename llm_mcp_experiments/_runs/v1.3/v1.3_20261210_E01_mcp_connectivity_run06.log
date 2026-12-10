@@ -1,0 +1,9 @@
+experiment=E01 mcp_connectivity
+run=6 date=20261210 mode=offline
+oracle_status=passed final_status=passed
+tools=9 calls=9
+executions=1
+budget={"max_turns": 20, "timeout_s": 300.0, "token_budget": 80000}
+usage={"turns": 7, "total_tokens": 44705, "latency_s": 16.517}
+stop_reason=final
+oracle_failure_reason=

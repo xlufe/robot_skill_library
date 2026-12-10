@@ -59,15 +59,20 @@ class KnownDefectTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(item)
         self.assertEqual(item["skill_id"], "perception.estimate_object_dimensions")
         self.assertIn("'dict' object has no attribute 'dimensions'", item["symptom"])
-        self.assertEqual(item["status"], "known_open")
-        self.assertIn("不修改感知算法", item["mitigation"])
+        self.assertEqual(item["status"], "fixed")
+        self.assertIn("ObjectState and plain dict", item["regression_resolution"])
 
-    async def test_mcp_reproduction_records_known_error(self):
+    async def test_mcp_plain_dict_input_succeeds_after_fix(self):
         async with bridge_session(["-m", "robot_skill_mcp", "--mode", "mock"]) as bridge:
             result = await reproduce_perception_dimensions_defect(bridge)
-        self.assertTrue(result["reproduced"],
-                        f"已知缺陷未能复现，可能已被修复，请更新 known_defects.py: {result}")
-        self.assertIn("dimensions", result["error_message"])
+        self.assertFalse(result["reproduced"], result)
+        self.assertEqual(result["status"], "success")
+        raw = result["raw_result"]
+        self.assertEqual(raw["result"]["status"], "success")
+        outputs = raw["result"]["outputs"]
+        self.assertTrue(outputs["found"])
+        self.assertEqual(outputs["dimensions_m"], [0.04, 0.04, 0.04])
+        self.assertAlmostEqual(outputs["volume_m3"], 0.04 ** 3)
         self.assertIn("perception.estimate_object_dimensions", result["skill_id"])
 
 

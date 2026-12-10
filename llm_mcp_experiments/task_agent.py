@@ -318,7 +318,7 @@ class TaskAgent:
 
     def __init__(self, api_key: str, *, task_id: str, task_description: str,
                  policy: SkillPolicy, max_turns: int = 25, model: str | None = None,
-                 auditor: Any = None):
+                 auditor: Any = None, token_budget: int | None = None):
         self.api_key = api_key
         self.task_id = task_id
         self.task_description = task_description
@@ -326,12 +326,14 @@ class TaskAgent:
         self.max_turns = max_turns
         self.model = model
         self.auditor = auditor
+        self.token_budget = token_budget
 
     async def run(self, bridge: Any) -> tuple[TaskRecord, AgentRun, PolicyBridge]:
         guarded = PolicyBridge(bridge=bridge, policy=self.policy)
         agent = LlmAgent(self.api_key, **({"model": self.model} if self.model else {}))
         run = await agent.run(guarded, build_messages(self.task_description),
-                              max_turns=self.max_turns, auditor=self.auditor)
+                              max_turns=self.max_turns, auditor=self.auditor,
+                              token_budget=self.token_budget)
         record = build_task_record(self.task_id, self.task_description,
                                    mode=self.policy.mode, run=run, guarded=guarded)
         return record, run, guarded

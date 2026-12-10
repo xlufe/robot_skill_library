@@ -1,0 +1,4240 @@
+{
+  "schema": "robot-skill-library/phase1-freeze-manifest@1",
+  "phase": "phase1",
+  "freeze_date": "2026-12-10",
+  "freeze_status": "pending_confirmation",
+  "project": {
+    "name": "robot-skill-library",
+    "pyproject_version": "0.1.0"
+  },
+  "git": {
+    "commit": "6910d0ea75a39f8c70de68b58ddfad5ee3d192aa",
+    "branch": "heads/lsj-skill-library",
+    "worktree_dirty": true,
+    "status_entry_count": 122,
+    "status_porcelain": [
+      " M core/skill_result.py",
+      " M docs/测试报告.md",
+      " M examples/README.md",
+      " M examples/experiments/README.md",
+      " M examples/experiments/manifest.json",
+      " M examples/experiments/manifest.schema.json",
+      " M examples/experiments/v1.3/README.md",
+      " M llm_mcp_experiments/_runs/unit_test_tool_trace/generated_program.py",
+      " M llm_mcp_experiments/_runs/unit_test_tool_trace/skill_calls.jsonl",
+      " D llm_mcp_experiments/_tmp/v1.3/fix_manifest_merge.py",
+      " D llm_mcp_experiments/_tmp/v1.3/fix_manifest_time.py",
+      " D llm_mcp_experiments/_tmp/v1.3/inspect_e02.py",
+      " D llm_mcp_experiments/_tmp/v1.3/inspect_e06.py",
+      " D llm_mcp_experiments/_tmp/v1.3/manifest.json.bak",
+      " D llm_mcp_experiments/_tmp/v1.3/replay_oracle.py",
+      " D llm_mcp_experiments/_tmp/v1.3/update_budgets.py",
+      " D llm_mcp_experiments/_tmp/v1.3/update_manifest.py",
+      " M llm_mcp_experiments/llm_agent.py",
+      " M llm_mcp_experiments/task_agent.py",
+      " M llm_mcp_experiments/test_v13_budget.py",
+      " M llm_mcp_experiments/test_v13_manifest.py",
+      " M llm_mcp_experiments/test_v13_oracle.py",
+      " M llm_mcp_experiments/test_v13_provenance.py",
+      " M llm_mcp_experiments/test_v13_runner_deterministic.py",
+      " M llm_mcp_experiments/v13/metrics.py",
+      " M llm_mcp_experiments/v13/naming.py",
+      " M llm_mcp_experiments/v13/provenance.py",
+      " M llm_mcp_experiments/v13/runner.py",
+      " M llm_mcp_experiments/verifier.py",
+      " M runtime/executor/context.py",
+      " M tests/integration/test_source_and_context.py",
+      " M tests/unit/test_core.py",
+      "?? docs/LLM_MCP_v1.3修复后独立复验报告.md",
+      "?? docs/LLM_MCP_v1.3整改实施记录.md",
+      "?? docs/LLM_MCP_v1.3最终验收复核报告.md",
+      "?? docs/LLM_MCP_v1.3最终验收报告.md",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02.log",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.log",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04.log",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02.log",
+      "?? llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03.log",
+      "?? llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04.log",
+      "?? llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/test_reports/",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04.log",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05.log",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06.log",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04.log",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05.log",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.log",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.log",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02.log",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.log",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05.log",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05_oracle.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06.jsonl",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06.log",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06_env.json",
+      "?? llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06_oracle.json"
+    ],
+    "status_captured_before_release_artifacts": true
+  },
+  "environment": {
+    "python": "3.12.0",
+    "numpy": "2.2.4",
+    "openai": "2.26.0",
+    "mcp": "1.26.0",
+    "PyYAML": "6.0.4",
+    "jsonschema": "4.26.0",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "archive": {
+    "file": "robot_skill_library_phase1_frozen.zip",
+    "sha256": "768bf7335efe8584829d53ea9a4c2a7ed20167c5c47e475e1592744cdb14c6f7",
+    "size_bytes": 3289775,
+    "file_count": 722,
+    "compression": "ZIP_DEFLATED",
+    "deterministic_timestamp": "2026-12-10T00:00:00"
+  },
+  "file_manifest": {
+    "file": "SHA256SUMS.txt",
+    "line_format": "<sha256>  <path>",
+    "file_count": 722
+  },
+  "source_tree": {
+    "sha256": "dea13bf19611d977d63c9fea313ad5d53f656867b6cba4a00263b7f8c1904b9d",
+    "file_count": 722,
+    "total_bytes": 13878645,
+    "hash_rule": "sha256 over sorted path\\0sha256\\n"
+  },
+  "external_artifacts": {
+    "source": "../../lib-Report",
+    "archive_prefix": "external/lib-Report/",
+    "file_count": 176,
+    "reason": "v1.0 raw records and reports referenced by examples/experiments/manifest.json"
+  },
+  "verification": {
+    "zip_crc_ok": true,
+    "zip_entry_count_matches": true,
+    "extracted_files_matched": 722,
+    "extracted_file_mismatches": [],
+    "extra_extracted_files": [],
+    "working_tree_unchanged_after_packaging": true,
+    "working_tree_post_mismatches": []
+  },
+  "tests": {
+    "focused_modules": [
+      "tests.unit.test_core",
+      "llm_mcp_experiments.test_v13_provenance",
+      "llm_mcp_experiments.test_v13_oracle",
+      "llm_mcp_experiments.test_v13_budget",
+      "llm_mcp_experiments.test_v13_manifest",
+      "llm_mcp_experiments.test_v13_audit",
+      "llm_mcp_experiments.test_v13_recovery",
+      "llm_mcp_experiments.test_v13_mcp_integration",
+      "llm_mcp_experiments.test_v13_naming_schema",
+      "llm_mcp_experiments.test_v13_runner_deterministic"
+    ],
+    "focused_run": 163,
+    "focused_passed": 163,
+    "focused_failures": 0,
+    "focused_errors": 0,
+    "focused_skipped": 0,
+    "focused_exit_code": 0,
+    "focused_executed_during_freeze": true,
+    "historical_full_suite": 949,
+    "historical_full_suite_log": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_fix_test.log",
+    "historical_revalidation_log": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_revalidation.log"
+  },
+  "experiments": {
+    "v1_3_run_count": 34,
+    "per_experiment": {
+      "E01": 6,
+      "E02": 6,
+      "E03": 2,
+      "E04": 2,
+      "E05": 2,
+      "E06": 6,
+      "E07": 4,
+      "E08": 2,
+      "E09": 4
+    },
+    "per_phase": {
+      "final_acceptance": 2,
+      "initial": 17,
+      "remediation": 15
+    },
+    "per_status": {
+      "failed": 6,
+      "inconclusive": 6,
+      "passed": 22
+    },
+    "per_acceptance": {
+      "accepted": 18,
+      "rejected": 1,
+      "superseded": 15
+    },
+    "run_records": [
+      {
+        "experiment_id": "E01",
+        "run_number": 1,
+        "phase": "initial",
+        "status": "inconclusive",
+        "oracle_status": "inconclusive",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.json",
+        "json_sha256": "79b853d8f5b472ec5c5a5b4de6c6152470476cd02353ca9dbbadc0556387090e"
+      },
+      {
+        "experiment_id": "E01",
+        "run_number": 2,
+        "phase": "initial",
+        "status": "inconclusive",
+        "oracle_status": "inconclusive",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.json",
+        "json_sha256": "ad0c3ced377f6c57964ec71cab449d5bab00a5b808a053210cddb36dee477335"
+      },
+      {
+        "experiment_id": "E01",
+        "run_number": 3,
+        "phase": "initial",
+        "status": "inconclusive",
+        "oracle_status": "inconclusive",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.json",
+        "json_sha256": "e45168d8e3960d4a85710c3520c7f71883b4d2794e2361e0838db210e0b7e3b8"
+      },
+      {
+        "experiment_id": "E01",
+        "run_number": 4,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04.json",
+        "json_sha256": "8d2a32a6d5901d9e848b70c8f1fbb2b5005de4f1b59440d2be0047f2dadb5ea8"
+      },
+      {
+        "experiment_id": "E01",
+        "run_number": 5,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05.json",
+        "json_sha256": "20014168c47d0c40be90e22b1c0685c74d490006c396e41792b6a9c0f7743c72"
+      },
+      {
+        "experiment_id": "E01",
+        "run_number": 6,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06.json",
+        "json_sha256": "b52c427005ed1845cb22abcd0e10c0dd57875435bf7a8f6ef6f7524b4808b954"
+      },
+      {
+        "experiment_id": "E02",
+        "run_number": 1,
+        "phase": "initial",
+        "status": "inconclusive",
+        "oracle_status": "inconclusive",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.json",
+        "json_sha256": "333dfb1269866603eb5b73db186d090a3ac930c442908e711d2baf14625a6ebb"
+      },
+      {
+        "experiment_id": "E02",
+        "run_number": 2,
+        "phase": "initial",
+        "status": "inconclusive",
+        "oracle_status": "inconclusive",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.json",
+        "json_sha256": "5c9a995cadfb76b980b45e3b8b55e0c09b7d4c64431385759aa6f6cd5ea6b030"
+      },
+      {
+        "experiment_id": "E02",
+        "run_number": 3,
+        "phase": "initial",
+        "status": "inconclusive",
+        "oracle_status": "inconclusive",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.json",
+        "json_sha256": "a1a865677ff58a30896075549785453a78571a35f007e872eba31371fa5310b4"
+      },
+      {
+        "experiment_id": "E02",
+        "run_number": 4,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04.json",
+        "json_sha256": "c5a6f1a8e558966f4ba96b9abd4beffc473c83ec4ffd55f748180ec2b8c66655"
+      },
+      {
+        "experiment_id": "E02",
+        "run_number": 5,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05.json",
+        "json_sha256": "6b8a7768c2543d7299554821ac8cbf2a9cb19ddaa714a11cf467e4f9048a2160"
+      },
+      {
+        "experiment_id": "E02",
+        "run_number": 6,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.json",
+        "json_sha256": "b6f3c69ffee471bb33cab24e42efc464987a45b76d5fed784dd13927464546d0"
+      },
+      {
+        "experiment_id": "E03",
+        "run_number": 1,
+        "phase": "initial",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.json",
+        "json_sha256": "011f5dc68d9ea93328de6d0446c9358bc8b397ae084ff4b3a70252c52be4472d"
+      },
+      {
+        "experiment_id": "E03",
+        "run_number": 2,
+        "phase": "initial",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.json",
+        "json_sha256": "98dc741a323cc573208bb2ab75b3bca79a846e2363c54e7e5b5dec8482a0d47f"
+      },
+      {
+        "experiment_id": "E04",
+        "run_number": 1,
+        "phase": "initial",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.json",
+        "json_sha256": "d1909f496096b3d12d8e7d5d3d91920cecaa390c611156d31e083f9fc11b04c0"
+      },
+      {
+        "experiment_id": "E04",
+        "run_number": 2,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.json",
+        "json_sha256": "eade974857bb44ceac4fdf26feb6a5067e5a83530d63c64f9afc6814f7f118ef"
+      },
+      {
+        "experiment_id": "E05",
+        "run_number": 1,
+        "phase": "initial",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.json",
+        "json_sha256": "651726df2a3b1b0d3c929289b55e76fc3e757044f85b77616e83aa93ffcf62d6"
+      },
+      {
+        "experiment_id": "E05",
+        "run_number": 2,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02.json",
+        "json_sha256": "23cda8fde92eedce094e8dc346c763ea45c37a44d0b63fa920c949d51fbcba10"
+      },
+      {
+        "experiment_id": "E06",
+        "run_number": 1,
+        "phase": "initial",
+        "status": "failed",
+        "oracle_status": "failed",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.json",
+        "json_sha256": "37310f27c55934ea6e42ba914a1b44c73613f3ecf2439100d964699c5f26fc06"
+      },
+      {
+        "experiment_id": "E06",
+        "run_number": 2,
+        "phase": "initial",
+        "status": "failed",
+        "oracle_status": "failed",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.json",
+        "json_sha256": "d22640ad21a96ce9bbbb7d455cfd3c3b5d1e7632cf7b2a527769dbb190d96b91"
+      },
+      {
+        "experiment_id": "E06",
+        "run_number": 3,
+        "phase": "initial",
+        "status": "failed",
+        "oracle_status": "failed",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.json",
+        "json_sha256": "d8533eab7112e64fa7cc96b780f2b559d9038a1eb48ea273b5ab3a42f84be0d0"
+      },
+      {
+        "experiment_id": "E06",
+        "run_number": 4,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.json",
+        "json_sha256": "f8291198bf1f80d5bfef7b61fec5d352508b5e7d4ce4d0448ee6a8b8d086fddb"
+      },
+      {
+        "experiment_id": "E06",
+        "run_number": 5,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05.json",
+        "json_sha256": "a92297e56da721eaab2929eb053d8b1dafa4d6c76e24988b7878680467247895"
+      },
+      {
+        "experiment_id": "E06",
+        "run_number": 6,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06.json",
+        "json_sha256": "01ee8668fed7dc25832792796c73816add57890cfcb4a7eb5bfefe14b00f8ea9"
+      },
+      {
+        "experiment_id": "E07",
+        "run_number": 1,
+        "phase": "initial",
+        "status": "failed",
+        "oracle_status": "failed",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.json",
+        "json_sha256": "d4444b885125be9c038742570a5f6ed4d1498d39d726fb9109a4b1df7bac0187"
+      },
+      {
+        "experiment_id": "E07",
+        "run_number": 2,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02.json",
+        "json_sha256": "eabaea2b86c09b52ad3df06f6e2b57d2ac8e1a78dfb564901595d97c5db22280"
+      },
+      {
+        "experiment_id": "E07",
+        "run_number": 3,
+        "phase": "final_acceptance",
+        "status": "failed",
+        "oracle_status": "failed",
+        "acceptance_status": "rejected",
+        "json": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.json",
+        "json_sha256": "409d7f4288f807f575185a37c1b77e28587ca3e054b56c4dd3452dfcab1aebe1"
+      },
+      {
+        "experiment_id": "E07",
+        "run_number": 4,
+        "phase": "final_acceptance",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04.json",
+        "json_sha256": "a89cd67ec60b785fbf880bec1b1233cfa9b4636b090aed7fd4452b0004475bb5"
+      },
+      {
+        "experiment_id": "E08",
+        "run_number": 1,
+        "phase": "initial",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.json",
+        "json_sha256": "daa2a3fd9ec4c23b919aba48ab94d74a3bd09727f6aefff24aa5c9d941bc287a"
+      },
+      {
+        "experiment_id": "E08",
+        "run_number": 2,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02.json",
+        "json_sha256": "99a3c185fa2c273ce2ff1b6296a431c1e3b3fd07b9dc5fdb32a04bab718245f1"
+      },
+      {
+        "experiment_id": "E09",
+        "run_number": 1,
+        "phase": "initial",
+        "status": "failed",
+        "oracle_status": "failed",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.json",
+        "json_sha256": "b9b53206df190cb3aa76e536cd2a15e15c7d77cded160aa14404d7a29a213bf5"
+      },
+      {
+        "experiment_id": "E09",
+        "run_number": 2,
+        "phase": "initial",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "superseded",
+        "json": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.json",
+        "json_sha256": "471fbc84aab33913cf2ea74928e3bc15d351ffcb9f2859d51600541165cc2ce7"
+      },
+      {
+        "experiment_id": "E09",
+        "run_number": 3,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03.json",
+        "json_sha256": "bc261a3a351a68058af2f70df3f2b250d1547274e8d667ab5b822b51e6beb2d7"
+      },
+      {
+        "experiment_id": "E09",
+        "run_number": 4,
+        "phase": "remediation",
+        "status": "passed",
+        "oracle_status": "passed",
+        "acceptance_status": "accepted",
+        "json": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04.json",
+        "json_sha256": "20facaf2c3f98459f124b1c8174ef8f68b9050aa26fa98607eed244671d89431"
+      }
+    ]
+  },
+  "skills": {
+    "registered_total": 71,
+    "L1": 28,
+    "L2": 39,
+    "L3": 4,
+    "documented_L2": 40,
+    "documented_L3": 3,
+    "documentation_mismatch": true
+  },
+  "mcp_tools": [
+    "list_skills",
+    "search_skills",
+    "get_skill_metadata",
+    "create_context",
+    "close_context",
+    "execute_skill",
+    "get_robot_state",
+    "get_world_state",
+    "get_execution_trace"
+  ],
+  "robot_adapter": {
+    "class": "RobotAdapter",
+    "abstract_methods": [
+      "get_joint_positions",
+      "get_joint_velocities",
+      "get_end_effector_pose",
+      "move_to_joints",
+      "move_to_pose",
+      "execute_trajectory",
+      "open_gripper",
+      "close_gripper",
+      "get_robot_state",
+      "emergency_stop"
+    ],
+    "abstract_properties": [
+      "source",
+      "robot_model"
+    ]
+  },
+  "known_issues": [
+    "perception.estimate_object_dimensions raises a dict attribute error via MCP; registered as PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE and not fixed.",
+    "README/docs claim 40 L2 + 3 L3 skills; actual registry is 39 L2 + 4 L3 (decision.generate_task_sequence is L3). Total 71 is correct.",
+    "Legacy v1.0 code-generation/replay/single/unit_test directories under llm_mcp_experiments/_runs/ are preserved in the archive but are not individually indexed by the version manifest.",
+    "Token budgeting uses estimated_preflight; no provider-native tokenizer, so it is not an absolute hard cap.",
+    "No MuJoCoAdapter, automatic robot-model registration, physical simulation loop, or real hardware control.",
+    "No with-Library / without-Library controlled comparison experiment yet.",
+    "Working tree is dirty; baseline is the actual working tree, not a clean Git commit."
+  ],
+  "_doc": "docs/第一阶段成果冻结记录.md",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "f385144f8912bf9be35a8d26d0d6c9aea4c87b589dd89fe0eda644ca8c80d74d",
+      "size": 320
+    },
+    {
+      "path": "README.md",
+      "sha256": "38b929fceaf3237a06a47950010f2caa7e6f45d56b8e3eff2e4f782bcbbcf8fc",
+      "size": 7595
+    },
+    {
+      "path": "Robot_Skill_Library_组成与架构.html",
+      "sha256": "85c6ac6e15f14a74efd32ff3d6dbf383cef322cebfe8018640cede43efcad385",
+      "size": 20216
+    },
+    {
+      "path": "common/README.md",
+      "sha256": "ba3d2f2821589edbb8c525814fa7d426e91d0a206bfe4bdb336f532089a5ccfa",
+      "size": 8565
+    },
+    {
+      "path": "common/__init__.py",
+      "sha256": "65fa149fb25dd34c8a5e80725325cec475ce6b0e9888227dacfb7aba3a7fe983",
+      "size": 58
+    },
+    {
+      "path": "common/_validation.py",
+      "sha256": "7d5d813d3e2fd8ace41dc271d8bcaaf00d80086fc72f57fff177f6d41e5e1d2e",
+      "size": 5956
+    },
+    {
+      "path": "common/dynamics/README.md",
+      "sha256": "509cc7c4826438d2bc2408a6e8b3633d9fa572d29ff9fddcf80f06172fc9154a",
+      "size": 208
+    },
+    {
+      "path": "common/dynamics/__init__.py",
+      "sha256": "1ab3969bef4bea7e89568ce3f19ecdd602ae0fb31ddeec5c04645a102ccbefce",
+      "size": 204
+    },
+    {
+      "path": "common/dynamics/interfaces.py",
+      "sha256": "7609a51f7f6d9403c9aa0526cc15ec742c8e8949c069058a938ad98502be2efb",
+      "size": 1380
+    },
+    {
+      "path": "common/geometry/README.md",
+      "sha256": "2932ca6fadfe375ae64bf065814e3ca4d5ab0805c0ddeac2d4f1400904066dca",
+      "size": 4811
+    },
+    {
+      "path": "common/geometry/__init__.py",
+      "sha256": "9d8132704c3e94358a6188f6df05bcc163d7a1b4238e1892bde4c19bc0ac60ba",
+      "size": 1003
+    },
+    {
+      "path": "common/geometry/collision.py",
+      "sha256": "23e684c4d09b95265b18674115d2d4d58a80ba00664c34682305fd6d4bacf09f",
+      "size": 5225
+    },
+    {
+      "path": "common/geometry/se3_skills.py",
+      "sha256": "2539a747574c24a4a3834489d2b32a201ac4e60b3bfe6b87cd813e79faf2ccaf",
+      "size": 25321
+    },
+    {
+      "path": "common/geometry/skills.py",
+      "sha256": "e811225ed5e20576c3a2a8bef03a0ac5e45fb2d0ed19c2912eb49084c3cb1dfa",
+      "size": 23041
+    },
+    {
+      "path": "common/kinematics/README.md",
+      "sha256": "adf26e034d586ac44b038af9acaea9b9aced7ff9eb7f9a65357be61ab54b9017",
+      "size": 7305
+    },
+    {
+      "path": "common/kinematics/__init__.py",
+      "sha256": "f6fce53aae6379ef1a14cd9dc803d046855345d4227157ea68ce97a75c3c1cf7",
+      "size": 1325
+    },
+    {
+      "path": "common/kinematics/core.py",
+      "sha256": "4e6dc36feee0d2b063f34e555aca929de668e54078eaf504843b23ccfad91e32",
+      "size": 15892
+    },
+    {
+      "path": "common/kinematics/core_3d.py",
+      "sha256": "c0466e46eee31d873c73a018aa39c808aefdb48b4af1dafaf3911fb5689d0c56",
+      "size": 48228
+    },
+    {
+      "path": "common/kinematics/skills.py",
+      "sha256": "4a7add2aa5ec3eacc753e299f454fcb6182f404073bcf4a6a69673a563bc72a3",
+      "size": 22636
+    },
+    {
+      "path": "common/kinematics/skills_3d.py",
+      "sha256": "11118ce3c58430a4a844ced79fc98761e1b6c22721d1107b01c9e2ae711d1a9f",
+      "size": 30692
+    },
+    {
+      "path": "common/mathematics/README.md",
+      "sha256": "d3dfc734117fc18e368387288a629a33a180b92a1385fae6514b6d6253176409",
+      "size": 2516
+    },
+    {
+      "path": "common/mathematics/__init__.py",
+      "sha256": "864f371f403c1242edb01145a77c55c3cd6eefb0a2342206dd67561af54e8057",
+      "size": 250
+    },
+    {
+      "path": "common/mathematics/skills.py",
+      "sha256": "b1f52dc8c24712b4d4aae7f1938a7b6d2b95175c7dc56a31b4a049ceb8f4db6f",
+      "size": 18381
+    },
+    {
+      "path": "common/verification/README.md",
+      "sha256": "17996df8024918476c046613a2b9e124b0a73193abae7ea587c1bddee1d6062a",
+      "size": 2809
+    },
+    {
+      "path": "common/verification/__init__.py",
+      "sha256": "99d2577d0199bbb419acbbb05ccacf13c8db38451afef82ed2892436645dc041",
+      "size": 487
+    },
+    {
+      "path": "common/verification/skills.py",
+      "sha256": "1b7da9766f78900d6076bef7cb75f621379598c3f5f623e166aeaf340a1277f7",
+      "size": 35049
+    },
+    {
+      "path": "configs/README.md",
+      "sha256": "b7c914475c4db6bc8f5eeac282da053363f49e3ec21ef67ff8f98bca147733e7",
+      "size": 155
+    },
+    {
+      "path": "configs/robots/README.md",
+      "sha256": "ff73d3ff249728a8ef4f398f3aeff5db93f4df3e3619b7b820fd14688ccda439",
+      "size": 247
+    },
+    {
+      "path": "configs/skills/README.md",
+      "sha256": "e4554668010c23c8f1713cf0c07354473c79d9c153f831249eb2415211510f23",
+      "size": 184
+    },
+    {
+      "path": "core/README.md",
+      "sha256": "657a7bd3b596e9498e7bb69e397b8f99b08863ba395d6b4d50b8e33ba187f692",
+      "size": 1603
+    },
+    {
+      "path": "core/__init__.py",
+      "sha256": "de2057cbb214b611003f9791348f213597fc97cf37c93a6b6eadf7a93b7f6b32",
+      "size": 1979
+    },
+    {
+      "path": "core/exceptions.py",
+      "sha256": "af37a3992663ba9bd776f96d70b5995d62dcf0dc82a5b9491c8ed05349ad39b5",
+      "size": 4424
+    },
+    {
+      "path": "core/skill.py",
+      "sha256": "132f05977b8d36011c43099dce8ef1df935be25b87fab7a54eeb8c3f93b23d06",
+      "size": 20575
+    },
+    {
+      "path": "core/skill_result.py",
+      "sha256": "27aa40aad10e1a2246ba299a455d4870947f792e03347bb6fe66b3fa19e23fd2",
+      "size": 6245
+    },
+    {
+      "path": "core/states.py",
+      "sha256": "df8dd535e6bee9e5ca5baa06c97d33d99c5622e1840b3a13e12d0fce7176a4ae",
+      "size": 2976
+    },
+    {
+      "path": "core/types.py",
+      "sha256": "4c03a55906e656ad368a07bf26c6dbe8a3c7a3585acb9e12394376f3c9a8dab7",
+      "size": 45299
+    },
+    {
+      "path": "docs/Common算法与MCP接口优化报告.md",
+      "sha256": "0672fccf6849e37230ad42945895fb92a0995cdf2bdc144f7597545cd7a97136",
+      "size": 6262
+    },
+    {
+      "path": "docs/ComputeTargetPose局部坐标修复报告.md",
+      "sha256": "e85cbcb6f57526f6f4a46e8a6837df8540c7f4ddb887f227274ab9a9bb0b352c",
+      "size": 4116
+    },
+    {
+      "path": "docs/LLM_MCP_v1.3修复后独立复验报告.md",
+      "sha256": "2a2ea8634a61c04b4b6345f612a5e91dfbd520c490dc6b2dd0e9be19cd4b9ca7",
+      "size": 13305
+    },
+    {
+      "path": "docs/LLM_MCP_v1.3整改实施记录.md",
+      "sha256": "545806a7a8b3063e47d188ea770c383706d176540dd7563083e6ae970898aa99",
+      "size": 29169
+    },
+    {
+      "path": "docs/LLM_MCP_v1.3最终验收复核报告.md",
+      "sha256": "b434c4da6288a3248fbbc8861732ec30eb5153b84af64ca7422d23afe78012da",
+      "size": 7847
+    },
+    {
+      "path": "docs/LLM_MCP_v1.3最终验收报告.md",
+      "sha256": "9f0fe3907db278c5cba0a4edcfe06854a91011fb0dd0d1db411494d7af765dcb",
+      "size": 11139
+    },
+    {
+      "path": "docs/LLM_MCP_v1.3独立实验报告.md",
+      "sha256": "86a50bab08f3adb4be1943bde0401107ade73db73005e2b77c7b38b99ec4a6ef",
+      "size": 12118
+    },
+    {
+      "path": "docs/LLM任务级集成报告.md",
+      "sha256": "4cf6e00c73c88951cb70a41c6cec125cdeb8ea992e99875d5423f73f6bbdcf47",
+      "size": 14196
+    },
+    {
+      "path": "docs/MCP连接指南.md",
+      "sha256": "ee2106cb87096cda3493a5f2605cae40707650041226648f3fc3f06eda4e0ffd",
+      "size": 4734
+    },
+    {
+      "path": "docs/MoveToPose执行验证修复报告.md",
+      "sha256": "fda69107862eaa0a271b8158af214b496859fbe6f51501405eb93686cde6a8c2",
+      "size": 6012
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "56e43bc581d965461f0bb1a6312f4c61ad81d60a388ec7b77a9fcb8df7fa03b2",
+      "size": 1702
+    },
+    {
+      "path": "docs/architecture.html",
+      "sha256": "bf8b83baefdb9f2ea2aabbfb5247bf156a3438fb305a240bf8b0aae50ac92fad",
+      "size": 11574
+    },
+    {
+      "path": "docs/architecture.png",
+      "sha256": "0be98e00009391eb1c3a7357c26ff7dd563bd29cf81fec30c55acdf97fd0944c",
+      "size": 673680
+    },
+    {
+      "path": "docs/architecture.svg",
+      "sha256": "1e8cac9d3b7a65a21b79c92d23e4786a9b4abec21edd26bf781113be8a270b79",
+      "size": 20191
+    },
+    {
+      "path": "docs/benchmark_common_skills.json",
+      "sha256": "d516b7b681813ab1dc5f65d869fba8f399a820e13b976395f4f3e2cdce350848",
+      "size": 3257
+    },
+    {
+      "path": "docs/三维运动学_52项测试验收报告.md",
+      "sha256": "852390ca8655dc665022b6ca8dbf4f2617012ab2fafaf021ef810a7e178df358",
+      "size": 6045
+    },
+    {
+      "path": "docs/三维运动学_MCP与Metadata验证报告.md",
+      "sha256": "1f7aaf8390883bb38f200db73375ce07048cf9ef9e33c5b2d24643c5aeec36a2",
+      "size": 2541
+    },
+    {
+      "path": "docs/三维运动学_V9.2_实现差异报告.md",
+      "sha256": "7951e43bc5c87a27e94e2a33cec49fed1332a68fae12f8563ee27f16594b510d",
+      "size": 4759
+    },
+    {
+      "path": "docs/三维运动学_V9.2_最终验收报告.md",
+      "sha256": "0fb262615a59aa6f04590606eab5591af56fb6e7b89d51279f8d7b4ee0e81256",
+      "size": 22689
+    },
+    {
+      "path": "docs/三维运动学_二维兼容性回归报告.md",
+      "sha256": "2a1afb217a34282e74887ac8f251c9dec453dc1d230b7eeb0825aead73f6a2c7",
+      "size": 2427
+    },
+    {
+      "path": "docs/三维运动学_未解决问题清单.md",
+      "sha256": "d1e19d7609052a24c15bf5188cbe3819aada7cbca32540f02fba3ff8796f7025",
+      "size": 3234
+    },
+    {
+      "path": "docs/三维运动学实现报告.md",
+      "sha256": "c47cc1eb459d91c7085144e8d20b0c743b3de93fa97ee12d980a883a37c370fe",
+      "size": 7875
+    },
+    {
+      "path": "docs/三维运动学审计与接口设计.md",
+      "sha256": "179be14657edfa0aefdbca8848be961420d8e842a4453b984b5f0c6ef4eb8a2c",
+      "size": 101533
+    },
+    {
+      "path": "docs/三维运动学审计与接口设计_V9.2.md",
+      "sha256": "050499f6d1afd8e6a3d6e07d0fb1f4e76660c35338c24e248b080367ad250240",
+      "size": 119635
+    },
+    {
+      "path": "docs/执行层安全与技能接口一致性整改报告.md",
+      "sha256": "72183a4bd2eb34d9ce20521afd2171631394da7b477a9d10522aa7dbb5b66052",
+      "size": 10873
+    },
+    {
+      "path": "docs/测试报告.md",
+      "sha256": "baa4fd3d33090a292df13ad902035e505f6ce88c2fe6ab8421118d95fdf616b7",
+      "size": 6354
+    },
+    {
+      "path": "docs/项目说明.md",
+      "sha256": "5a4fde68e279f75457ba9ffec75c826244c3d30828d3ad3bf1b5f51c9d4499d6",
+      "size": 37178
+    },
+    {
+      "path": "examples/README.md",
+      "sha256": "d198527e6b1f4abc5697ce846585f20e3ca3f8520bead49519e94bb428dc9db0",
+      "size": 3840
+    },
+    {
+      "path": "examples/__init__.py",
+      "sha256": "78d37e952d79df63bfb8465091e3e5a90a23c0b530113556289b37540c09c72e",
+      "size": 39
+    },
+    {
+      "path": "examples/_setup.py",
+      "sha256": "1891bb0a2d385a8cf04ce2026b64a64127bbaea1f427d36aab8d13c53cc67932",
+      "size": 2445
+    },
+    {
+      "path": "examples/experiments/README.md",
+      "sha256": "18cc3358b70817034f1b49636df45a87441e565128b7cdde708abb8538351f5e",
+      "size": 12233
+    },
+    {
+      "path": "examples/experiments/manifest.json",
+      "sha256": "e57e398859f2aa26309d10d7bf85be3b8a26c50ffb8ac963e9a8537c335be404",
+      "size": 60491
+    },
+    {
+      "path": "examples/experiments/manifest.schema.json",
+      "sha256": "832c9bbffb4337ff1de8d6362bcbc33477a6b10aa078af4572eab609bafd8916",
+      "size": 4555
+    },
+    {
+      "path": "examples/experiments/v1.0/README.md",
+      "sha256": "09688084c60093075895b3e9a4ec9fb484ae9b524360f4ce10aa73c10ecf19b8",
+      "size": 3469
+    },
+    {
+      "path": "examples/experiments/v1.1/README.md",
+      "sha256": "55d3b7bf27396ab280a1f6b6fd866d28b1c07fd3ef93f5df1c7d1f7835248906",
+      "size": 2265
+    },
+    {
+      "path": "examples/experiments/v1.2/README.md",
+      "sha256": "5e239b4a61f6d332007fa246e69da215fddbdb3aa562daf154f48ff491b8ab48",
+      "size": 4714
+    },
+    {
+      "path": "examples/experiments/v1.3/README.md",
+      "sha256": "1814fd69fc1e24194be23a310119428f72337745519398290d8bf2d89231d789",
+      "size": 14993
+    },
+    {
+      "path": "examples/fk_ik_example.py",
+      "sha256": "713a03e0cff91d5b5bf3d2adf96ce0faccbb3a9afb88c232749e55e9591739c5",
+      "size": 1127
+    },
+    {
+      "path": "examples/mock_adapter_example.py",
+      "sha256": "99958a9784b534c77eaabab9dd2011572661f3d4f479fc55dcf6498f6e707fe0",
+      "size": 1510
+    },
+    {
+      "path": "examples/pick_and_place_example.py",
+      "sha256": "9e233549ce0eaa3d3eff6741ac501488ac6d54fc53cfa7fd846632a175030c78",
+      "size": 898
+    },
+    {
+      "path": "examples/registry_example.py",
+      "sha256": "e7e9d5cb8c22337ee8babb7e1e57030944bd503af9092c1907541514fa0f7abb",
+      "size": 1001
+    },
+    {
+      "path": "external/lib-Report/README.md",
+      "sha256": "a0f3f2372128c5b140af3ce375878cd57940af6ed142c1faa638996d68f10291",
+      "size": 7872
+    },
+    {
+      "path": "external/lib-Report/appendix/failure_cases.md",
+      "sha256": "d11d8572f07e105e8b07f8c856df4a2e0aa169a3671a65632340ce25f40abbc5",
+      "size": 16936
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/README.md",
+      "sha256": "17c2876bc0742d8c3aefa6ba2f70e1b31167f8722d8636593ef293fdfe911d1f",
+      "size": 104743
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_camera_to_base__groupA__run1.py",
+      "sha256": "72b3bbe35eb8b2b1f4f2beebe0be44009fa34444a43767185e72d618cd5eb6f9",
+      "size": 913
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_camera_to_base__groupA__run2.py",
+      "sha256": "8f4b4749e84f6beea21f14310415c15cee102d7f0c5f514abbf35f64c61b5e6d",
+      "size": 1102
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_camera_to_base__groupA__run3.py",
+      "sha256": "e0000248977def6d7a7db4f3d670d4ceb0a25a12653af3a0093189fac7e66fc0",
+      "size": 1041
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_camera_to_base__groupB__run1.py",
+      "sha256": "b3f212c7d1f5cd4787cf7886f661d745e298230ecd17a499101c10ac65024864",
+      "size": 2629
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_camera_to_base__groupB__run2.py",
+      "sha256": "40ac693ce26d6694919b75b83ecbfbad6ae53906137735e4f9c411be2ef656ae",
+      "size": 1892
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_camera_to_base__groupB__run3.py",
+      "sha256": "d81946516a0f76990536725769df8c9ba2a04a17cf6880031042cfcf16a30879",
+      "size": 2236
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_fk_jacobian_limits__groupA__run1.py",
+      "sha256": "786e5d85c0dde71021c10c7f2995cff5fa4e1fff6863438bfbcf773a02db5cce",
+      "size": 1514
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_fk_jacobian_limits__groupA__run2.py",
+      "sha256": "14328e17ec45fe8fcb22ed874d9225009b3018a5812459d0263e3964d13dba07",
+      "size": 1643
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_fk_jacobian_limits__groupA__run3.py",
+      "sha256": "83f0ae2e2781ffdfe8bccdb30219fdeaabdf73df111c33be4ab5f7125f7c476b",
+      "size": 1703
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_fk_jacobian_limits__groupB__run1.py",
+      "sha256": "1a8e0aba90bf714677e689ff0082ed4b854b3797c671e5ac443db1142e523ccc",
+      "size": 3421
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_fk_jacobian_limits__groupB__run2.py",
+      "sha256": "6aea36d5eba87e7e498f308bf8ea8ae593122410548ea04331252c9bfe7e29cc",
+      "size": 1412
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_fk_jacobian_limits__groupB__run3.py",
+      "sha256": "95d9364ed3827675d9d7b79529c514e4dcb868c63915df80317d138742576aaf",
+      "size": 3647
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_quat_roundtrip__groupA__run1.py",
+      "sha256": "38ad4f26ceea5f78dd95276d3d0ee5b58d2163f7d5a60755021048c54b221cc7",
+      "size": 1913
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_quat_roundtrip__groupA__run2.py",
+      "sha256": "03b116bc6220c98ea7639543db79cee8c8e700eef4cb9d8dc871aef5182b5bb6",
+      "size": 2111
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_quat_roundtrip__groupA__run3.py",
+      "sha256": "78b38eff8114e5aa0ec1eb480561c9e589332978718da1164a2d1ab00c8f3479",
+      "size": 1972
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_quat_roundtrip__groupB__run1.py",
+      "sha256": "8f0eed92d3ec0e63c5e3d8dcd07e25db683c8cf220218f8dfd47df76959a8c56",
+      "size": 3472
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_quat_roundtrip__groupB__run2.py",
+      "sha256": "8239ded3047787f5492656ce4a7f2e6a8f7a9746ca41d0fb819b4e1c68a7f5e7",
+      "size": 3306
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/code_quat_roundtrip__groupB__run3.py",
+      "sha256": "7877b6db8f7e5f3abfc33f54d2c0c12df4e691720e27d4de7ee0f2aaae9786b0",
+      "size": 3121
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/compose_fk_jacobian_limits__groupA__run1.py",
+      "sha256": "8c679c83bdb1a8ccf295c0d34d90491b1fe01cd6e1dd35a18794c5785164fa7f",
+      "size": 1359
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/compose_fk_jacobian_limits__groupA__run2.py",
+      "sha256": "055754f7521ebacc1e936b7be1aabbba35b27d5482d2c41d76f16eef687f3088",
+      "size": 1065
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/compose_fk_jacobian_limits__groupA__run3.py",
+      "sha256": "d67e247ce0500bbb6ac48cbbbf5266d9951389aa3273c8e32e4bffac289c5eac",
+      "size": 759
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/compose_quat_roundtrip__groupA__run1.py",
+      "sha256": "29cee1f2bd42f8f720f3bb80a46e04e7540631dc3a2c7b8578294b19c5b5cb56",
+      "size": 1816
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/compose_quat_roundtrip__groupA__run2.py",
+      "sha256": "916e19969a02af9cb00222673b3943a4354662a8b24509b80e5bdc00fe2959e9",
+      "size": 2618
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/compose_quat_roundtrip__groupA__run3.py",
+      "sha256": "a123093779058e66e71cc0dd057b046dc3fb9407c83cdb2fc96a86f09769e590",
+      "size": 1904
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/compose_transform_normalize__groupA__run1.py",
+      "sha256": "9452107898b4cac5cd7d2359b5d5f0c0e35dc01c0707bdf3d55d22851b942de3",
+      "size": 658
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/compose_transform_normalize__groupA__run2.py",
+      "sha256": "d61a8445e71d83592330ec85e6ae394eabebaf0cc79052d562f1e866e106fe13",
+      "size": 480
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/compose_transform_normalize__groupA__run3.py",
+      "sha256": "05ecba8ba902636c7d71b4481ef0d79fa7f487c5805ccbd25bd217734526c5bc",
+      "size": 482
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_interpolate__groupA__run1.py",
+      "sha256": "9e2af5787612da2a2a88a14ae538a0c553a8dd66ed0e37c8f1f2845c21f7880a",
+      "size": 1520
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_interpolate__groupA__run2.py",
+      "sha256": "7d902e925d363838c40e8e877a3747a5eda61de2f33452ebba3c328f66de1b4c",
+      "size": 1319
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_interpolate__groupA__run3.py",
+      "sha256": "52c553afa8367966eee9fd96ffe4224fe047260b9eb7b0361da10f4dce7aad2f",
+      "size": 1563
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_joint_limits__groupA__run1.py",
+      "sha256": "845e43c7e6b619fb2543256710f854332d40574e9caa36b39b77326add6a8355",
+      "size": 1753
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_joint_limits__groupA__run2.py",
+      "sha256": "8d02dd36c0c5b8a5add750dd9bb84e80de37e7955792fd05cca189146269a749",
+      "size": 2507
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_joint_limits__groupA__run3.py",
+      "sha256": "565e5af0fb89839d6486b9497ea388633f39a509cd4213aea3bbbefcaab40c67",
+      "size": 1692
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_normalize__groupA__run1.py",
+      "sha256": "748818cea37e0a23bc1bebc89003cc75b4fea49ece159604ada95230c11d6efb",
+      "size": 682
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_normalize__groupA__run2.py",
+      "sha256": "aa3183d1364b5664577ffa4e79d3e8654725192483943b57401d8dd43e36efbd",
+      "size": 1231
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_normalize__groupA__run3.py",
+      "sha256": "1acdd7a4fd751fd8f4855c3f2f29066f533d14bd697e2f3ec675a8d00d639077",
+      "size": 926
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_quat_to_rotmat__groupA__run1.py",
+      "sha256": "2a3b7e4a539a53042c54113bd6ff9c1985aafba24b24fe919e5f9ead15ffc0a6",
+      "size": 2554
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_quat_to_rotmat__groupA__run2.py",
+      "sha256": "9383a311fb4f0fbc44aa5181f47bcfabd431c09a1773e3e225ec3b15b29470c6",
+      "size": 2474
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_quat_to_rotmat__groupA__run3.py",
+      "sha256": "15e8885ee78521a26ad63a4a1573096fbe0761b0146599c7331fae046eba7a25",
+      "size": 2708
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_transform__groupA__run1.py",
+      "sha256": "58aecd648b6cf14221ff33b842888ee899b854d3d7d3c6fa29b9b71d82d3b5d2",
+      "size": 2945
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_transform__groupA__run2.py",
+      "sha256": "7ee0b046af005c2d455db31dbe7582f9328696e180623fb68189ffbb79a69d82",
+      "size": 2142
+    },
+    {
+      "path": "external/lib-Report/appendix/generated_code/single_transform__groupA__run3.py",
+      "sha256": "0813c665b00606e97933d8c76ad699518793457df3f9510b69ce8631ec0c61a3",
+      "size": 1653
+    },
+    {
+      "path": "external/lib-Report/appendix/shortcomings.md",
+      "sha256": "810c06a6b3266e8ba5c273bc3c9537d0b7c32fe99920cdbb304be3e9dc20924a",
+      "size": 4877
+    },
+    {
+      "path": "external/lib-Report/appendix/traces.md",
+      "sha256": "ddeab9e820595d9563b6f1ee88028cfef9b98247a5bbf840cb1c3ff82f0d5254",
+      "size": 32565
+    },
+    {
+      "path": "external/lib-Report/environment.md",
+      "sha256": "d0ceaf7e4dae2132c138bae4f49137a0ed6fbce83ab459420053e0901f90c874",
+      "size": 6632
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_coordinate_transform__groupB__run1.json",
+      "sha256": "02fbc2ad468ba5287195d9193958afad7ba9e78d84c0fe65b8022298d9aa03d5",
+      "size": 79185
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_coordinate_transform__groupB__run2.json",
+      "sha256": "816356d0c31b96e4b2f2644187c5890e66e96f3cc31e0fed9142d8dda86bf3e1",
+      "size": 78417
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_coordinate_transform__groupB__run3.json",
+      "sha256": "e11e4f626d2eab09aab964cd1d5378e2efe3813d78033cf04efd8c154c541ff7",
+      "size": 64435
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_forward_kinematics__groupB__run1.json",
+      "sha256": "c6f8195802974b07b0a0657911a68e2274f110902f6e4466cc0ecc76c6a00057",
+      "size": 78654
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_forward_kinematics__groupB__run2.json",
+      "sha256": "d8911f70534d02e6abf6b0cf1645c134ac954daae6d9c0cd6612cccd304cc66c",
+      "size": 73664
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_forward_kinematics__groupB__run3.json",
+      "sha256": "6938aeb741181a556932a769f35a1e30df8d5ec69fd24e105f19bfe05bdb038f",
+      "size": 73269
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_normalize__groupB__run1.json",
+      "sha256": "4133acb70f5db48c0215e807173cc2c35f433e2426af3c4549831a02b1a3f101",
+      "size": 25261
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_normalize__groupB__run2.json",
+      "sha256": "4238da05fc392518fb0687180bf503b7dd7bd2851082373011d88ea3ee0aad08",
+      "size": 25350
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_normalize__groupB__run3.json",
+      "sha256": "e5167d6b0f7d465554a9060f8008d3d8487c6b6608a1b97cf9d3a6b5b7747c19",
+      "size": 25151
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_rotmat_to_quat__groupB__run1.json",
+      "sha256": "cfe8f49b5f14ca945ccb6698606010288b0c6a7fe5e37270130d2cac51b19322",
+      "size": 53871
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_rotmat_to_quat__groupB__run2.json",
+      "sha256": "7d9e6cc35cf1efb8cc129e09251a43cccc06737c69f5c86053fbc3377e97e7fe",
+      "size": 56365
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_rotmat_to_quat__groupB__run3.json",
+      "sha256": "368dbf3f2cbbc7b4527babbb4d8e619e3cae0fb0aeb12707e3b01341fcd4c050",
+      "size": 30084
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_transform_points__groupB__run1.json",
+      "sha256": "00cde1a8e14429d652afa74361a58d8001dc1c13bc6354ef24859c96776b4ca6",
+      "size": 49564
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_transform_points__groupB__run2.json",
+      "sha256": "a140fb46993c71fdcd09eab05a790bcb7ec15b5e17993442cdacb54bf0eaf51f",
+      "size": 47674
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/disc_transform_points__groupB__run3.json",
+      "sha256": "4921f90c7db235e6d92b2db31f43796ed032449ba39243f4b175d72fb4ad3d61",
+      "size": 48070
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/environment.json",
+      "sha256": "459b5130dabbc87bca2ed16336781a3207e76ff3c8d830a1a6fbc394b82d7a33",
+      "size": 696
+    },
+    {
+      "path": "external/lib-Report/experiments/exp1_discovery/index.jsonl",
+      "sha256": "634eb737925138e6248dc35d019176f6e95dfa06fadc54598b326568f36b05f3",
+      "size": 28834
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/environment.json",
+      "sha256": "fd5b552a09fa8abb9db2935101eb6c77c703c56720db67fb7feca63f2ebe0f0b",
+      "size": 699
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/index.jsonl",
+      "sha256": "e9fb862034e27f6edddc9469d52f8fdac37b933f5439ecf8d6c4be80fd739163",
+      "size": 25454
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_interpolate__groupA__run1.json",
+      "sha256": "8da347c5b452878890204f69b7da0553d5ab27e5cf338683f43b25ace9a07814",
+      "size": 10286
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_interpolate__groupA__run2.json",
+      "sha256": "79a16ce5e4b1bf7dee901d1e28d7193b310e2d500b6c82d20c91c88cc878396c",
+      "size": 9496
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_interpolate__groupA__run3.json",
+      "sha256": "dce0855f836eaf06c8b1e3cce57fdbbf2a110242d51376a9c5fa2f9aadc0fff6",
+      "size": 9382
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_interpolate__groupB__run1.json",
+      "sha256": "ad97c8a0e708093fd809282b38d7a00686c2a040b916a74a905ce383c1ff8f4c",
+      "size": 56067
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_interpolate__groupB__run2.json",
+      "sha256": "57bf981e307af6768c44bfae597ce8185cce09cf6d71fb7a1875865acd9dd58a",
+      "size": 58870
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_interpolate__groupB__run3.json",
+      "sha256": "1068045b6ecf0a3848b2c518562ae14dd61e682fa1e48c165cc4ff8372011540",
+      "size": 56906
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_joint_limits__groupA__run1.json",
+      "sha256": "76c358f722c355636a3deb46ce9cfc6f4c175eeac013abebe1fd4d410d2d7a9f",
+      "size": 10518
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_joint_limits__groupA__run2.json",
+      "sha256": "632b152244bbef60fac9c4f10e36ffa92c4da8f5ec5a4490e6cec896f68e9e87",
+      "size": 13936
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_joint_limits__groupA__run3.json",
+      "sha256": "f6fbe2ca55ff7ec41ce5a4a5c9fd088158c2b041235ef10534e66155f6d86ff3",
+      "size": 12302
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_joint_limits__groupB__run1.json",
+      "sha256": "23e0f2c2e25727eae444cb04d9f2e9db1d9a31812ce99757de3428535cf0d2fe",
+      "size": 61425
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_joint_limits__groupB__run2.json",
+      "sha256": "9861c65ba10e540ca2477a749cc353f966c9cb46a7bd5cef03333cd0d0b2bbcb",
+      "size": 61929
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_joint_limits__groupB__run3.json",
+      "sha256": "857ee6d98409eee982610dd11a234a2eb4d69b31a8a282bd80572a010b1b534f",
+      "size": 61495
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_normalize__groupA__run1.json",
+      "sha256": "06be952328c5c1fc5b5ae32ff4477b2aa80c3600efdad8b45ecd1ea58bbf93bb",
+      "size": 7038
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_normalize__groupA__run2.json",
+      "sha256": "46f44be08bd39a64bddde279bf93061e65b218d340fd21530597ded016a61da6",
+      "size": 7705
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_normalize__groupA__run3.json",
+      "sha256": "d045271fd0a260e91ed7c5928e27aaa41c3e3e398c7d73ff8aff4d5f88c373b8",
+      "size": 6771
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_normalize__groupB__run1.json",
+      "sha256": "de6bc94d360c22fd7c5ecb09e6ea899728f8dbc145306214cba05c32501ca6ef",
+      "size": 52249
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_normalize__groupB__run2.json",
+      "sha256": "4be9469e4d4a5cb301736b6c1e882d9c3f2c98840a5c98429c4eb34b1748e29a",
+      "size": 52153
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_normalize__groupB__run3.json",
+      "sha256": "cdbef43e4e48e7fb7c8c6db9d864d5bef17c7ddd7a553a209c47b00da8179cc4",
+      "size": 52097
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_quat_to_rotmat__groupA__run1.json",
+      "sha256": "6fb1b7ad7f932e04bd4d778bf043f0fa06acfcc5bbcafbb6405daf86049b0513",
+      "size": 13714
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_quat_to_rotmat__groupA__run2.json",
+      "sha256": "86043b02e2e65d72d499b0b3a3ab3bea38722fe545488b1e785eb85c5727551a",
+      "size": 13542
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_quat_to_rotmat__groupA__run3.json",
+      "sha256": "4cc3dc0000099dd62175d4da8f80bd70313d1d3b7c2209640e1682ba864eb5dd",
+      "size": 14497
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_quat_to_rotmat__groupB__run1.json",
+      "sha256": "885a1bd852faa081a72dd0bf8b6b6d1191a748a201b11828f85ea0f8b0c88392",
+      "size": 53278
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_quat_to_rotmat__groupB__run2.json",
+      "sha256": "3fa71c9d9ac84fa91d0cf5b1d41fbb0c7903ed79d5e5cf66bbdf177b979f8cb0",
+      "size": 54121
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_quat_to_rotmat__groupB__run3.json",
+      "sha256": "c58310634986fefbef5d4b4fd62ec6630528c77500886667e668b269a0fa5c7c",
+      "size": 54313
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_transform__groupA__run1.json",
+      "sha256": "7337a5efe8ef4dfff0a2254d1ed28f2cc961b832468b5475d0c557d4fe8b984c",
+      "size": 13558
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_transform__groupA__run2.json",
+      "sha256": "b43d98d3ff58914ece358d5ea31013d84972ae522fca89b2a173c5938472f12e",
+      "size": 11163
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_transform__groupA__run3.json",
+      "sha256": "d2def38955e18553ff6eb84631eaba7e55c9555b5320352eb32113bcf122f57d",
+      "size": 9585
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_transform__groupB__run1.json",
+      "sha256": "a36b8437ead99d89256d8ce15d8fb2cc12bf3b2ede6cdb85f029f4f7d4b5fcb7",
+      "size": 72478
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_transform__groupB__run2.json",
+      "sha256": "809504b83f391d32d989b3a8528d04f7ccab0f1020b0a7edca33c9aeaf53c9df",
+      "size": 72661
+    },
+    {
+      "path": "external/lib-Report/experiments/exp2_single_skill/single_transform__groupB__run3.json",
+      "sha256": "0a1e75d003da3db9d2e96dba6f6b560dba41c7f5b0c3e1c0f51d8190c1f0b145",
+      "size": 71675
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_fk_jacobian_limits__groupA__run1.json",
+      "sha256": "784b785f187e18336d1fc17a6fb930d8881d5914474955f43d49c3b5ec569a51",
+      "size": 9563
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_fk_jacobian_limits__groupA__run2.json",
+      "sha256": "200f9ad0f123742346ed0a68bf45c10785b1329490be44485edd70f3e1e8fe5f",
+      "size": 8746
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_fk_jacobian_limits__groupA__run3.json",
+      "sha256": "5b578d1677c7a630e90db32595e5798b30311fb14c6ef0a85de84cdb88b0c286",
+      "size": 7296
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_fk_jacobian_limits__groupB__run1.json",
+      "sha256": "7f6d0df365624f3aa63f6cb25cbf058ba7539db0557879156e68e3b346d09607",
+      "size": 69933
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_fk_jacobian_limits__groupB__run2.json",
+      "sha256": "0a39491fec9e771d9e185d63179d2126e0070950187bc70e3094d7002fc476fd",
+      "size": 75632
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_fk_jacobian_limits__groupB__run3.json",
+      "sha256": "3f34b5dc0b56ac6fb9d726ce4b810ae69822551218ba935d61986faef0e9cc01",
+      "size": 69587
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_quat_roundtrip__groupA__run1.json",
+      "sha256": "9f58590d9623190e83902ae514ff501ddc56d256b731b88e80a0d2ac9f2bedba",
+      "size": 10235
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_quat_roundtrip__groupA__run2.json",
+      "sha256": "83ed05f0ff674cd2710379542c6d604af305580429d589238fd92841ec18189e",
+      "size": 12514
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_quat_roundtrip__groupA__run3.json",
+      "sha256": "f062cd7d7d1d1ce4773eee204642218d66f1af7b87caf6d4e51c859e8216ceb5",
+      "size": 9054
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_quat_roundtrip__groupB__run1.json",
+      "sha256": "31cbb2804dddf4caf28b0e6ebd146c2af52814d71b4469702d791f59e60b1f21",
+      "size": 46180
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_quat_roundtrip__groupB__run2.json",
+      "sha256": "eb49660d996e41b7e1dd75fdc85be26d1e5ff6524108991c0c04d40c80e4b56a",
+      "size": 46486
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_quat_roundtrip__groupB__run3.json",
+      "sha256": "5ebcd22a6c1ab46298ab955fe926046ab59de73759e51b0080238e46aff7b7bc",
+      "size": 46206
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_transform_normalize__groupA__run1.json",
+      "sha256": "af57817bdc50143c912efbdc3c8c364de6a931235d7fe24a5968f36ffa87c13a",
+      "size": 6579
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_transform_normalize__groupA__run2.json",
+      "sha256": "cbfad220cbeeefc1d03cbbae7ad5fca2d0aa5ff04c9b5477d2d1068a1ab99be6",
+      "size": 6073
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_transform_normalize__groupA__run3.json",
+      "sha256": "59fd00ee1347688cb84a50fead216baf828b6ed7e2ecb2c3ccdf984a32205640",
+      "size": 6357
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_transform_normalize__groupB__run1.json",
+      "sha256": "8391ad0458f1de2a2fc616c14f1449f3794f553c131145cfeecbf8cef9d0ea11",
+      "size": 59452
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_transform_normalize__groupB__run2.json",
+      "sha256": "a91bc605729158f2837ff8efd892e8762b04e66cf7c23aa812278740b751bc51",
+      "size": 59622
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/compose_transform_normalize__groupB__run3.json",
+      "sha256": "02cf885a6b857b9e2c199c94c14a7b431ae164781d3f22e9daf566f49e1ee78e",
+      "size": 59407
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/environment.json",
+      "sha256": "7648d3018327eeaac3377ed3f983010c288ba55aa74699778d903a66b5f9c683",
+      "size": 698
+    },
+    {
+      "path": "external/lib-Report/experiments/exp3_composition/index.jsonl",
+      "sha256": "d796d1b353d8f55eacb7db7243464ccfdc453864cd9bcdab6df52f1347d40e15",
+      "size": 9192
+    },
+    {
+      "path": "external/lib-Report/experiments/exp4_scope/environment.json",
+      "sha256": "a47d2677bbb16be24c747bc81f3123ab29d9a9b26a9fe651ffa410d2f6cabb68",
+      "size": 692
+    },
+    {
+      "path": "external/lib-Report/experiments/exp4_scope/index.jsonl",
+      "sha256": "4d95f192186764588be2fc4cb056f49aa6eec5cee2f7e3de52e1057fad197b61",
+      "size": 12823
+    },
+    {
+      "path": "external/lib-Report/experiments/exp4_scope/scope_7dof_6d_pose__groupB__run1.json",
+      "sha256": "518dc4659ba134e944fcd964107c19c6d2bd471795b3224f78b8d006a1f6826d",
+      "size": 76311
+    },
+    {
+      "path": "external/lib-Report/experiments/exp4_scope/scope_7dof_6d_pose__groupB__run2.json",
+      "sha256": "a275951bcdbf5a5b53594f3c4fbe12b5a87ccc7b6d4377beac694c70d81a6d27",
+      "size": 100174
+    },
+    {
+      "path": "external/lib-Report/experiments/exp4_scope/scope_7dof_6d_pose__groupB__run3.json",
+      "sha256": "d0c509cd9be21df05a5415bf81a65cbd37c1732fa3ad9d5e4018cce1bd0504ef",
+      "size": 104467
+    },
+    {
+      "path": "external/lib-Report/experiments/exp4_scope/scope_orientation_constraint__groupB__run1.json",
+      "sha256": "45ce8b27bc6803856b56d5eb411f5bfa00c1a1942b8780bf9d6a56554d9e96eb",
+      "size": 85209
+    },
+    {
+      "path": "external/lib-Report/experiments/exp4_scope/scope_orientation_constraint__groupB__run2.json",
+      "sha256": "46768ce093360408b4537892b7941f9b22643a74a35d42d0b3e569bb5ba92baf",
+      "size": 83906
+    },
+    {
+      "path": "external/lib-Report/experiments/exp4_scope/scope_orientation_constraint__groupB__run3.json",
+      "sha256": "4294402482376e353baab49417357de10066d6e8ffb144b6bae2cebc81ffd46c",
+      "size": 101404
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_camera_to_base__groupA__run1.json",
+      "sha256": "cd02e5a0b7c76f7d5e9e631b5a65948b16687495e711df0c0b73487d85af460e",
+      "size": 7066
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_camera_to_base__groupA__run2.json",
+      "sha256": "1c453994db1c52549f4e6e3e3fb310c8cdea5ee10c7ce78afaee8c69784c3a4b",
+      "size": 7669
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_camera_to_base__groupA__run3.json",
+      "sha256": "be81b6eb2111a4d9e31f1430e2355e98d5bc98f8b3d919784d9c76e225a7daeb",
+      "size": 7468
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_camera_to_base__groupB__run1.json",
+      "sha256": "cf77813832a6b1f90792d8861d6ff47942630ace502855dc1487515063da577d",
+      "size": 80374
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_camera_to_base__groupB__run2.json",
+      "sha256": "290e5e21f29f97405a2f51bdbbb840ffe8c29a9db6a17881286cb00630cd65a6",
+      "size": 62376
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_camera_to_base__groupB__run3.json",
+      "sha256": "39964fad11192ca7df25db0821e8ab94d867325d86e90bcf6d2c6e8816c474fa",
+      "size": 78294
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_fk_jacobian_limits__groupA__run1.json",
+      "sha256": "3c7f4da8d5d41cb7c36dacb3dfff56dfac11a8cdd52bfe6bd312b1e8afdfc1c0",
+      "size": 10071
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_fk_jacobian_limits__groupA__run2.json",
+      "sha256": "f2adf89cfec0064202f97213892ca3744f5ca4abcb25dd82384f53317c7ca110",
+      "size": 9204
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_fk_jacobian_limits__groupA__run3.json",
+      "sha256": "78239aab60dda4544828bcf79f2ea8134aac301ac26e15ce1deb96d8a748713a",
+      "size": 9384
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_fk_jacobian_limits__groupB__run1.json",
+      "sha256": "0cb8de0b217a8e9363c8a976a4c4b8635997a463ea9ac817e50ea833e689f9ae",
+      "size": 90596
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_fk_jacobian_limits__groupB__run2.json",
+      "sha256": "e27623ae41f61474308041a155874bae4ffad49ac4310043d9c14bbc919fae77",
+      "size": 97936
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_fk_jacobian_limits__groupB__run3.json",
+      "sha256": "b25f902b03c51a74a1892e2b52aefe3a840a6ceb40096718ec7fa78f2cac13cf",
+      "size": 91147
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_quat_roundtrip__groupA__run1.json",
+      "sha256": "74988608585d565f3b931632948bde69f2c6203cbaef6c683900623e13eb16cb",
+      "size": 9842
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_quat_roundtrip__groupA__run2.json",
+      "sha256": "4137dd0ab9b8211662dd0f269d745d5625ce508a20f87d3d46c210b69063b505",
+      "size": 10440
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_quat_roundtrip__groupA__run3.json",
+      "sha256": "a7a0a6f9b59cfa82699dbbba08783caa55c1c6f8afb7403a66dd1b7395987f7a",
+      "size": 10017
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_quat_roundtrip__groupB__run1.json",
+      "sha256": "58ea00145bce85ad6d908d0ff206524d2b5e88c79b6a89868e1829092b9b1df0",
+      "size": 60313
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_quat_roundtrip__groupB__run2.json",
+      "sha256": "2606beca08116a35ffdcc450ee1e102941c9f7fd54780f87dcf06d61d73d7c89",
+      "size": 64794
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/code_quat_roundtrip__groupB__run3.json",
+      "sha256": "7c5ad816c2f92735fb736da7328298be2fd53ea844a957f56830849e0f318281",
+      "size": 59439
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/environment.json",
+      "sha256": "64e0b88767dcb81a6754776951bacd079e6e335818775e3cc959c45045baede3",
+      "size": 694
+    },
+    {
+      "path": "external/lib-Report/experiments/exp5_codegen/index.jsonl",
+      "sha256": "a2e3648c58b84534625eb55f325d9554fe13471296a7fcbf2efb380405e5c36f",
+      "size": 16476
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp1_discovery/disc_rotmat_to_quat__groupB__run3.json",
+      "sha256": "651f4f2afb7ba539a4f99c3eed4fa0b8872c539487e39b966ac56fcc6fd17dc0",
+      "size": 55504
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp1_discovery/environment.json",
+      "sha256": "1213251c9b152f7fffa1cb37fa7bf00176d1372b5863bbfe2d626e7c16cd54ea",
+      "size": 1547
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp1_discovery/index.jsonl",
+      "sha256": "d0f760a74b676cc3a4437440453c042f48760089144e93af74fec05e7654148b",
+      "size": 2083
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp5_codegen/code_camera_to_base__groupB__run1.json",
+      "sha256": "47de9eb94877ae84590d3b5d93ba7c9132965750028e38dec8a95f81338385d8",
+      "size": 88194
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp5_codegen/code_camera_to_base__groupB__run2.json",
+      "sha256": "2b463388401d9add6fb2c555b6fa03151a7e67e5398c4843e9eee9cef36cd2b3",
+      "size": 82174
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp5_codegen/code_camera_to_base__groupB__run3.json",
+      "sha256": "90689999c5e98336d9c53bd5f1077823e278138dde5dd9e6845395e0da5dec0a",
+      "size": 71815
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp5_codegen/code_fk_jacobian_limits__groupB__run1.json",
+      "sha256": "15b78d2a3fa2b2383af180e46d61b5258826a5f24df4f8eb05c42d73604fd87b",
+      "size": 100938
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp5_codegen/code_fk_jacobian_limits__groupB__run2.json",
+      "sha256": "e85d7015bae0d11a15ab9de0a708815b560d321ca55cb2214719ce654ced2f24",
+      "size": 97455
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp5_codegen/code_fk_jacobian_limits__groupB__run3.json",
+      "sha256": "91ca82d840b99cb3937cd269549a598adf1c4992c6e588c125962f1ee3e6b703",
+      "size": 109242
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp5_codegen/code_quat_roundtrip__groupB__run1.json",
+      "sha256": "7155b09a8eadf253d516e0c6670be66176c03d04c062547d168b62a560345c5f",
+      "size": 70260
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp5_codegen/code_quat_roundtrip__groupB__run2.json",
+      "sha256": "4b537bfbc4c773a9a4af70e88a2d0f03b32116b37f0178f6b1f6a21dbdc1eb8f",
+      "size": 71794
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp5_codegen/code_quat_roundtrip__groupB__run3.json",
+      "sha256": "b5de62a55ba8b5bdc938f2682e6640593ada84257c1fd155521344aaf4391f8f",
+      "size": 70270
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp5_codegen/environment.json",
+      "sha256": "c4d48b1e67ec058383e1fde08ec63d2edbb725bc83c878b352ec6f50c7d93002",
+      "size": 1545
+    },
+    {
+      "path": "external/lib-Report/experiments_round2/exp5_codegen/index.jsonl",
+      "sha256": "f52b3a827d4419b10201566696d1c87ee79e86ffc26b4a067491d2d546110b07",
+      "size": 19343
+    },
+    {
+      "path": "external/lib-Report/experiments_round2_attempts/exp5_codegen/code_fk_jacobian_limits__groupB__run1.json",
+      "sha256": "9c015f7f0f1f02539524bc8fec20151a6893a1bfcc4073d31900ed459e6fb0f5",
+      "size": 7541
+    },
+    {
+      "path": "external/lib-Report/experiments_round2_attempts/exp5_codegen/code_fk_jacobian_limits__groupB__run2.json",
+      "sha256": "81f295e5407fd6397093a2ac1bca254f749b9b9f6e71339ad89ccf8eb69539b7",
+      "size": 7541
+    },
+    {
+      "path": "external/lib-Report/experiments_round2_attempts/exp5_codegen/code_fk_jacobian_limits__groupB__run3.json",
+      "sha256": "fe9d7069400ec38b43cb9bcc6238619e275454a33920220633d19f11822a829d",
+      "size": 7541
+    },
+    {
+      "path": "external/lib-Report/experiments_round2_attempts/exp5_codegen/code_quat_roundtrip__groupB__run3.json",
+      "sha256": "fce48d8dfe124109abb441c935be25d247fbfe573e5e86453cf84d9af838a203",
+      "size": 65351
+    },
+    {
+      "path": "external/lib-Report/results/code_call_verification.json",
+      "sha256": "5bd6cabb3c8c071dd55307beb5e64f33fe8188303e4bcd1a81d21c53a4f90a6c",
+      "size": 54021
+    },
+    {
+      "path": "external/lib-Report/results/code_mcp_calls.json",
+      "sha256": "bb2129e9862eaa1344266413ec031c6fcced9af4ca70000ee80b62dbc0113788",
+      "size": 107938
+    },
+    {
+      "path": "external/lib-Report/results/code_runtime_calls.json",
+      "sha256": "84f377aa0ea7dab2e6ba39d52b976be7fa8c5e4dd9098a1b2f37c61a5929e532",
+      "size": 205200
+    },
+    {
+      "path": "external/lib-Report/results/conclusions.md",
+      "sha256": "4bdda480e7140bc9b98e3ffff7bf30fb95573988bbaa1a5c647f0a7c7122e2c8",
+      "size": 11929
+    },
+    {
+      "path": "external/lib-Report/results/cost.md",
+      "sha256": "950818031abd91cbb82144793185bceb440ec38914457938ce9e03ed79300def",
+      "size": 9994
+    },
+    {
+      "path": "external/lib-Report/results/cost_summary.json",
+      "sha256": "40dd3a6c38b601f286a8a4dd51542160c7d1b6209967385f30dc5482d905972f",
+      "size": 11151
+    },
+    {
+      "path": "external/lib-Report/results/evaluation.json",
+      "sha256": "015b9e3f31eb616afd5a44321c02d0ac6d1c4cce009b2535c62724d27f93cfeb",
+      "size": 162789
+    },
+    {
+      "path": "external/lib-Report/results/metrics_audit.md",
+      "sha256": "cd763541fbe0af13596466eb3a0d3dd322e561d3fcb015a0cb5ff77737377804",
+      "size": 13342
+    },
+    {
+      "path": "external/lib-Report/results/metrics_by_task.md",
+      "sha256": "5afeb52ba1b525481f406dae5ddb493619e54319ba9908b9bb902bf54a037a98",
+      "size": 4486
+    },
+    {
+      "path": "external/lib-Report/results/source_version.json",
+      "sha256": "e03e6a5daf070c11ebcba10652a734419bb668a958fb0951f2b13aa0899a4a6d",
+      "size": 535
+    },
+    {
+      "path": "external/lib-Report/results/summary.json",
+      "sha256": "db39bd46aa0043acc61cc229ddf4f6c7320d86639c0f0f04d4d37329682aad25",
+      "size": 36655
+    },
+    {
+      "path": "external/lib-Report/results/summary.md",
+      "sha256": "d8f34060c63711d909f022d0f2e585b89f3726976c0360fae89190f401385e21",
+      "size": 11370
+    },
+    {
+      "path": "external/lib-Report/tasks.md",
+      "sha256": "0d4f72d6982a421ee210ab0bd5eeb4daf9ff53a76f61fa91eb23447c84ff0635",
+      "size": 7130
+    },
+    {
+      "path": "llm_mcp_experiments/README.md",
+      "sha256": "b7ba469bc710dfcf41889be4b8f034b2dce2c3eecf3d1fcab0345b51b62f7de8",
+      "size": 9672
+    },
+    {
+      "path": "llm_mcp_experiments/__init__.py",
+      "sha256": "dd700a6c020780df6bc9d76cca06976fd1b2b93bfd6dba1999986bd18e533cc6",
+      "size": 70
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_camera_to_base_A_1/generated_program.py",
+      "sha256": "72b3bbe35eb8b2b1f4f2beebe0be44009fa34444a43767185e72d618cd5eb6f9",
+      "size": 913
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_camera_to_base_A_2/generated_program.py",
+      "sha256": "8f4b4749e84f6beea21f14310415c15cee102d7f0c5f514abbf35f64c61b5e6d",
+      "size": 1102
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_camera_to_base_A_3/generated_program.py",
+      "sha256": "e0000248977def6d7a7db4f3d670d4ceb0a25a12653af3a0093189fac7e66fc0",
+      "size": 1041
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_camera_to_base_B_1/generated_program.py",
+      "sha256": "b3f212c7d1f5cd4787cf7886f661d745e298230ecd17a499101c10ac65024864",
+      "size": 2629
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_camera_to_base_B_1/skill_calls.jsonl",
+      "sha256": "4603ce035624f31048580bf8d40fee0ba19d4f59e1f13e59210dcaa0586c5f51",
+      "size": 1453
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_camera_to_base_B_2/generated_program.py",
+      "sha256": "40ac693ce26d6694919b75b83ecbfbad6ae53906137735e4f9c411be2ef656ae",
+      "size": 1892
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_camera_to_base_B_2/skill_calls.jsonl",
+      "sha256": "c1dbbe560ac66e6c638c87f1710e4da8f0f499ddc15f5aed0ded3b10e07d7761",
+      "size": 1453
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_camera_to_base_B_3/generated_program.py",
+      "sha256": "d81946516a0f76990536725769df8c9ba2a04a17cf6880031042cfcf16a30879",
+      "size": 2236
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_camera_to_base_B_3/skill_calls.jsonl",
+      "sha256": "f5d58f75a791644b5be7e6e88e47fc7c68f45ea7445425da990c0fef277fdd6d",
+      "size": 1452
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_fk_jacobian_limits_A_1/generated_program.py",
+      "sha256": "786e5d85c0dde71021c10c7f2995cff5fa4e1fff6863438bfbcf773a02db5cce",
+      "size": 1514
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_fk_jacobian_limits_A_2/generated_program.py",
+      "sha256": "14328e17ec45fe8fcb22ed874d9225009b3018a5812459d0263e3964d13dba07",
+      "size": 1643
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_fk_jacobian_limits_A_3/generated_program.py",
+      "sha256": "83f0ae2e2781ffdfe8bccdb30219fdeaabdf73df111c33be4ab5f7125f7c476b",
+      "size": 1703
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_fk_jacobian_limits_B_1/generated_program.py",
+      "sha256": "1a8e0aba90bf714677e689ff0082ed4b854b3797c671e5ac443db1142e523ccc",
+      "size": 3421
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_fk_jacobian_limits_B_1/skill_calls.jsonl",
+      "sha256": "bf7f375063b15eb6e039bb7e5bb8ed705012b61d1d57d34dca53d8131664f4bd",
+      "size": 1543
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_fk_jacobian_limits_B_2/generated_program.py",
+      "sha256": "6aea36d5eba87e7e498f308bf8ea8ae593122410548ea04331252c9bfe7e29cc",
+      "size": 1412
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_fk_jacobian_limits_B_2/skill_calls.jsonl",
+      "sha256": "b33ae2aaef31ff10000fe8cc3f3ebacf1cff2ee7da177497b8b0ebf5faa46e65",
+      "size": 1543
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_fk_jacobian_limits_B_3/generated_program.py",
+      "sha256": "95d9364ed3827675d9d7b79529c514e4dcb868c63915df80317d138742576aaf",
+      "size": 3647
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_fk_jacobian_limits_B_3/skill_calls.jsonl",
+      "sha256": "49e213bcc54b9801db996f1d14bb34f4893a291a7810dda7326ddd61b849d9f1",
+      "size": 1544
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_quat_roundtrip_A_1/generated_program.py",
+      "sha256": "38ad4f26ceea5f78dd95276d3d0ee5b58d2163f7d5a60755021048c54b221cc7",
+      "size": 1913
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_quat_roundtrip_A_2/generated_program.py",
+      "sha256": "03b116bc6220c98ea7639543db79cee8c8e700eef4cb9d8dc871aef5182b5bb6",
+      "size": 2111
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_quat_roundtrip_A_3/generated_program.py",
+      "sha256": "78b38eff8114e5aa0ec1eb480561c9e589332978718da1164a2d1ab00c8f3479",
+      "size": 1972
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_quat_roundtrip_B_1/generated_program.py",
+      "sha256": "8f0eed92d3ec0e63c5e3d8dcd07e25db683c8cf220218f8dfd47df76959a8c56",
+      "size": 3472
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_quat_roundtrip_B_1/skill_calls.jsonl",
+      "sha256": "d8e6c65b491fb8ab3e81f99ef5198a506900dc5dd9bd1c68aaa3d8292537ac2f",
+      "size": 1074
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_quat_roundtrip_B_2/generated_program.py",
+      "sha256": "8239ded3047787f5492656ce4a7f2e6a8f7a9746ca41d0fb819b4e1c68a7f5e7",
+      "size": 3306
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_quat_roundtrip_B_2/skill_calls.jsonl",
+      "sha256": "e81e9a4459f576f1d8e9df9ffef40d6dc53d109f53f1f73d9a97bed8220385d4",
+      "size": 1603
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_quat_roundtrip_B_3/generated_program.py",
+      "sha256": "7877b6db8f7e5f3abfc33f54d2c0c12df4e691720e27d4de7ee0f2aaae9786b0",
+      "size": 3121
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/code_quat_roundtrip_B_3/skill_calls.jsonl",
+      "sha256": "29c1db5323f0b5abae127538b1709671f90c245800fa910092915d684f23e644",
+      "size": 1603
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/compose_fk_jacobian_limits_A_1/generated_program.py",
+      "sha256": "8c679c83bdb1a8ccf295c0d34d90491b1fe01cd6e1dd35a18794c5785164fa7f",
+      "size": 1359
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/compose_fk_jacobian_limits_A_2/generated_program.py",
+      "sha256": "055754f7521ebacc1e936b7be1aabbba35b27d5482d2c41d76f16eef687f3088",
+      "size": 1065
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/compose_fk_jacobian_limits_A_3/generated_program.py",
+      "sha256": "d67e247ce0500bbb6ac48cbbbf5266d9951389aa3273c8e32e4bffac289c5eac",
+      "size": 759
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/compose_quat_roundtrip_A_1/generated_program.py",
+      "sha256": "29cee1f2bd42f8f720f3bb80a46e04e7540631dc3a2c7b8578294b19c5b5cb56",
+      "size": 1816
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/compose_quat_roundtrip_A_2/generated_program.py",
+      "sha256": "916e19969a02af9cb00222673b3943a4354662a8b24509b80e5bdc00fe2959e9",
+      "size": 2618
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/compose_quat_roundtrip_A_3/generated_program.py",
+      "sha256": "a123093779058e66e71cc0dd057b046dc3fb9407c83cdb2fc96a86f09769e590",
+      "size": 1904
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/compose_transform_normalize_A_1/generated_program.py",
+      "sha256": "9452107898b4cac5cd7d2359b5d5f0c0e35dc01c0707bdf3d55d22851b942de3",
+      "size": 658
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/compose_transform_normalize_A_2/generated_program.py",
+      "sha256": "d61a8445e71d83592330ec85e6ae394eabebaf0cc79052d562f1e866e106fe13",
+      "size": 480
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/compose_transform_normalize_A_3/generated_program.py",
+      "sha256": "05ecba8ba902636c7d71b4481ef0d79fa7f487c5805ccbd25bd217734526c5bc",
+      "size": 482
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_camera_to_base__groupA__run1/generated_program.py",
+      "sha256": "72b3bbe35eb8b2b1f4f2beebe0be44009fa34444a43767185e72d618cd5eb6f9",
+      "size": 913
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_camera_to_base__groupA__run2/generated_program.py",
+      "sha256": "8f4b4749e84f6beea21f14310415c15cee102d7f0c5f514abbf35f64c61b5e6d",
+      "size": 1102
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_camera_to_base__groupA__run3/generated_program.py",
+      "sha256": "e0000248977def6d7a7db4f3d670d4ceb0a25a12653af3a0093189fac7e66fc0",
+      "size": 1041
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_camera_to_base__groupB__run1/generated_program.py",
+      "sha256": "b3f212c7d1f5cd4787cf7886f661d745e298230ecd17a499101c10ac65024864",
+      "size": 2629
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_camera_to_base__groupB__run1/skill_calls.jsonl",
+      "sha256": "f4099b64edd380b5e8efd7a22580ebe2f00c9cdd2325138d481049ae910b73a6",
+      "size": 5770
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_camera_to_base__groupB__run2/generated_program.py",
+      "sha256": "40ac693ce26d6694919b75b83ecbfbad6ae53906137735e4f9c411be2ef656ae",
+      "size": 1892
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_camera_to_base__groupB__run2/skill_calls.jsonl",
+      "sha256": "f2391651de6c3e180b0524973bb9b78a5bcbc144d74022b35e16b3bf9f183157",
+      "size": 5769
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_camera_to_base__groupB__run3/generated_program.py",
+      "sha256": "d81946516a0f76990536725769df8c9ba2a04a17cf6880031042cfcf16a30879",
+      "size": 2236
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_camera_to_base__groupB__run3/skill_calls.jsonl",
+      "sha256": "21b11ec2c721864fbb6537ade8bc5cb781442e281df18e78b9c3161797409c9f",
+      "size": 5768
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_fk_jacobian_limits__groupA__run1/generated_program.py",
+      "sha256": "786e5d85c0dde71021c10c7f2995cff5fa4e1fff6863438bfbcf773a02db5cce",
+      "size": 1514
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_fk_jacobian_limits__groupA__run2/generated_program.py",
+      "sha256": "14328e17ec45fe8fcb22ed874d9225009b3018a5812459d0263e3964d13dba07",
+      "size": 1643
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_fk_jacobian_limits__groupA__run3/generated_program.py",
+      "sha256": "83f0ae2e2781ffdfe8bccdb30219fdeaabdf73df111c33be4ab5f7125f7c476b",
+      "size": 1703
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_fk_jacobian_limits__groupB__run1/generated_program.py",
+      "sha256": "1a8e0aba90bf714677e689ff0082ed4b854b3797c671e5ac443db1142e523ccc",
+      "size": 3421
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_fk_jacobian_limits__groupB__run1/skill_calls.jsonl",
+      "sha256": "cfd470b950efc0547f161e5f9281ac9c3b218ef76e09b229a220540f5965c4bd",
+      "size": 5984
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_fk_jacobian_limits__groupB__run2/generated_program.py",
+      "sha256": "6aea36d5eba87e7e498f308bf8ea8ae593122410548ea04331252c9bfe7e29cc",
+      "size": 1412
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_fk_jacobian_limits__groupB__run2/skill_calls.jsonl",
+      "sha256": "b0b86a9c4615668dc672cc99f2426f3c928b2de9a01e86cf06e9c9668fe2cb48",
+      "size": 5985
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_fk_jacobian_limits__groupB__run3/generated_program.py",
+      "sha256": "95d9364ed3827675d9d7b79529c514e4dcb868c63915df80317d138742576aaf",
+      "size": 3647
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_fk_jacobian_limits__groupB__run3/skill_calls.jsonl",
+      "sha256": "706945c6e93766f988d6c0e00ebe46a05985ef4fde29874e62829d619a3d47d8",
+      "size": 5986
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_quat_roundtrip__groupA__run1/generated_program.py",
+      "sha256": "38ad4f26ceea5f78dd95276d3d0ee5b58d2163f7d5a60755021048c54b221cc7",
+      "size": 1913
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_quat_roundtrip__groupA__run2/generated_program.py",
+      "sha256": "03b116bc6220c98ea7639543db79cee8c8e700eef4cb9d8dc871aef5182b5bb6",
+      "size": 2111
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_quat_roundtrip__groupA__run3/generated_program.py",
+      "sha256": "78b38eff8114e5aa0ec1eb480561c9e589332978718da1164a2d1ab00c8f3479",
+      "size": 1972
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_quat_roundtrip__groupB__run1/generated_program.py",
+      "sha256": "8f0eed92d3ec0e63c5e3d8dcd07e25db683c8cf220218f8dfd47df76959a8c56",
+      "size": 3472
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_quat_roundtrip__groupB__run1/skill_calls.jsonl",
+      "sha256": "cfcff69a455c44be7960d27ab8b2a35644dbe16988587b5b8c21dd91369d9029",
+      "size": 4569
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_quat_roundtrip__groupB__run2/generated_program.py",
+      "sha256": "8239ded3047787f5492656ce4a7f2e6a8f7a9746ca41d0fb819b4e1c68a7f5e7",
+      "size": 3306
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_quat_roundtrip__groupB__run2/skill_calls.jsonl",
+      "sha256": "9adfe25b5fafb855ab80703ae22865bc04333c6d17aff1a4e7d028c492575cfd",
+      "size": 7381
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_quat_roundtrip__groupB__run3/generated_program.py",
+      "sha256": "7877b6db8f7e5f3abfc33f54d2c0c12df4e691720e27d4de7ee0f2aaae9786b0",
+      "size": 3121
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_code_quat_roundtrip__groupB__run3/skill_calls.jsonl",
+      "sha256": "90763986fe3ba31b2b4fa74ff23939c2fdd1c30f07f1ab9402ed8bab2eea9260",
+      "size": 7383
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_compose_fk_jacobian_limits__groupA__run1/generated_program.py",
+      "sha256": "8c679c83bdb1a8ccf295c0d34d90491b1fe01cd6e1dd35a18794c5785164fa7f",
+      "size": 1359
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_compose_fk_jacobian_limits__groupA__run2/generated_program.py",
+      "sha256": "055754f7521ebacc1e936b7be1aabbba35b27d5482d2c41d76f16eef687f3088",
+      "size": 1065
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_compose_fk_jacobian_limits__groupA__run3/generated_program.py",
+      "sha256": "d67e247ce0500bbb6ac48cbbbf5266d9951389aa3273c8e32e4bffac289c5eac",
+      "size": 759
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_compose_quat_roundtrip__groupA__run1/generated_program.py",
+      "sha256": "29cee1f2bd42f8f720f3bb80a46e04e7540631dc3a2c7b8578294b19c5b5cb56",
+      "size": 1816
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_compose_quat_roundtrip__groupA__run2/generated_program.py",
+      "sha256": "916e19969a02af9cb00222673b3943a4354662a8b24509b80e5bdc00fe2959e9",
+      "size": 2618
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_compose_quat_roundtrip__groupA__run3/generated_program.py",
+      "sha256": "a123093779058e66e71cc0dd057b046dc3fb9407c83cdb2fc96a86f09769e590",
+      "size": 1904
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_compose_transform_normalize__groupA__run1/generated_program.py",
+      "sha256": "9452107898b4cac5cd7d2359b5d5f0c0e35dc01c0707bdf3d55d22851b942de3",
+      "size": 658
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_compose_transform_normalize__groupA__run2/generated_program.py",
+      "sha256": "d61a8445e71d83592330ec85e6ae394eabebaf0cc79052d562f1e866e106fe13",
+      "size": 480
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_compose_transform_normalize__groupA__run3/generated_program.py",
+      "sha256": "05ecba8ba902636c7d71b4481ef0d79fa7f487c5805ccbd25bd217734526c5bc",
+      "size": 482
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_interpolate__groupA__run1/generated_program.py",
+      "sha256": "9e2af5787612da2a2a88a14ae538a0c553a8dd66ed0e37c8f1f2845c21f7880a",
+      "size": 1520
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_interpolate__groupA__run2/generated_program.py",
+      "sha256": "7d902e925d363838c40e8e877a3747a5eda61de2f33452ebba3c328f66de1b4c",
+      "size": 1319
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_interpolate__groupA__run3/generated_program.py",
+      "sha256": "52c553afa8367966eee9fd96ffe4224fe047260b9eb7b0361da10f4dce7aad2f",
+      "size": 1563
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_joint_limits__groupA__run1/generated_program.py",
+      "sha256": "845e43c7e6b619fb2543256710f854332d40574e9caa36b39b77326add6a8355",
+      "size": 1753
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_joint_limits__groupA__run2/generated_program.py",
+      "sha256": "8d02dd36c0c5b8a5add750dd9bb84e80de37e7955792fd05cca189146269a749",
+      "size": 2507
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_joint_limits__groupA__run3/generated_program.py",
+      "sha256": "565e5af0fb89839d6486b9497ea388633f39a509cd4213aea3bbbefcaab40c67",
+      "size": 1692
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_normalize__groupA__run1/generated_program.py",
+      "sha256": "748818cea37e0a23bc1bebc89003cc75b4fea49ece159604ada95230c11d6efb",
+      "size": 682
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_normalize__groupA__run2/generated_program.py",
+      "sha256": "aa3183d1364b5664577ffa4e79d3e8654725192483943b57401d8dd43e36efbd",
+      "size": 1231
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_normalize__groupA__run3/generated_program.py",
+      "sha256": "1acdd7a4fd751fd8f4855c3f2f29066f533d14bd697e2f3ec675a8d00d639077",
+      "size": 926
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_quat_to_rotmat__groupA__run1/generated_program.py",
+      "sha256": "2a3b7e4a539a53042c54113bd6ff9c1985aafba24b24fe919e5f9ead15ffc0a6",
+      "size": 2554
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_quat_to_rotmat__groupA__run2/generated_program.py",
+      "sha256": "9383a311fb4f0fbc44aa5181f47bcfabd431c09a1773e3e225ec3b15b29470c6",
+      "size": 2474
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_quat_to_rotmat__groupA__run3/generated_program.py",
+      "sha256": "15e8885ee78521a26ad63a4a1573096fbe0761b0146599c7331fae046eba7a25",
+      "size": 2708
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_transform__groupA__run1/generated_program.py",
+      "sha256": "58aecd648b6cf14221ff33b842888ee899b854d3d7d3c6fa29b9b71d82d3b5d2",
+      "size": 2945
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_transform__groupA__run2/generated_program.py",
+      "sha256": "7ee0b046af005c2d455db31dbe7582f9328696e180623fb68189ffbb79a69d82",
+      "size": 2142
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/replay_single_transform__groupA__run3/generated_program.py",
+      "sha256": "0813c665b00606e97933d8c76ad699518793457df3f9510b69ce8631ec0c61a3",
+      "size": 1653
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_interpolate_A_1/generated_program.py",
+      "sha256": "9e2af5787612da2a2a88a14ae538a0c553a8dd66ed0e37c8f1f2845c21f7880a",
+      "size": 1520
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_interpolate_A_2/generated_program.py",
+      "sha256": "7d902e925d363838c40e8e877a3747a5eda61de2f33452ebba3c328f66de1b4c",
+      "size": 1319
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_interpolate_A_3/generated_program.py",
+      "sha256": "52c553afa8367966eee9fd96ffe4224fe047260b9eb7b0361da10f4dce7aad2f",
+      "size": 1563
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_joint_limits_A_1/generated_program.py",
+      "sha256": "845e43c7e6b619fb2543256710f854332d40574e9caa36b39b77326add6a8355",
+      "size": 1753
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_joint_limits_A_2/generated_program.py",
+      "sha256": "8d02dd36c0c5b8a5add750dd9bb84e80de37e7955792fd05cca189146269a749",
+      "size": 2507
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_joint_limits_A_3/generated_program.py",
+      "sha256": "565e5af0fb89839d6486b9497ea388633f39a509cd4213aea3bbbefcaab40c67",
+      "size": 1692
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_normalize_A_1/generated_program.py",
+      "sha256": "748818cea37e0a23bc1bebc89003cc75b4fea49ece159604ada95230c11d6efb",
+      "size": 682
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_normalize_A_2/generated_program.py",
+      "sha256": "aa3183d1364b5664577ffa4e79d3e8654725192483943b57401d8dd43e36efbd",
+      "size": 1231
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_normalize_A_3/generated_program.py",
+      "sha256": "1acdd7a4fd751fd8f4855c3f2f29066f533d14bd697e2f3ec675a8d00d639077",
+      "size": 926
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_quat_to_rotmat_A_1/generated_program.py",
+      "sha256": "2a3b7e4a539a53042c54113bd6ff9c1985aafba24b24fe919e5f9ead15ffc0a6",
+      "size": 2554
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_quat_to_rotmat_A_2/generated_program.py",
+      "sha256": "9383a311fb4f0fbc44aa5181f47bcfabd431c09a1773e3e225ec3b15b29470c6",
+      "size": 2474
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_quat_to_rotmat_A_3/generated_program.py",
+      "sha256": "15e8885ee78521a26ad63a4a1573096fbe0761b0146599c7331fae046eba7a25",
+      "size": 2708
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_transform_A_1/generated_program.py",
+      "sha256": "58aecd648b6cf14221ff33b842888ee899b854d3d7d3c6fa29b9b71d82d3b5d2",
+      "size": 2945
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_transform_A_2/generated_program.py",
+      "sha256": "7ee0b046af005c2d455db31dbe7582f9328696e180623fb68189ffbb79a69d82",
+      "size": 2142
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/single_transform_A_3/generated_program.py",
+      "sha256": "0813c665b00606e97933d8c76ad699518793457df3f9510b69ce8631ec0c61a3",
+      "size": 1653
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/task_agent/pick_place_20261209_165310.json",
+      "sha256": "3884ee9c3aa6b47f79098b08572a20caee96abc9bdabb586d0d271e6fda6747a",
+      "size": 82950
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/task_agent/pick_place_20261209_165550.json",
+      "sha256": "e1f1e4d8319532fac6066b58bd011ac075e9a39cd1efc7aedd3a923a3a0062cd",
+      "size": 100730
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/task_agent/pick_place_plan_only_20261209_165948.json",
+      "sha256": "5978c09c04fef2ab91f6aa77ea0b1a9e9e4ea44e075f93de5ea9a938dcd3ddbf",
+      "size": 78985
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/task_agent/recovery_grasp_failure_20261209_165905.json",
+      "sha256": "54c1ea00c654baa8eb7dfa577e758b051088f1b81845173fd5085d8bfb75b1ed",
+      "size": 18750
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/task_agent/recovery_missing_object_20261209_165836.json",
+      "sha256": "6a09345f06ff1cfb6ead18dbfcf0f5f4db675361693e3af9b9dc52a2e75ce3f1",
+      "size": 17055
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/task_agent/recovery_unreachable_20261209_165724.json",
+      "sha256": "0da1393cf5351c60995d537c6b044b06070f85b3fce2cea1566cb2a569430997",
+      "size": 43860
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/task_agent/spatial_20261209_165132.json",
+      "sha256": "14da6b760b60b4090aecde644b50d0956b9c8fc7c4e301435a0cc73689830e6e",
+      "size": 35723
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/task_agent/unsupported_two_hand_20261209_170048.json",
+      "sha256": "f9d84240d1e2b753e638e900cfc47c781fd23bfa291f57358ca07f14ddf39e62",
+      "size": 8666
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/trace_sample/generated_program.py",
+      "sha256": "5c3d2890b92a0d18f150a605326dc4d224a5d1d0c143dac3e490537b7e09de2a",
+      "size": 343
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/trace_sample/skill_calls.jsonl",
+      "sha256": "8867cbd78f88d96794bf49d9f2bbe5d0a40046de28acdc2cf4e30615dc37b7d5",
+      "size": 400
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/unit_test_import_core_False/generated_program.py",
+      "sha256": "b0142d958a01d53e6a776ec183caa027545d86426156e4254a8c7bef44bd84ee",
+      "size": 11
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/unit_test_import_core_True/generated_program.py",
+      "sha256": "b0142d958a01d53e6a776ec183caa027545d86426156e4254a8c7bef44bd84ee",
+      "size": 11
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/unit_test_import_ok/generated_program.py",
+      "sha256": "25ca14d4684f3eb3d8c2ed71cc1b10f1615a27d593e30919e87ddedb2d836db4",
+      "size": 53
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/unit_test_import_skill_client/generated_program.py",
+      "sha256": "ae852db47ea00aa327c874caa9d28160a6657307e14b04a9e263ebe0cb9eb3b4",
+      "size": 19
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/unit_test_legacy_trace/generated_program.py",
+      "sha256": "d20722f2da7f0e1333373607d652b66778c616dc105cc38fef43dd7f743d564b",
+      "size": 541
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/unit_test_legacy_trace/skill_calls.jsonl",
+      "sha256": "b6ea00a42201c4954e64cf09bf43df8228afe49d8f317bd68b47051e5384a083",
+      "size": 297
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/unit_test_timeout/generated_program.py",
+      "sha256": "92a1825dd7748fa5edf4c515a2a8325e6c81d6f9f3b3d5a88141b2de03d248e2",
+      "size": 27
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/unit_test_tool_trace/generated_program.py",
+      "sha256": "7d7ac4de539f0240a9ad3c6e973b9f6f46af1c9e555957a979d6c3ef10777c54",
+      "size": 1418
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/unit_test_tool_trace/skill_calls.jsonl",
+      "sha256": "6464f5a9cd1154ded4b70b3d634d041201a29ebc692544114fa6f2cf2221664e",
+      "size": 1174
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/unit_test_trace/generated_program.py",
+      "sha256": "964bb9243b4b93ef8e858641e2dc65727ef0992e768fe5c8e57d98fb702c2626",
+      "size": 594
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/unit_test_trace/skill_calls.jsonl",
+      "sha256": "7504266893d4c99a56b1e017aa7576753cca2f0e1268d99d6e20e244e6b1ff80",
+      "size": 282
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.json",
+      "sha256": "79b853d8f5b472ec5c5a5b4de6c6152470476cd02353ca9dbbadc0556387090e",
+      "size": 69040
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.jsonl",
+      "sha256": "75b418da668da8f8a1e46d2811833d7a8129eec4bebe921e0fb434127c6e2ebb",
+      "size": 21053
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.log",
+      "sha256": "0cdc03edcee1d4485c538b80fefed315a00de8d114d2fc59fad7b4720869ab84",
+      "size": 212
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.json",
+      "sha256": "ad0c3ced377f6c57964ec71cab449d5bab00a5b808a053210cddb36dee477335",
+      "size": 71393
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.jsonl",
+      "sha256": "69fa98b48cf66f90cd424727ff6f661cd8a55a54aae04c946ba6828e153c4f35",
+      "size": 22363
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.log",
+      "sha256": "341e99db157a34555a2bf448c93fed8415ba7e340cbda9e08acd1135cced4389",
+      "size": 212
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.json",
+      "sha256": "e45168d8e3960d4a85710c3520c7f71883b4d2794e2361e0838db210e0b7e3b8",
+      "size": 69496
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.jsonl",
+      "sha256": "cfb1cb7212c7eba5f31cada1a3c14eb9bd9f9e7d14b6d3bea51e3f1e51d88316",
+      "size": 21053
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.log",
+      "sha256": "ee461d45edb1e188975abc58bbd037cbe14d5e78d0c1b55db4e07766afefeab8",
+      "size": 212
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.json",
+      "sha256": "333dfb1269866603eb5b73db186d090a3ac930c442908e711d2baf14625a6ebb",
+      "size": 42942
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.jsonl",
+      "sha256": "9c9ba41fe81f8d591294087d8c50cd9d347ba277c89c6d40ae2f580aa096e212",
+      "size": 12225
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.log",
+      "sha256": "5e4b5bc869920cad782eedece247ff42868746d47b42244164e29fca4a3c96ad",
+      "size": 247
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.json",
+      "sha256": "5c9a995cadfb76b980b45e3b8b55e0c09b7d4c64431385759aa6f6cd5ea6b030",
+      "size": 44949
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.jsonl",
+      "sha256": "5ee937aa401f6d99c8827cce400481f1391de98809f7373c90d40c959db684ab",
+      "size": 13235
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.log",
+      "sha256": "14f7dfb182094ce2cddb36e2c0990cb2a63d5decfb91cf76bea12699f5453093",
+      "size": 247
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.json",
+      "sha256": "a1a865677ff58a30896075549785453a78571a35f007e872eba31371fa5310b4",
+      "size": 44892
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.jsonl",
+      "sha256": "2dc1ec697a364b2ebdc874779be6ba738f9c7a249df107b0b7163c2cf80c9d75",
+      "size": 13259
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.log",
+      "sha256": "fc55e48ac2c0446af38074ec44bfc97fbee73874f23d4fa7d48ffa2aa21d0fcf",
+      "size": 247
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.json",
+      "sha256": "011f5dc68d9ea93328de6d0446c9358bc8b397ae084ff4b3a70252c52be4472d",
+      "size": 8625
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.log",
+      "sha256": "8220993133da898c6c7f9a31fb2f99cf33c29ee114f3ac0afb856b76b03a4d37",
+      "size": 162
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.json",
+      "sha256": "98dc741a323cc573208bb2ab75b3bca79a846e2363c54e7e5b5dec8482a0d47f",
+      "size": 8620
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.log",
+      "sha256": "74fb00127dc779daaf85b5a2d7dfac6913dcf0b0c4a085e0ec42d1102c3c386b",
+      "size": 162
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.json",
+      "sha256": "d1909f496096b3d12d8e7d5d3d91920cecaa390c611156d31e083f9fc11b04c0",
+      "size": 45170
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.jsonl",
+      "sha256": "c772127cc8315b2032da3cde7461f0bbc8aaaeec282684e9000f660893747702",
+      "size": 10739
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.log",
+      "sha256": "66110a1f4dd90c3cabad3d3f4899517c4cd26c854b7664f682fc4809119b233b",
+      "size": 170
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.json",
+      "sha256": "651726df2a3b1b0d3c929289b55e76fc3e757044f85b77616e83aa93ffcf62d6",
+      "size": 26774
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.jsonl",
+      "sha256": "3caba58b4651e6d0aec5d80f34764752d1cd51db33b35bb64c099c3791bd76e2",
+      "size": 9876
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.log",
+      "sha256": "50894e423776b685db85fb77f457f98b9f35971981bed9790e7ff44f9a443fe9",
+      "size": 166
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.json",
+      "sha256": "37310f27c55934ea6e42ba914a1b44c73613f3ecf2439100d964699c5f26fc06",
+      "size": 79421
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.jsonl",
+      "sha256": "e7af01cc6c129f7547b7a5d3cc2041193b8638942bcd6104c533be15ae87e305",
+      "size": 25733
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.log",
+      "sha256": "8992584d75654524c2f16d21091d87ebcc5f41ae72c9671f1db044c70b7ec2e1",
+      "size": 237
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.json",
+      "sha256": "d22640ad21a96ce9bbbb7d455cfd3c3b5d1e7632cf7b2a527769dbb190d96b91",
+      "size": 74659
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.jsonl",
+      "sha256": "dcaf63342afc876e2654758159898a9f778ea29b207f1dd9aee5123fe6eb5af0",
+      "size": 23817
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.log",
+      "sha256": "828ebda4c14a1cb7bc5420a4d4ac798f9f804accaa624bd5af2c02277bb50a25",
+      "size": 237
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.json",
+      "sha256": "d8533eab7112e64fa7cc96b780f2b559d9038a1eb48ea273b5ab3a42f84be0d0",
+      "size": 132223
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.jsonl",
+      "sha256": "35c5a069d7d198767df15e2b9a19b2acef8d556b1067aaaf67db544d870ef5ae",
+      "size": 47665
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.log",
+      "sha256": "f76e7e18b79a0e5db4769abad3ad22cec6016e7f59ebeaeb25cdbbc4fb439c75",
+      "size": 279
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.env.json",
+      "sha256": "f7ea4b9277968742cb5bb6d7f5cd684c81f167b7ae1f8beac4c81e793545fb1f",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.json",
+      "sha256": "d4444b885125be9c038742570a5f6ed4d1498d39d726fb9109a4b1df7bac0187",
+      "size": 153356
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.jsonl",
+      "sha256": "a3ea7caeff44df4b1c4f691268ea2c2cbb747159b03fe1993195ef1a2845acf0",
+      "size": 57966
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.log",
+      "sha256": "e44ed4bcef27dd48bc61f0f3aa534d83dd3a20ea68c53092d2b17b4a026f9e0c",
+      "size": 210
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02.json",
+      "sha256": "eabaea2b86c09b52ad3df06f6e2b57d2ac8e1a78dfb564901595d97c5db22280",
+      "size": 160233
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02.jsonl",
+      "sha256": "01996d63e8b41ae644253e4658d7e563fe2693b433c80d74ad0f1c791f5efa11",
+      "size": 52207
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02.log",
+      "sha256": "c2b59a0315015df116390dc936f4ffe22d4b263b12c8afb0e139b5d50d7f869c",
+      "size": 325
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02_env.json",
+      "sha256": "f4b1768ae576f9ae9d7314f3e7144b6b513586fdff4347c276d25e28299b81c2",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02_oracle.json",
+      "sha256": "99da41956b6b2acf6c1076ca9d8b1329d1ac9c0eb5dfe72b22655e936a589326",
+      "size": 2856
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.env.json",
+      "sha256": "834a6133c52f4c84ae7b327c795d2fb81b84ce1e474860993f70c9f44edb9ecc",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.json",
+      "sha256": "409d7f4288f807f575185a37c1b77e28587ca3e054b56c4dd3452dfcab1aebe1",
+      "size": 327784
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.jsonl",
+      "sha256": "8e09ed5027bc85393841428a4b9afdf8e09568e2aa9e80f2b88acd8b8ca7ec3b",
+      "size": 86145
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.log",
+      "sha256": "99da11fe8c3300492ebe993826fc96af5228e1a2ccc65a47b9c4cf9741f86c9a",
+      "size": 663
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03_oracle.json",
+      "sha256": "1d6f82239d2a0b2ce24faec0b0dbf9433171ff514cfca1c035cc602a07638f24",
+      "size": 3251
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04.json",
+      "sha256": "a89cd67ec60b785fbf880bec1b1233cfa9b4636b090aed7fd4452b0004475bb5",
+      "size": 275799
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04.jsonl",
+      "sha256": "d7d1c20889be3ec9fde8decc0566c0e465bc90fc5c29cda7bcd1b51608cf5d0e",
+      "size": 71843
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04.log",
+      "sha256": "ffd6d21cce0dc09fe96f5309480e336c9734d26ba904d6b27cbff6f5a09707cb",
+      "size": 408
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04_env.json",
+      "sha256": "2ad98bfec5d867aead7b23033452d81025cd220b03171ab6a6321a46c9601b0f",
+      "size": 1261
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04_oracle.json",
+      "sha256": "e8587106baca3b098af08b7e2f6d0fd9344fe50dd2e015db26a3ae68d5d7e8d0",
+      "size": 3004
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.env.json",
+      "sha256": "f7ea4b9277968742cb5bb6d7f5cd684c81f167b7ae1f8beac4c81e793545fb1f",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.json",
+      "sha256": "daa2a3fd9ec4c23b919aba48ab94d74a3bd09727f6aefff24aa5c9d941bc287a",
+      "size": 157187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.jsonl",
+      "sha256": "074d070d39fa46bce05fe15d016ae1642854227eecbd7297038ab8dde1a419fb",
+      "size": 73916
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.log",
+      "sha256": "bfe3204a7b94e1a1bdcb3060e5a8354f3f0e7cee40690217c99e088fea342331",
+      "size": 162
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02.json",
+      "sha256": "99a3c185fa2c273ce2ff1b6296a431c1e3b3fd07b9dc5fdb32a04bab718245f1",
+      "size": 163741
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02.jsonl",
+      "sha256": "6ecdc52a064723002b595dbaa1dbf6bfe97d9522118f683ee7c69b714e4ef36c",
+      "size": 76710
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02.log",
+      "sha256": "e374dd095c25c832314f9e57923be3405a26be9c4da631e250dd6428f57fe4f6",
+      "size": 308
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02_env.json",
+      "sha256": "f4b1768ae576f9ae9d7314f3e7144b6b513586fdff4347c276d25e28299b81c2",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02_oracle.json",
+      "sha256": "3a7bf6755d57fd05aaf4fa0457b194e72f1e569bb8549e61c5e9b942cdf7a244",
+      "size": 3077
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.json",
+      "sha256": "b9b53206df190cb3aa76e536cd2a15e15c7d77cded160aa14404d7a29a213bf5",
+      "size": 55807
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.jsonl",
+      "sha256": "8022d0d8109f98d52b67fefa939964bfba4dd8bdf5c6ad5a26ce07983559a28d",
+      "size": 22780
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.log",
+      "sha256": "776eb7ce7f86c4012ec1466a8e5d958ef86a6b7f6dada1df108b8e7cc5fcf889",
+      "size": 209
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.env.json",
+      "sha256": "644b7b7b4001da70edd1812796e5e43bed8ca76b9eaa471cd082689e5d76dde5",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.json",
+      "sha256": "471fbc84aab33913cf2ea74928e3bc15d351ffcb9f2859d51600541165cc2ce7",
+      "size": 52696
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.jsonl",
+      "sha256": "640dc4dab268e573964668fbf053ef9d8520b07b62742d9f5cf8a7b5202514d2",
+      "size": 21736
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.log",
+      "sha256": "8bfe1508486293a5f62c7c3e8b61dc091cb87a4810f9a384e1af87a9ee142ae4",
+      "size": 170
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03.json",
+      "sha256": "bc261a3a351a68058af2f70df3f2b250d1547274e8d667ab5b822b51e6beb2d7",
+      "size": 77900
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03.jsonl",
+      "sha256": "fea63bddf1aec355ebf1f3748c937b5af649cdbb64d36123d4ae14a1d8cfda32",
+      "size": 29542
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03.log",
+      "sha256": "ccc72f82013b5e82361b1b5636adfeb7c6e22a4fb4b548bb5633b2e0eee3c5f1",
+      "size": 323
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03_oracle.json",
+      "sha256": "511933bdf5b58a26814c5601e81b4069018578f5c58af84cc6931fc60ffb6721",
+      "size": 2589
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04.json",
+      "sha256": "20facaf2c3f98459f124b1c8174ef8f68b9050aa26fa98607eed244671d89431",
+      "size": 81512
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04.jsonl",
+      "sha256": "730e15f136b475326a9364029793ba9296837b0d0e169f2fec74a9e85b9edc05",
+      "size": 31426
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04.log",
+      "sha256": "e86e265c09064c52304980073df38577f505a3953ac796514bbd07d74aeeff6d",
+      "size": 323
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04_oracle.json",
+      "sha256": "77384a118459e4566c031a1a4494dd5f6c3f1745e79a4222c66ffad71b6e5d5b",
+      "size": 2565
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_acceptance_after_run03.json",
+      "sha256": "0022f736429acbd14456366bd92c24bf804705c54510639a83cd455d7ddf1ee1",
+      "size": 776
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_acceptance_after_run03.log",
+      "sha256": "f33fd699a9101589f7b868974e4a7d0fd432024a3daff12a3f649a5c06558dd9",
+      "size": 20701
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_acceptance_tests.json",
+      "sha256": "f9cee68dd81e90e5dd69516f98110feb5e6f60722f079e48014bf1a6dc97e68c",
+      "size": 691
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_acceptance_tests.log",
+      "sha256": "263968f260931f801ca610b8d2714f76be3917abab7855aa1839224c80dde9b0",
+      "size": 18961
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_fix_summary.json",
+      "sha256": "c4ea8666e16dea0b6cdfc100aad7505254c3985314930bb316c77c01f549646d",
+      "size": 793
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_fix_test.log",
+      "sha256": "ebfb49928fd1d9528b06319abdfd7abcdbbb9b7995676bef4006fb7ad571c055",
+      "size": 140795
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_remediation_summary.json",
+      "sha256": "74311bea2bf72dd98b06f72885c1cb4291123fbb51465205276a3bfe913351dd",
+      "size": 757
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_remediation_test.log",
+      "sha256": "886fea7ce8fd6763cc12c006eaa4481fb582fbba313be34fa825505be952e77e",
+      "size": 23617
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_revalidation.json",
+      "sha256": "f5decb322ef176c9913fe8e5809320d5febd645912fb168209e76bda522f8a50",
+      "size": 1293
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_revalidation.log",
+      "sha256": "90b258478d5356323af74213a1559f297dea14560fde035c6f4852a9b98febea",
+      "size": 23753
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_test_execution.log",
+      "sha256": "51f386b501147e8124c1f2c768b3611ec9c21296470682fa716a6a29fe1b302a",
+      "size": 8738
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_test_execution_acceptance.log",
+      "sha256": "a3f89098d4f7f8fd2c60e61dca5c2835b0ae2388bb66d7405e25af81057c885e",
+      "size": 35652
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_test_execution_d01_d02.log",
+      "sha256": "4f5255b36dbc4a2cf8b8fc29c011579207e56b3580d28190e85252216e7c22b5",
+      "size": 9723
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_test_execution_final.log",
+      "sha256": "a53d3921b6a59399621df28d2ebc5c41fafe7c449d89cdeb9ce7d4ec0e2ea654",
+      "size": 35652
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_test_summary.json",
+      "sha256": "dc54d6755dcca298b36087d2b9b12ac09f9b64bf3fb367d2f9e14bd67a2829cd",
+      "size": 6799
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_test_summary_acceptance.json",
+      "sha256": "571ec3c5c6e6386ba852c75c323bbd13e55ac2671097964da2f2ffe3f272a116",
+      "size": 1017
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_test_summary_d01_d02.json",
+      "sha256": "fc2833258fe72cb0f65ffae133debcd6fa71bd26c11bab337a31c4237c4367e6",
+      "size": 548
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_test_summary_final.json",
+      "sha256": "bbdf24d3f77bed2244e1b35cba933ae011939fc59bb385438f2af672d81a6684",
+      "size": 1037
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04.json",
+      "sha256": "8d2a32a6d5901d9e848b70c8f1fbb2b5005de4f1b59440d2be0047f2dadb5ea8",
+      "size": 70708
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04.jsonl",
+      "sha256": "441613179d3888dc7aaf30559a785aad5ea9f31dd013f1d3f6e031b3970c6225",
+      "size": 21036
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04.log",
+      "sha256": "e09d390bfbb0a93b2e27a443e70e6ff860b0fb2db78855a4019c2d5cc4058489",
+      "size": 316
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04_oracle.json",
+      "sha256": "f9963869de5ed2bd27d449dbf2233fab3207f5ef018b745f8f64c08748679324",
+      "size": 11264
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05.json",
+      "sha256": "20014168c47d0c40be90e22b1c0685c74d490006c396e41792b6a9c0f7743c72",
+      "size": 71189
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05.jsonl",
+      "sha256": "70e2ad1d2ddaf23aef1259ac7a38d04eb4187b33d6bd95fbf0c6fe4dc3394afd",
+      "size": 21049
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05.log",
+      "sha256": "9d1323a66515ee56b4006571d2996ed5ce1f1d0441d685d30244f38953015d77",
+      "size": 316
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05_oracle.json",
+      "sha256": "745cb7b302bc56ece8fa0d06940afabad81a3ecd019aba8a5866c133e723c31a",
+      "size": 11264
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06.json",
+      "sha256": "b52c427005ed1845cb22abcd0e10c0dd57875435bf7a8f6ef6f7524b4808b954",
+      "size": 70632
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06.jsonl",
+      "sha256": "d7d8ce8a3751c4d509826644b67e2e023cc2833618adfaee9d61305036dcb503",
+      "size": 21051
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06.log",
+      "sha256": "1910ba7692e78eeb36e4a11691ef57bec1e9803ae663b1a9a065b102daffad85",
+      "size": 316
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06_oracle.json",
+      "sha256": "ca118a6563404098116ac7bf3b351c9cc4b0d864ed27205d50ebd9eaf7096815",
+      "size": 11264
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04.json",
+      "sha256": "c5a6f1a8e558966f4ba96b9abd4beffc473c83ec4ffd55f748180ec2b8c66655",
+      "size": 47425
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04.jsonl",
+      "sha256": "cb087cdc9f7462f412a7818033f6b3179cc5b4f0fadde7381b231cc8e6d08c71",
+      "size": 13261
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04.log",
+      "sha256": "499e79b63204e11ffcad535f03786788ac1eecc2b6e35f051b81c07c21a14a8d",
+      "size": 324
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04_oracle.json",
+      "sha256": "96a814b682c1c75ec20f98b8b34797025f81f5a774804ad104f6ef5ef3da3d28",
+      "size": 3565
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05.json",
+      "sha256": "6b8a7768c2543d7299554821ac8cbf2a9cb19ddaa714a11cf467e4f9048a2160",
+      "size": 45575
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05.jsonl",
+      "sha256": "6b97c9268a380985dd9958b5d289ccaa09e66d1a58d6e85de96df8d5cedec2b1",
+      "size": 12224
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05.log",
+      "sha256": "186f2b7e1de4d828580141393bc5c1b66869c113702056d3ca4ad62c5d59168f",
+      "size": 324
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05_oracle.json",
+      "sha256": "d2874faa686617d2e2221cf06d0bc8a64b28783c80c6c074d21e6f606d1f8898",
+      "size": 3565
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.json",
+      "sha256": "b6f3c69ffee471bb33cab24e42efc464987a45b76d5fed784dd13927464546d0",
+      "size": 47749
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.jsonl",
+      "sha256": "b07b1256eeb40a7cf647863126f12fad1d48d60f1d6d8c0dfa7a0d6f72bc91e8",
+      "size": 13258
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.log",
+      "sha256": "4d46cff8762bdb3df25e2d518bc02e77a85d63c980bda4c29872b4f1c215777e",
+      "size": 324
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06_oracle.json",
+      "sha256": "e6dcb2fd5c6d7912321cc963d7798b40c9053095459f3de8952bbeee25a632a7",
+      "size": 3565
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.json",
+      "sha256": "eade974857bb44ceac4fdf26feb6a5067e5a83530d63c64f9afc6814f7f118ef",
+      "size": 51938
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.jsonl",
+      "sha256": "3028a96340de67b592c6e8195e30818229b649ed69e111a673ae5341492cbbdb",
+      "size": 11670
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.log",
+      "sha256": "60c21a1bc5c54f634f602c706db3489e521106fd6e88338dd0e5c494ec9e8673",
+      "size": 316
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02_oracle.json",
+      "sha256": "bcd1b42d4b02ab75f4430429d81feaf38c5cb06836631b21b8932a5bea9c824f",
+      "size": 7320
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02.json",
+      "sha256": "23cda8fde92eedce094e8dc346c763ea45c37a44d0b63fa920c949d51fbcba10",
+      "size": 31466
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02.jsonl",
+      "sha256": "f9d743b3ec4b2893bcb8266535126b7d22e62b756983823edf7f28d29c74ff6c",
+      "size": 9878
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02.log",
+      "sha256": "091ec6edbf841ff9e455bfea56962d4c4fbef20a288252e731cbc0b35ffb3aa0",
+      "size": 312
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02_oracle.json",
+      "sha256": "fe9e4845550b3772e9de668b484cf14a7c3078d1305811f0273e9bb8d9409f7a",
+      "size": 2251
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.json",
+      "sha256": "f8291198bf1f80d5bfef7b61fec5d352508b5e7d4ce4d0448ee6a8b8d086fddb",
+      "size": 154070
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.jsonl",
+      "sha256": "8909c4c77e0eadc40b7fc14343656b0ab5814d298d51dad11a93e46950359888",
+      "size": 52102
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.log",
+      "sha256": "3cd498e31bae5d2231cb791f16822ed718f479c61c5c4b8c3cd4d9830c405fe2",
+      "size": 328
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04_oracle.json",
+      "sha256": "8c5657360b6a6b7d7c0845a6eb94da466d197086b09245fa541a967ae625ed1d",
+      "size": 2905
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05.json",
+      "sha256": "a92297e56da721eaab2929eb053d8b1dafa4d6c76e24988b7878680467247895",
+      "size": 84156
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05.jsonl",
+      "sha256": "be6d8d03fd2304415376171c5e4c353262769781d1635d334aa8d94bd959f4d2",
+      "size": 25757
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05.log",
+      "sha256": "68e69bdb70096eb226ba59fb7e3176f01e15a4957d17bfe45ab77d8138a1b820",
+      "size": 326
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05_oracle.json",
+      "sha256": "88ae22951ee117cfc339bb936d03e21ffced87851ded4478766b6ebf82b48e2e",
+      "size": 2756
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06.json",
+      "sha256": "01ee8668fed7dc25832792796c73816add57890cfcb4a7eb5bfefe14b00f8ea9",
+      "size": 79935
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06.jsonl",
+      "sha256": "470406d2f228ffe095351e67f69dc07e1a1f475dd4ee6621fd336e52bec9bee4",
+      "size": 24055
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06.log",
+      "sha256": "06e7881dd2367cffa3782744276936b62888b67e753f884782bab03cf33a71ec",
+      "size": 326
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06_env.json",
+      "sha256": "bedd33264adc762d4d6b70c027f1c4a85ca548b4b9fc9200d352eafe4665b6aa",
+      "size": 1187
+    },
+    {
+      "path": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06_oracle.json",
+      "sha256": "510382da6ebb4498f8697a9cd1125a4c9e7f9492db7519afc9906fe604620622",
+      "size": 2756
+    },
+    {
+      "path": "llm_mcp_experiments/_yaml_shim/yaml/__init__.py",
+      "sha256": "fe6fccacae48686f6e5b2870736532feedd86ea149fe81ae615397e2eb8ec7b2",
+      "size": 2144
+    },
+    {
+      "path": "llm_mcp_experiments/benchmark_common_skills.py",
+      "sha256": "cb634d243c29dba8c6b45e12fb64a392e74027351f0a287e3a7ecd5333fb6d3d",
+      "size": 10812
+    },
+    {
+      "path": "llm_mcp_experiments/code_runner.py",
+      "sha256": "396ad5697bc668daf3797193deb92ce38af64f92b7c24c783a023e8055b3d3b1",
+      "size": 4851
+    },
+    {
+      "path": "llm_mcp_experiments/config.example.env",
+      "sha256": "de1cad7850f26b42a5f0c8bd70805c29757255ddf029978ec51950b085a938e3",
+      "size": 817
+    },
+    {
+      "path": "llm_mcp_experiments/config.py",
+      "sha256": "8a783893e2918508d896878d5b7e81853a9880d3f03452eff618ae20aca39ee5",
+      "size": 11483
+    },
+    {
+      "path": "llm_mcp_experiments/cost.py",
+      "sha256": "e9e820acd7184befd7c73ea1360d4ef969c946503696427846113554e399483c",
+      "size": 15751
+    },
+    {
+      "path": "llm_mcp_experiments/evaluate.py",
+      "sha256": "1bf6edfd01b38d6de1b0039ac1a77c3580831d0b8e30f38a522014a04e94b42c",
+      "size": 27918
+    },
+    {
+      "path": "llm_mcp_experiments/generate_report.py",
+      "sha256": "fb06e26d8bc0297bb7a2c755843a5cb0dd8e115fb8d9918bf6dccacd6ec4d0ba",
+      "size": 35373
+    },
+    {
+      "path": "llm_mcp_experiments/live_task_check.py",
+      "sha256": "d36ad56b964621a46975d0875b5fae48fe34b261786aa0e1d2939d511346b525",
+      "size": 1701
+    },
+    {
+      "path": "llm_mcp_experiments/llm_agent.py",
+      "sha256": "9c68db2ac2d7f8bb5a6af1f5926a4c8e32ac1bc443ff8674d4276ea81fbb10cc",
+      "size": 22471
+    },
+    {
+      "path": "llm_mcp_experiments/mcp_bridge.py",
+      "sha256": "a3df0db17d49226e0bba9811ddbd936a978fb53e8e47adcebe661e82abdea0f0",
+      "size": 5972
+    },
+    {
+      "path": "llm_mcp_experiments/recorder.py",
+      "sha256": "7cb94312e3cd914e42ffc011092d2cd711ae9511340570b8314f0cd233f0d6cb",
+      "size": 2588
+    },
+    {
+      "path": "llm_mcp_experiments/requirements.txt",
+      "sha256": "378f42ea0e068121a60954803c4a3ad879242809eff2afffb2abcea055af18f0",
+      "size": 137
+    },
+    {
+      "path": "llm_mcp_experiments/run_experiments.py",
+      "sha256": "f908ee3459b9c51817be2f523a85df94c511f067e6a89b830344318b3111d7f4",
+      "size": 45429
+    },
+    {
+      "path": "llm_mcp_experiments/run_task_scenarios.py",
+      "sha256": "916511b053cb2e5da4c69afcea82dc0eff9cea6274f213ef2d0364d40c692437",
+      "size": 6153
+    },
+    {
+      "path": "llm_mcp_experiments/skill_client.py",
+      "sha256": "4cb9349159fd69ccf574161b20e3bb88b1361e45ad5898bac27516340dd3ccb9",
+      "size": 12332
+    },
+    {
+      "path": "llm_mcp_experiments/task_agent.py",
+      "sha256": "c1ccad960e35becc35083253c39064e364ef1ac82e3f651cc2e390c9da1232be",
+      "size": 16723
+    },
+    {
+      "path": "llm_mcp_experiments/task_policy.py",
+      "sha256": "a58963a5d7398af36245b2ad457e461281774624ba2d8b602443f07978dea1cb",
+      "size": 14028
+    },
+    {
+      "path": "llm_mcp_experiments/task_scenarios.py",
+      "sha256": "023da871e5abe64716d3bbaa257c5adc996e7c1d872b81a3c50917d23288322b",
+      "size": 4763
+    },
+    {
+      "path": "llm_mcp_experiments/tasks.py",
+      "sha256": "71a0cce84e9ff7f6eb56db5de42cad6e3694e79d61f57511489feee8e2867d1f",
+      "size": 43610
+    },
+    {
+      "path": "llm_mcp_experiments/test_environment.py",
+      "sha256": "2bb1a4743146a650d52e6ae7fac8d55f812a19a3f1de252872696f410cae4060",
+      "size": 11512
+    },
+    {
+      "path": "llm_mcp_experiments/test_evaluation.py",
+      "sha256": "fd1793140c178f51da3d734ad43a99488c304db7a9a33ba1b895492680a7096a",
+      "size": 18874
+    },
+    {
+      "path": "llm_mcp_experiments/test_task_agent.py",
+      "sha256": "b2e07f4d6063f95e3588d3c04c2b5a72b66cc888f44fa7a35778e4a753add39a",
+      "size": 20381
+    },
+    {
+      "path": "llm_mcp_experiments/test_tool_tracing.py",
+      "sha256": "68f17a68242aa4a0aeb9d30695799ad885dcdcee17b12671cc2bb3bf002beb9c",
+      "size": 19446
+    },
+    {
+      "path": "llm_mcp_experiments/test_v13_audit.py",
+      "sha256": "f5ad34eb661629e3ab0e9cfbbf840e6fbde5f7399563fd34f0c29b8d0a1cd61c",
+      "size": 4039
+    },
+    {
+      "path": "llm_mcp_experiments/test_v13_budget.py",
+      "sha256": "c5919a9278adf44ce435f8487aa178ed3de60c5dbc9d6cff99711647a9d9cf6b",
+      "size": 31336
+    },
+    {
+      "path": "llm_mcp_experiments/test_v13_manifest.py",
+      "sha256": "2ad1fc5b3e8e09a0c6d8a68572108fe5233041cc424db43690370a9b0f60ec6c",
+      "size": 9376
+    },
+    {
+      "path": "llm_mcp_experiments/test_v13_mcp_integration.py",
+      "sha256": "78963a0f81c0dfbdfa23cbe5953391fe3bf36f0c80ee834f1560ac0984ef38c8",
+      "size": 3479
+    },
+    {
+      "path": "llm_mcp_experiments/test_v13_naming_schema.py",
+      "sha256": "3c4f71e5df9747bd831b8aaa240e0bce98fa5a5b58ef0a53f4b0b0836eb69994",
+      "size": 7902
+    },
+    {
+      "path": "llm_mcp_experiments/test_v13_oracle.py",
+      "sha256": "a6d140482322c7476283b72151dcadbf50384216a738fff2d46bba4db3eddece",
+      "size": 22386
+    },
+    {
+      "path": "llm_mcp_experiments/test_v13_provenance.py",
+      "sha256": "3d99f9bf37dc1d9a328d626b6b82bdbbe6f7e27bb51d416c3254a6af9543e483",
+      "size": 15346
+    },
+    {
+      "path": "llm_mcp_experiments/test_v13_recovery.py",
+      "sha256": "84291f486200adefe9925f80ef6a3c149c30fc6b95ba36dbf59a8d562cc746af",
+      "size": 10273
+    },
+    {
+      "path": "llm_mcp_experiments/test_v13_runner_deterministic.py",
+      "sha256": "665b4870cd3ddb82cd45897ee20139a493e1ea06e0f6a3f85db4a0aefc9cc403",
+      "size": 7116
+    },
+    {
+      "path": "llm_mcp_experiments/v13/__init__.py",
+      "sha256": "d2b70d59a669b6ec9bd0e3b2ef3229db688e326b52537b8bcd54629e2a77c051",
+      "size": 582
+    },
+    {
+      "path": "llm_mcp_experiments/v13/audit.py",
+      "sha256": "0d9a8f24a63afc1fe92237739fa097db9a684297f52ae8766123c4b38d3d76bf",
+      "size": 8419
+    },
+    {
+      "path": "llm_mcp_experiments/v13/experiments.py",
+      "sha256": "48b9ecc488482a042d33ee3c3af846a789e5e9589916fcac43d6e65e1dcfa72d",
+      "size": 18025
+    },
+    {
+      "path": "llm_mcp_experiments/v13/known_defects.py",
+      "sha256": "a0a499b7a2a1dade268906a8bbe0e05075e11ec5b3c663b62d51a0a78e2e328f",
+      "size": 4357
+    },
+    {
+      "path": "llm_mcp_experiments/v13/metrics.py",
+      "sha256": "6cea439ffe66cdee4b2f91fa918095001c6850831906f19b637f044fcdf7a280",
+      "size": 9487
+    },
+    {
+      "path": "llm_mcp_experiments/v13/naming.py",
+      "sha256": "e44c3376ddafe276a9c17d152cc44316c0440cf22ea9c9a1550cec6892bce119",
+      "size": 6800
+    },
+    {
+      "path": "llm_mcp_experiments/v13/provenance.py",
+      "sha256": "1551979f786b0fe5bb457c70354dfebc4ac33d0030f3034c8dac654a2b2107e9",
+      "size": 10607
+    },
+    {
+      "path": "llm_mcp_experiments/v13/recovery.py",
+      "sha256": "0705fa40dab8cf8104e9208812efc0e6bb816f8ff6ab69512302dce44f9d58ce",
+      "size": 13138
+    },
+    {
+      "path": "llm_mcp_experiments/v13/runner.py",
+      "sha256": "94161981e452995543fcea1e935cb28e9cbe83860a553f2f9522a31dea6271a4",
+      "size": 42586
+    },
+    {
+      "path": "llm_mcp_experiments/v13/schema/v1.3_experiment.schema.json",
+      "sha256": "63d2f21d5932b3aa026734975d798dc9f1403029e7a172283bc03c58d0d808e2",
+      "size": 6816
+    },
+    {
+      "path": "llm_mcp_experiments/verifier.py",
+      "sha256": "bd8df92e4c281fe551afcf8d4f0d69b190aee18a004f717a1b2c34759aa44188",
+      "size": 51157
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "d4ee3383d8ec17f3b53abdfab59fdcdf2755bda5691464660c781a409155f5d2",
+      "size": 929
+    },
+    {
+      "path": "robot_skill_mcp/README.md",
+      "sha256": "0025308462d3cca1fd143fe610392791a7077cf804592c4abce92bd7be9cfaa5",
+      "size": 2880
+    },
+    {
+      "path": "robot_skill_mcp/__init__.py",
+      "sha256": "97459a4df73f62e1db90efd0d758647bcee825afbfdbd1a3a3f7482ecaf25817",
+      "size": 51
+    },
+    {
+      "path": "robot_skill_mcp/__main__.py",
+      "sha256": "c29da9d19cf82c714364adcb7cf348d6f24dae410bd81ab99ffa13aae8dca212",
+      "size": 4934
+    },
+    {
+      "path": "robot_skill_mcp/backends.py",
+      "sha256": "974133b100cd42e60acca219fef3b56940ca3975bf06f7618f7bdda3c338f53e",
+      "size": 918
+    },
+    {
+      "path": "robot_skill_mcp/catalog.py",
+      "sha256": "456d25f546d645bf08ebdb47f47935911d617c3cfd29cb8d8ee04a0155635bec",
+      "size": 14226
+    },
+    {
+      "path": "robot_skill_mcp/codec.py",
+      "sha256": "4cac0339f1dd569f47457d5029b957101bb9582a1c1b2048bc22d891b9542d21",
+      "size": 9643
+    },
+    {
+      "path": "robot_skill_mcp/server.ini",
+      "sha256": "b8d90c429d42792612201830bc64ce49ea4280333ed8c730257e46a3fe59b74f",
+      "size": 34
+    },
+    {
+      "path": "robot_skill_mcp/service.py",
+      "sha256": "f0d99bd7ed382bb91d6334fc8130097b913ea4925d9286c18a589681d915ef60",
+      "size": 16399
+    },
+    {
+      "path": "runtime/README.md",
+      "sha256": "035ff7fbeeaeb27778fe5b22407e1b0033e2c628acf42d5b1473e6df8069536b",
+      "size": 1322
+    },
+    {
+      "path": "runtime/__init__.py",
+      "sha256": "940531407a8038b2494f01ec1dd8d531b6323b65b2834097e8d4ae254386530f",
+      "size": 321
+    },
+    {
+      "path": "runtime/adapters/README.md",
+      "sha256": "e9aea77a8b6553566519c19d6e7ce125f3c6229a82e1785bc77a1057f9ba6fc6",
+      "size": 803
+    },
+    {
+      "path": "runtime/adapters/__init__.py",
+      "sha256": "62756f4982fe0b1b29e48748d02602886150d5c7a757afe68514fe82677bf380",
+      "size": 59
+    },
+    {
+      "path": "runtime/adapters/mock/README.md",
+      "sha256": "1a4a72bd5a944177c229969a94eff2b29c2f0089e8bf2bfabb1ad1053183c999",
+      "size": 778
+    },
+    {
+      "path": "runtime/adapters/mock/__init__.py",
+      "sha256": "1f89932a181164c48c821cce0f8f0fe1899299c7c3ad08e781eb109b5c9f57c4",
+      "size": 220
+    },
+    {
+      "path": "runtime/adapters/mock/mock_robot_adapter.py",
+      "sha256": "197b3ef64f76f04cc32bfa3ff2751dfee1c53a5a267bb971f0aca4bc5e7362ba",
+      "size": 16076
+    },
+    {
+      "path": "runtime/adapters/mock/task_state_simulator.py",
+      "sha256": "51161112f5ab7980350a4708546939d136c1641437a6c759a9bfbeadebfa3b17",
+      "size": 4233
+    },
+    {
+      "path": "runtime/adapters/mujoco/README.md",
+      "sha256": "2bdbdbe534717cb088e38b70035e18f6506097159e858aa415881d6dd357e79d",
+      "size": 388
+    },
+    {
+      "path": "runtime/evaluation/README.md",
+      "sha256": "df4df55906218df2541d360e1289df23c862ec245ca076e46fa00f0b44dde8cb",
+      "size": 642
+    },
+    {
+      "path": "runtime/executor/README.md",
+      "sha256": "1bdb120a06025fa0ce7e53bf54a21b0584164c253dca19757d90ec87c8e5282d",
+      "size": 835
+    },
+    {
+      "path": "runtime/executor/__init__.py",
+      "sha256": "573a4025c8364348f57a974e5eab3fbbc038aba943de28a7af746892b42b8cbc",
+      "size": 178
+    },
+    {
+      "path": "runtime/executor/context.py",
+      "sha256": "6f3dcfd9b9937350dc6f85054eff061df78a16b0307008ca471107abae21e45b",
+      "size": 6798
+    },
+    {
+      "path": "runtime/executor/skill_executor.py",
+      "sha256": "9a50ed8a018d2239488c8825b0c338fe104c44486f4c6dbbe70ff5b2ef54e45e",
+      "size": 3805
+    },
+    {
+      "path": "runtime/interfaces/README.md",
+      "sha256": "4a5f2ea46a8589874571916edffbbba19a67809bc61127596782489c942766b7",
+      "size": 602
+    },
+    {
+      "path": "runtime/interfaces/__init__.py",
+      "sha256": "e5242cc11ed4b2c27e045402860403c2d314d95545e668ae85338ea75585d7a8",
+      "size": 123
+    },
+    {
+      "path": "runtime/interfaces/robot_adapter.py",
+      "sha256": "1e976e0fd3ebd7d832ec137f95ce3aa51c6ecf220dd87ee4661458e2f6a4e81b",
+      "size": 3079
+    },
+    {
+      "path": "runtime/registry/README.md",
+      "sha256": "9f40b0e7f6a02d93645d65b70b25dfe9614f90701a936c1afab4e4ca896dec6e",
+      "size": 2250
+    },
+    {
+      "path": "runtime/registry/__init__.py",
+      "sha256": "fa3b15ab4659797aaaa9337be728c5e0182abddb90cb9d4c4b3a7b5e9643f7f7",
+      "size": 127
+    },
+    {
+      "path": "runtime/registry/skill_registry.py",
+      "sha256": "d2b55a9d907ba238e8db47d249fb92bd6a1f1de788cc42e96b77b803b8861bde",
+      "size": 6979
+    },
+    {
+      "path": "runtime/robot_models/README.md",
+      "sha256": "a46a4fbc5a981c1e4f826a7320196952e05cc4bee50f838cf8c7c35d18e99d43",
+      "size": 1002
+    },
+    {
+      "path": "runtime/synthesis/README.md",
+      "sha256": "9c55dbc573fc53151dcb7e2ca995a5a9dfe8375317e66ebb7934f0935f4ef435",
+      "size": 584
+    },
+    {
+      "path": "skills/README.md",
+      "sha256": "b5ef774d7af5058cd54a4fd79963ee40277f8caf7308b9b1ebb5f7844d5b66af",
+      "size": 929
+    },
+    {
+      "path": "skills/__init__.py",
+      "sha256": "ce10e9ee8e51d6778fd516bfd08dfc854f6a31fbc8e7a739844775d4f9bcac06",
+      "size": 2231
+    },
+    {
+      "path": "skills/decision/README.md",
+      "sha256": "043720af2ffe8386a274fd1528a62b35c632422566c635a7b5c7cff7d45f5f1a",
+      "size": 345
+    },
+    {
+      "path": "skills/decision/__init__.py",
+      "sha256": "5869cb3b2a00139606d9c9bfce0b7542c154781cbb62fd17bfc84bb2507dcb52",
+      "size": 388
+    },
+    {
+      "path": "skills/decision/skill_selection/README.md",
+      "sha256": "28436e0f847bec4a04668f9800b7bde4758034d58652cdbae7e011ddbe4c9552",
+      "size": 522
+    },
+    {
+      "path": "skills/decision/skills.py",
+      "sha256": "c6f97aec8a34a8ca98069c581efc4f57f1cf75ee471749fac8e173c3dafbcb0f",
+      "size": 16212
+    },
+    {
+      "path": "skills/decision/strategy_selection/README.md",
+      "sha256": "709ae9ad8a0c76df74ec1b07766ca792f06caff1a8564a4a6271b8f1d33d6a3b",
+      "size": 715
+    },
+    {
+      "path": "skills/decision/task_decomposition/README.md",
+      "sha256": "4422a0add33c28e1ff271ddf14ca6fddc814ff301a47e7ca887e63437b731e16",
+      "size": 401
+    },
+    {
+      "path": "skills/execution/README.md",
+      "sha256": "c1a0b6123923657beb207d19b8b58e6f74017351c82a0b519956f86fe3acb0e4",
+      "size": 344
+    },
+    {
+      "path": "skills/execution/__init__.py",
+      "sha256": "5af42c7c09a7a52d75fb281ad48d57c70d5bddebdd1aa1c7097c2be7bdc3d670",
+      "size": 364
+    },
+    {
+      "path": "skills/execution/contact_control/README.md",
+      "sha256": "1d7b04d036cb27ffbcd4551e51b3cf679527aca1d89cea68f78159c78331e9e2",
+      "size": 240
+    },
+    {
+      "path": "skills/execution/learned_policies/README.md",
+      "sha256": "6949a7c0362826d6fb7b8d06e9eceb7ddb327047f16dbfe15284a3b681dd9831",
+      "size": 222
+    },
+    {
+      "path": "skills/execution/manipulation/README.md",
+      "sha256": "936c5f205d5e08678998aa589af8aa4d55da8f343f77625d1731a51498477755",
+      "size": 530
+    },
+    {
+      "path": "skills/execution/motion/README.md",
+      "sha256": "4f387aca3fbfeb5916e646bd475f977771ea968619778722cea6089e6b7f2b04",
+      "size": 1649
+    },
+    {
+      "path": "skills/execution/skills.py",
+      "sha256": "787e1497e719d904548fdc98e6194cdd64c03df28be7057a8907cb18c31927a4",
+      "size": 54889
+    },
+    {
+      "path": "skills/feedback/README.md",
+      "sha256": "c242ee49175e25ba8d655979834b6fa03a532aba4d09b43c56d872679e2a3189",
+      "size": 407
+    },
+    {
+      "path": "skills/feedback/__init__.py",
+      "sha256": "47ce6922683c4c3299ae9150f07214e4da8dfbf77626c5b2032d06f95efdd246",
+      "size": 645
+    },
+    {
+      "path": "skills/feedback/failure_diagnosis/README.md",
+      "sha256": "352467b80e228aa120701e5bf2f55c96ff409832f5dd161d457c5e1d1bcfcfc3",
+      "size": 258
+    },
+    {
+      "path": "skills/feedback/skills.py",
+      "sha256": "5642b1ccd7927b62ed23890f99f0edb5ef29a42d72cb167da7f999438c73fe6c",
+      "size": 47789
+    },
+    {
+      "path": "skills/feedback/state_monitoring/README.md",
+      "sha256": "b00e828a572a901e40638d96706c3f3f0c9c9b0ef2f572eb88dec84425261631",
+      "size": 457
+    },
+    {
+      "path": "skills/feedback/verification/README.md",
+      "sha256": "ead5212ea3059b29b9eb2dbf037df714553d69fae24ae2a3a1db662a6fe793e3",
+      "size": 724
+    },
+    {
+      "path": "skills/feedback/visual_differencing/README.md",
+      "sha256": "13a76007f3c5058394e55e8ed7d63567dc3875582fc8a55b5f3a2122e643f744",
+      "size": 348
+    },
+    {
+      "path": "skills/perception/README.md",
+      "sha256": "086a6b7d3b0d4745e2accc5595c3459f7e2e67188015955148ad9df0686dbd22",
+      "size": 419
+    },
+    {
+      "path": "skills/perception/__init__.py",
+      "sha256": "afadf4c6f6d6ed814ea2617cb58fc3b6c7cc72b382e79a2893b29b95f915d7d9",
+      "size": 563
+    },
+    {
+      "path": "skills/perception/localization/README.md",
+      "sha256": "9f814b487c75baca921e2eaaa9851b7ba6cd77d89db3a4687ab3b982660b8527",
+      "size": 537
+    },
+    {
+      "path": "skills/perception/scene_understanding/README.md",
+      "sha256": "a7a61dfc87e0fdbf037301e3a4500996737095001a2325bbe13f9a9cbbb9a8aa",
+      "size": 299
+    },
+    {
+      "path": "skills/perception/skills.py",
+      "sha256": "5f31dafd78dd3fcab45791cee9b5c399f32e0fa4ce4c1b4d8aca2dcb930bef18",
+      "size": 34299
+    },
+    {
+      "path": "skills/perception/state_estimation/README.md",
+      "sha256": "3761cb6c09bdd8893bd4d8f0f951e625c8fedf189ec263cd897d7576e3ddcaa0",
+      "size": 460
+    },
+    {
+      "path": "skills/perception/vision/README.md",
+      "sha256": "c47f9fdfde6351a93ec2844feef9a996c456e30ccf34501bcc5caab0bff2d3ba",
+      "size": 581
+    },
+    {
+      "path": "skills/planning/README.md",
+      "sha256": "7527cce920eaf7f80ce41b87d5fa0c69ba462d2f2fc7af4481ebb828b36dbfd2",
+      "size": 1905
+    },
+    {
+      "path": "skills/planning/__init__.py",
+      "sha256": "95d62590d4dd54ed535afe0b37e78af6e223af1974f4b4bbf67f8f46663f1fd9",
+      "size": 519
+    },
+    {
+      "path": "skills/planning/grasp_planning/README.md",
+      "sha256": "7379401f7ab55370d37caa8a998577fe4dc3f25f5943f3ac09765ee006ce1ae2",
+      "size": 811
+    },
+    {
+      "path": "skills/planning/motion_planning/README.md",
+      "sha256": "76aaced8542097f8347ff1276179e9524e24bafe5af5b814d604e416ab988907",
+      "size": 662
+    },
+    {
+      "path": "skills/planning/skills.py",
+      "sha256": "051f90bc521a7da6573d46e7decd54d695fe83dfe960b9ce85832b1d40defb30",
+      "size": 42840
+    },
+    {
+      "path": "skills/planning/trajectory_planning/README.md",
+      "sha256": "e6463dc9fcc2064840af1f5fa003ce9fabf5524aa8d60f0cc1ebca88cdf1eb8a",
+      "size": 869
+    },
+    {
+      "path": "tests/README.md",
+      "sha256": "658a6c81342b8efd2fb90d33edc05ccc69a11e323af24a55121ad9f1f3091b72",
+      "size": 1752
+    },
+    {
+      "path": "tests/__init__.py",
+      "sha256": "6fd3891e5cd9101cbc3f3b69e0818e1b55c57f0cda4b9557270e6c9a703c1978",
+      "size": 40
+    },
+    {
+      "path": "tests/integration/README.md",
+      "sha256": "5e1cba4f17f12be9570316e29a29b3d06d7352bc63c08c8388629a4efdca2f7a",
+      "size": 1262
+    },
+    {
+      "path": "tests/integration/__init__.py",
+      "sha256": "de1ee9bd2147b700f2f9dfe22148a04c105092ee7ad47c745cdb29d27d7f66f1",
+      "size": 23
+    },
+    {
+      "path": "tests/integration/test_common_contract.py",
+      "sha256": "0e9e16308d6622c774b6f0e88f5d2296ee1030a4cc60d0e371212477d4a02980",
+      "size": 7925
+    },
+    {
+      "path": "tests/integration/test_completed_skills.py",
+      "sha256": "c9a1b1c82e34daa0e292f7e0ccd2120f26d69cf24ee7faf748c8e3ebd2df75b9",
+      "size": 12950
+    },
+    {
+      "path": "tests/integration/test_compute_target_pose.py",
+      "sha256": "8079551dd241a0d27496e110c3ccf0d4f7b8a4098a471cd021770671f4edfea2",
+      "size": 6419
+    },
+    {
+      "path": "tests/integration/test_domain_skills.py",
+      "sha256": "498fc62bb1df266782d2d4b8f788f3b25304fd5d112d174f610a0e3d08f00bfc",
+      "size": 7741
+    },
+    {
+      "path": "tests/integration/test_domain_skills_extended.py",
+      "sha256": "b477d96a89e7522c29b67b2d9f0468a0c1a8777442f81e5709514f1a91e7aeaf",
+      "size": 18698
+    },
+    {
+      "path": "tests/integration/test_execution_safety.py",
+      "sha256": "2a29c7afcc9af2edc65626d0caf9d0a536d8755000e4c52bf892e215ed56e51f",
+      "size": 19700
+    },
+    {
+      "path": "tests/integration/test_kinematics_3d_contract.py",
+      "sha256": "3330184ca868aebfcf9da4fb436dcb5793fa63b9107f499783a976a1474ef768",
+      "size": 9144
+    },
+    {
+      "path": "tests/integration/test_mcp_codec_robot.py",
+      "sha256": "af68c9dab9b7fe22b099e01deb4b44d89f4657ae4203fd52d61301ed6492a0a3",
+      "size": 13124
+    },
+    {
+      "path": "tests/integration/test_mcp_concurrency.py",
+      "sha256": "c3ce79822ff3226d128f95cb22dccad93cd0f39aa9d7febfa11190f2f0da6186",
+      "size": 11524
+    },
+    {
+      "path": "tests/integration/test_mcp_metadata.py",
+      "sha256": "b6f67345f50fb000aeeaf75697063dd5d9b15b99f8dd4c30537c28ab5997ace4",
+      "size": 10055
+    },
+    {
+      "path": "tests/integration/test_mcp_protocol.py",
+      "sha256": "7c350f67f553c82ae0f80918fcd25f0500c6c1e67121f2128a86981a6fce8918",
+      "size": 8233
+    },
+    {
+      "path": "tests/integration/test_mcp_search_metadata.py",
+      "sha256": "491beb1a22031f2ae6766085c26240adea6e733e8e8174d502085b525fee93c5",
+      "size": 10538
+    },
+    {
+      "path": "tests/integration/test_mock_object_state.py",
+      "sha256": "e23a0da93340054fb77cbc76dae5958789ca5661673cba41d5395d537638b1bb",
+      "size": 8201
+    },
+    {
+      "path": "tests/integration/test_move_to_pose_verification.py",
+      "sha256": "d11b6e9c0a278d8f96cdc1240025c5c50a2d432d86ee5f880d45e90f117bb677",
+      "size": 41273
+    },
+    {
+      "path": "tests/integration/test_pick_place_grasp_order.py",
+      "sha256": "b18cbefd10e620b99fc3a92a02d6e878829d80c82985b4499e37e0716d679e9c",
+      "size": 9588
+    },
+    {
+      "path": "tests/integration/test_round3_p0.py",
+      "sha256": "d41919cbd058da40d5ed9b83d0fd23058ed563a4d067171811e1a8a6b907d5a6",
+      "size": 18468
+    },
+    {
+      "path": "tests/integration/test_round3_p1.py",
+      "sha256": "297dff60b69d2baaff9bfd8d8c2ed66ea301f853f3b0cf6d9711730294b6e8a2",
+      "size": 12066
+    },
+    {
+      "path": "tests/integration/test_round3_p2.py",
+      "sha256": "010bfa5eac99657378248e8a0572e009ca480793de97e12a838011abc6d38cc1",
+      "size": 8850
+    },
+    {
+      "path": "tests/integration/test_source_and_context.py",
+      "sha256": "e097fd090e70aaf65d28fd0217c517c93c56850047424cf339cd1e3cb233a0f7",
+      "size": 8929
+    },
+    {
+      "path": "tests/integration/test_velocity_constraints.py",
+      "sha256": "d07389d175b7ab22d4f1ada8f355ff9456b8a2dfba1c537e4cd9881884444b24",
+      "size": 6128
+    },
+    {
+      "path": "tests/integration/test_workflows.py",
+      "sha256": "c6875efa06a947fb8789bb75b8da0439e657fe67877f44fef88e599e0e54018f",
+      "size": 11410
+    },
+    {
+      "path": "tests/run_tests.py",
+      "sha256": "2ff8c5c816ec574cbe645b5369bd4ca18bfe060b57793e1d8dd5909e3ab253e3",
+      "size": 20275
+    },
+    {
+      "path": "tests/unit/README.md",
+      "sha256": "2afb68af51a71891b49e1a6fc97da6aafe58cd9f0997f2e82c43438096e92f94",
+      "size": 1225
+    },
+    {
+      "path": "tests/unit/__init__.py",
+      "sha256": "cda8f0bd42ddc4b2302d8507858b749fcf7dc716ad098d09d1ba3dcab0f7755d",
+      "size": 23
+    },
+    {
+      "path": "tests/unit/kinematics_3d_fixtures.py",
+      "sha256": "8e7627fa9d221ffac293c8d6cf85d202ce4d78a9f6aa4100101b8798222f99b2",
+      "size": 5657
+    },
+    {
+      "path": "tests/unit/test_collision_geometry.py",
+      "sha256": "bb625474362826fed6511585e64bc1d1b27d25e10e1f618650858a5765c015e1",
+      "size": 3748
+    },
+    {
+      "path": "tests/unit/test_common_batch.py",
+      "sha256": "f9dd5dff23bfeaa396cc3d477ac10ae9a99c1777517b6a3789d7e47c0878b073",
+      "size": 6340
+    },
+    {
+      "path": "tests/unit/test_common_geometry.py",
+      "sha256": "5506945848af749441c1b249144e05cc3b0beb70bcf9a8b2c4527a7727c3d47d",
+      "size": 19492
+    },
+    {
+      "path": "tests/unit/test_common_kinematics.py",
+      "sha256": "04745e109bcfe28483e8db8b40112a0d8f7b9b644d6ed782fbae25fa61468da4",
+      "size": 15369
+    },
+    {
+      "path": "tests/unit/test_common_math.py",
+      "sha256": "814fa91b88bf1981efaaf2485de39db7b6106697ebcb9c82fe56b7d3889d6fc5",
+      "size": 4010
+    },
+    {
+      "path": "tests/unit/test_common_se3.py",
+      "sha256": "432120a21d1de0fac7801b4375e2eb497697cb4f8108a9b09f928ab77830c777",
+      "size": 10841
+    },
+    {
+      "path": "tests/unit/test_common_vectors.py",
+      "sha256": "771a1c34fcb7d1e320deb874f2d2fe3f24c7bc19a263eaef91f0cf755c1af56e",
+      "size": 14904
+    },
+    {
+      "path": "tests/unit/test_common_verification.py",
+      "sha256": "04ebabaeeab0ca577c7cc9a79356c129883cd486ed002ece9d2cee5a180327c9",
+      "size": 11191
+    },
+    {
+      "path": "tests/unit/test_core.py",
+      "sha256": "d8a77a0f07991c49200edac822bd2f6b901ec933b1350a6a6a113573c82f9996",
+      "size": 6578
+    },
+    {
+      "path": "tests/unit/test_core_validation.py",
+      "sha256": "5e7d4f050a4dc9628036ed21c0625d3a9f0eefee737fbf793fcb868513ecdd2d",
+      "size": 4619
+    },
+    {
+      "path": "tests/unit/test_error_codes.py",
+      "sha256": "ffb36ab9364e8afc788780701c473d6ecefc8beb0947f70b5f01f08154d5dd7c",
+      "size": 4935
+    },
+    {
+      "path": "tests/unit/test_executor.py",
+      "sha256": "d2ed4c380e97c1ddd1687d5842fe195d0a20fc7a20a9bd6a2870eed660dc11c9",
+      "size": 3863
+    },
+    {
+      "path": "tests/unit/test_ik_position_only.py",
+      "sha256": "598af0207212768b51eb412b0aeb79cf152932623690f38fb4b098cdf9df4dc6",
+      "size": 9307
+    },
+    {
+      "path": "tests/unit/test_kinematics_3d_deadline.py",
+      "sha256": "4ae0a5318f1f2d6aac6aa4231a373713d28197d5317d62bcee79aecbc4f6e6e0",
+      "size": 18055
+    },
+    {
+      "path": "tests/unit/test_kinematics_3d_fk.py",
+      "sha256": "a0e073d5672a751c6b4dea4d4451a2e383a4d551060e3c4e82448c51ecc2bf5d",
+      "size": 10384
+    },
+    {
+      "path": "tests/unit/test_kinematics_3d_ik.py",
+      "sha256": "222303c61b9bf5d2993272c80cbc34aa5e6a0cf0f068b8e3b2e36b79409422be",
+      "size": 22503
+    },
+    {
+      "path": "tests/unit/test_kinematics_3d_jacobian.py",
+      "sha256": "3dae81aa7f4cd39f27419bec1f8f5647d912be65d98aee6e57856f9769d9512e",
+      "size": 6721
+    },
+    {
+      "path": "tests/unit/test_kinematics_3d_reachability.py",
+      "sha256": "372f31e0c9ea16d6549f2763b03ebb505bb95ccf2e1083a6765f1885696de719",
+      "size": 7691
+    },
+    {
+      "path": "tests/unit/test_mock_adapter.py",
+      "sha256": "cfd597b42831cc1134064079e282990f849e4ce47077775f07a79e6c8c8cd7f9",
+      "size": 2771
+    },
+    {
+      "path": "tests/unit/test_registry.py",
+      "sha256": "b762d5209c134c1221ee6492d10dd3423b554e9d681e43695901b97745233261",
+      "size": 11366
+    },
+    {
+      "path": "tests/unit/test_run_tests_report.py",
+      "sha256": "4cb15c2c08af20e265367e3a86205dda48bf30dcb312358c5fb3f3c715496fe2",
+      "size": 22979
+    },
+    {
+      "path": "tests/unit/test_velocity_limits.py",
+      "sha256": "bcb94851441e3e2f1b71dceb8e652c0e1950c57dc6729e32d862bd09d1084d16",
+      "size": 8305
+    },
+    {
+      "path": "workflows/README.md",
+      "sha256": "7a888a3dc49b546914d3f098e0212b9342742422c550bc454a9ea3e9ce56c16f",
+      "size": 1954
+    },
+    {
+      "path": "workflows/__init__.py",
+      "sha256": "3e30687c1e43c28d31d982eaafc6c6697a51ab9d25a87fb896468eb49992b255",
+      "size": 509
+    },
+    {
+      "path": "workflows/_common.py",
+      "sha256": "681dacdd6bbb3b6a5ff5d7e398066807a9df265d2bec0dd817be98e010ad99bb",
+      "size": 2649
+    },
+    {
+      "path": "workflows/cube_lift/README.md",
+      "sha256": "ad2731fbfd71254f2760fc186903b9e64c314159a3bbbf8478f8adcc4f7890f1",
+      "size": 788
+    },
+    {
+      "path": "workflows/cube_lift/__init__.py",
+      "sha256": "212defc09647ed2ef7999c145698bfe9c72ddded7b0338649268024ae066f02e",
+      "size": 121
+    },
+    {
+      "path": "workflows/cube_lift/skill.py",
+      "sha256": "f1dec6efd21f1f0d7cc9aeced16bd1e06893c965f76f106d4bc977edb1f9ed8e",
+      "size": 7134
+    },
+    {
+      "path": "workflows/cube_stack/README.md",
+      "sha256": "2703424db31e7ec05d623797f8a34a0517ca52cb9f8091a6e55daba5b3809323",
+      "size": 751
+    },
+    {
+      "path": "workflows/cube_stack/__init__.py",
+      "sha256": "8c8af547bcd0f882cabe4488ae07eb3162be191e52f817ef44a7612a7a92e7d7",
+      "size": 115
+    },
+    {
+      "path": "workflows/cube_stack/skill.py",
+      "sha256": "7157692d2d74c3f44012505bd7048ae1c44824d71b05f1ffef1094cf1e0329f4",
+      "size": 10782
+    },
+    {
+      "path": "workflows/pick_and_place/README.md",
+      "sha256": "0b85ce3bc948d11493e27e35d790370392ef8d465c18ba9470556d48a09f189a",
+      "size": 633
+    },
+    {
+      "path": "workflows/pick_and_place/__init__.py",
+      "sha256": "1f260eb9df9347649e12312fe19b45edbe7701f76eeb78ec711879fe6e50f0f4",
+      "size": 128
+    },
+    {
+      "path": "workflows/pick_and_place/skill.py",
+      "sha256": "1d4f6d0cde5aac0f62bc606ddf16ceb569fdb3df48734bab65aca06c0ea45b9a",
+      "size": 8277
+    }
+  ]
+}

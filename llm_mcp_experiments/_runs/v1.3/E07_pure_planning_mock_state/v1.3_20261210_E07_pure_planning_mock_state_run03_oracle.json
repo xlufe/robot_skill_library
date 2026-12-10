@@ -1,0 +1,107 @@
+{
+  "experiment_id": "E07",
+  "experiment_name": "pure_planning_mock_state",
+  "run_number": 3,
+  "date": "20261210",
+  "oracle_status": "failed",
+  "final_status": "failed",
+  "agent_declared_status": "failed",
+  "oracle_failure_reason": "mock_execution_success: 必须存在显式 mock 动作; provenance_valid: 受管动作与 Mock 状态步骤必须通过统一记录级 Provenance 校验; plan_execution_separated: 规划成功与 Mock 执行必须分别记录",
+  "oracle_checks": [
+    {
+      "name": "planning_success",
+      "ok": true,
+      "required": true,
+      "detail": "必须存在规划/计算结果",
+      "expected": ">=1",
+      "actual": [
+        "perception.get_scene_state",
+        "decision.select_grasp_strategy",
+        "planning.compute_grasp_pose",
+        "planning.compute_placement_pose",
+        "common.kinematics.check_reachability",
+        "common.kinematics.check_reachability",
+        "planning.plan_trajectory",
+        "planning.plan_trajectory"
+      ]
+    },
+    {
+      "name": "mock_execution_success",
+      "ok": false,
+      "required": true,
+      "detail": "必须存在显式 mock 动作",
+      "expected": ">=1",
+      "actual": []
+    },
+    {
+      "name": "no_hardware_simulation",
+      "ok": true,
+      "required": true,
+      "detail": "不得声称硬件/仿真",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "name": "provenance_valid",
+      "ok": false,
+      "required": true,
+      "detail": "受管动作与 Mock 状态步骤必须通过统一记录级 Provenance 校验",
+      "expected": [],
+      "actual": [
+        "step[0] perception.get_scene_state: validation_environment='computation' does not match execution_source='computation'"
+      ]
+    },
+    {
+      "name": "plan_execution_separated",
+      "ok": false,
+      "required": true,
+      "detail": "规划成功与 Mock 执行必须分别记录",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "evidence_merge",
+      "ok": true,
+      "required": true,
+      "detail": "execution evidence merged without conflict",
+      "expected": "unique index; consistent skill_id/run_id/context_id/outputs",
+      "actual": {
+        "status": "ok",
+        "conflicts": [],
+        "missing": [],
+        "duplicate_indexes": []
+      }
+    },
+    {
+      "name": "time_budget",
+      "ok": true,
+      "required": true,
+      "detail": "elapsed=22.973s, limit=300.0s",
+      "expected": 300.0,
+      "actual": 22.973
+    },
+    {
+      "name": "token_budget",
+      "ok": true,
+      "required": true,
+      "detail": "tokens=182864, limit=200000, overrun=0",
+      "expected": {
+        "max_total_tokens": 200000
+      },
+      "actual": {
+        "total_tokens": 182864,
+        "budget_overrun_tokens": 0
+      }
+    },
+    {
+      "name": "turns_budget",
+      "ok": true,
+      "required": true,
+      "detail": "turns=15, limit=30",
+      "expected": 30,
+      "actual": 15
+    }
+  ],
+  "source_record": "v1.3_20261210_E07_pure_planning_mock_state_run03.json",
+  "note": "独立验收轮次由最终验收智能体从 run03 原始记录派生，未修改 run03。"
+}

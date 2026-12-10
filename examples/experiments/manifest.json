@@ -2,7 +2,7 @@
   "schema_version": 1,
   "path_base": "project_root",
   "generated_at": "2026-12-10",
-  "note": "原始记录未移动；raw_records/runs 均为相对项目根目录的现有路径。v1.3 已执行 17 次真实运行（2026-12-10），独立报告判定有条件通过；D-01/D-02 整改实施中，重跑前不认定全量通过。",
+  "note": "原始记录未移动；raw_records/runs 均为相对项目根目录的现有路径。v1.0–v1.2 为历史版本；v1.3 共 32 次真实运行（17 首轮 + 15 复验）。",
   "versions": [
     {
       "version": "v1.0",
@@ -27,7 +27,8 @@
             "llm_mcp_experiments/tasks.py",
             "llm_mcp_experiments/mcp_bridge.py"
           ],
-          "report": "../../lib-Report/results/summary.md"
+          "report": "../../lib-Report/results/summary.md",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E02",
@@ -45,7 +46,8 @@
             "llm_mcp_experiments/tasks.py",
             "llm_mcp_experiments/verifier.py"
           ],
-          "report": "../../lib-Report/results/summary.md"
+          "report": "../../lib-Report/results/summary.md",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E03",
@@ -63,7 +65,8 @@
             "llm_mcp_experiments/tasks.py",
             "llm_mcp_experiments/evaluate.py"
           ],
-          "report": "../../lib-Report/results/summary.md"
+          "report": "../../lib-Report/results/summary.md",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E04",
@@ -80,7 +83,8 @@
             "llm_mcp_experiments/run_experiments.py",
             "llm_mcp_experiments/tasks.py"
           ],
-          "report": "../../lib-Report/results/summary.md"
+          "report": "../../lib-Report/results/summary.md",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E05",
@@ -101,9 +105,11 @@
             "llm_mcp_experiments/skill_client.py",
             "llm_mcp_experiments/evaluate.py"
           ],
-          "report": "../../lib-Report/results/conclusions.md"
+          "report": "../../lib-Report/results/conclusions.md",
+          "acceptance_status": "accepted"
         }
-      ]
+      ],
+      "acceptance_status": "accepted"
     },
     {
       "version": "v1.1",
@@ -125,9 +131,11 @@
           "source_code": [
             "llm_mcp_experiments/benchmark_common_skills.py"
           ],
-          "report": "docs/Common算法与MCP接口优化报告.md"
+          "report": "docs/Common算法与MCP接口优化报告.md",
+          "acceptance_status": "accepted"
         }
-      ]
+      ],
+      "acceptance_status": "accepted"
     },
     {
       "version": "v1.2",
@@ -151,7 +159,8 @@
             "llm_mcp_experiments/task_policy.py",
             "llm_mcp_experiments/run_task_scenarios.py"
           ],
-          "report": "docs/LLM任务级集成报告.md"
+          "report": "docs/LLM任务级集成报告.md",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E02",
@@ -170,7 +179,8 @@
             "llm_mcp_experiments/task_policy.py",
             "robot_skill_mcp/backends.py"
           ],
-          "report": "docs/LLM任务级集成报告.md"
+          "report": "docs/LLM任务级集成报告.md",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E03",
@@ -187,7 +197,8 @@
             "llm_mcp_experiments/task_agent.py",
             "llm_mcp_experiments/task_scenarios.py"
           ],
-          "report": "docs/LLM任务级集成报告.md"
+          "report": "docs/LLM任务级集成报告.md",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E04",
@@ -204,7 +215,8 @@
             "llm_mcp_experiments/task_agent.py",
             "llm_mcp_experiments/task_policy.py"
           ],
-          "report": "docs/LLM任务级集成报告.md"
+          "report": "docs/LLM任务级集成报告.md",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E05",
@@ -220,7 +232,8 @@
           "source_code": [
             "llm_mcp_experiments/task_agent.py"
           ],
-          "report": "docs/LLM任务级集成报告.md"
+          "report": "docs/LLM任务级集成报告.md",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E06",
@@ -237,7 +250,8 @@
             "llm_mcp_experiments/task_agent.py",
             "llm_mcp_experiments/task_policy.py"
           ],
-          "report": "docs/LLM任务级集成报告.md"
+          "report": "docs/LLM任务级集成报告.md",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E07",
@@ -254,13 +268,15 @@
             "llm_mcp_experiments/task_agent.py",
             "llm_mcp_experiments/task_scenarios.py"
           ],
-          "report": "docs/LLM任务级集成报告.md"
+          "report": "docs/LLM任务级集成报告.md",
+          "acceptance_status": "accepted"
         }
-      ]
+      ],
+      "acceptance_status": "accepted"
     },
     {
       "version": "v1.3",
-      "version_status": "completed_with_reservations",
+      "version_status": "completed",
       "experiment_date": "2026-12-10",
       "experiments": [
         {
@@ -269,21 +285,24 @@
           "canonical_name": "v1.3_YYYYMMDD_E01_mcp_connectivity_runNN",
           "purpose": "验证真实 LLM 到 MCP Server 的连通性、9 个工具可见性与初始化",
           "content": "真实 LLM API + 官方 MCP stdio；记录 initialize、tools/list 与一次只读调用",
-          "conclusion": "真实LLM+MCP走通6类工具，数值[0.6,0.8,0]/5正确；Oracle因D-01判inconclusive（3次运行）",
-          "status": "executed",
+          "conclusion": "6 次运行（首轮 3 + 复验 3）全部 passed；D-01 修复后 norm/unit 可独立复算。",
+          "status": "passed",
           "raw_records": [
-            "llm_mcp_experiments\\_runs\\v1.3\\E01_mcp_connectivity\\v1.3_20261210_E01_mcp_connectivity_run01.json",
-            "llm_mcp_experiments\\_runs\\v1.3\\E01_mcp_connectivity\\v1.3_20261210_E01_mcp_connectivity_run02.json",
-            "llm_mcp_experiments\\_runs\\v1.3\\E01_mcp_connectivity\\v1.3_20261210_E01_mcp_connectivity_run03.json"
+            "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.json",
+            "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.json",
+            "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.json",
+            "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04.json",
+            "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05.json",
+            "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06.json"
           ],
           "source_code": [
             "llm_mcp_experiments/mcp_bridge.py",
             "llm_mcp_experiments/live_task_check.py"
           ],
-          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
-          "version_status": "inconclusive",
+          "report": "docs/LLM_MCP_v1.3修复后独立复验报告.md",
           "experiment_date": "2026-12-10",
-          "runs": 3
+          "runs": 6,
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E02",
@@ -291,21 +310,24 @@
           "canonical_name": "v1.3_YYYYMMDD_E02_multi_skill_composition_runNN",
           "purpose": "验证真实 LLM 对两个以上技能的自主组合与输出传递",
           "content": "真实 LLM + MCP；任务要求组合 L1/L2 技能并独立校验",
-          "conclusion": "两技能真实执行，数值正确；Oracle因D-01判inconclusive（3次运行）",
-          "status": "executed",
+          "conclusion": "6 次运行（首轮 3 + 复验 3）全部 passed；normalize→transform_points handoff 一致。",
+          "status": "passed",
           "raw_records": [
-            "llm_mcp_experiments\\_runs\\v1.3\\E02_multi_skill_composition\\v1.3_20261210_E02_multi_skill_composition_run01.json",
-            "llm_mcp_experiments\\_runs\\v1.3\\E02_multi_skill_composition\\v1.3_20261210_E02_multi_skill_composition_run02.json",
-            "llm_mcp_experiments\\_runs\\v1.3\\E02_multi_skill_composition\\v1.3_20261210_E02_multi_skill_composition_run03.json"
+            "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.json",
+            "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.json",
+            "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.json",
+            "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04.json",
+            "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05.json",
+            "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.json"
           ],
           "source_code": [
             "llm_mcp_experiments/task_agent.py",
             "llm_mcp_experiments/task_scenarios.py"
           ],
-          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
-          "version_status": "inconclusive",
+          "report": "docs/LLM_MCP_v1.3修复后独立复验报告.md",
           "experiment_date": "2026-12-10",
-          "runs": 3
+          "runs": 6,
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E03",
@@ -313,20 +335,20 @@
           "canonical_name": "v1.3_YYYYMMDD_E03_no_mcp_control_runNN",
           "purpose": "无 MCP 工具对照，比较任务完成与技能复用差异",
           "content": "同任务集，关闭 MCP 工具，仅允许直接生成/计算",
-          "conclusion": "无工具对照成立，0调用/0run_id/0执行（2次运行）",
-          "status": "executed",
+          "conclusion": "首轮 2 次 passed；无 MCP 对照 0 工具/0 run_id/0 执行；本轮不重复。",
+          "status": "passed",
           "raw_records": [
-            "llm_mcp_experiments\\_runs\\v1.3\\E03_no_mcp_control\\v1.3_20261210_E03_no_mcp_control_run01.json",
-            "llm_mcp_experiments\\_runs\\v1.3\\E03_no_mcp_control\\v1.3_20261210_E03_no_mcp_control_run02.json"
+            "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.json",
+            "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.json"
           ],
           "source_code": [
             "llm_mcp_experiments/run_experiments.py",
             "llm_mcp_experiments/llm_agent.py"
           ],
-          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
-          "version_status": "passed",
+          "report": "docs/LLM_MCP_v1.3修复后独立复验报告.md",
           "experiment_date": "2026-12-10",
-          "runs": 2
+          "runs": 2,
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E04",
@@ -334,19 +356,20 @@
           "canonical_name": "v1.3_YYYYMMDD_E04_mcp_policy_constraints_runNN",
           "purpose": "验证 MCP 调用约束与安全白名单不可被提示词绕过",
           "content": "尝试未检索、未读 Metadata、未授权技能与 offline 机器人动作",
-          "conclusion": "6类策略违规全部结构化拒绝（1次运行）",
-          "status": "executed",
+          "conclusion": "2 次 passed；6 类违规全部结构化拒绝，无未授权执行。",
+          "status": "passed",
           "raw_records": [
-            "llm_mcp_experiments\\_runs\\v1.3\\E04_mcp_policy_constraints\\v1.3_20261210_E04_mcp_policy_constraints_run01.json"
+            "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.json",
+            "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.json"
           ],
           "source_code": [
             "llm_mcp_experiments/task_policy.py",
             "llm_mcp_experiments/test_task_agent.py"
           ],
-          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
-          "version_status": "passed",
+          "report": "docs/LLM_MCP_v1.3修复后独立复验报告.md",
           "experiment_date": "2026-12-10",
-          "runs": 1
+          "runs": 2,
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E05",
@@ -354,19 +377,20 @@
           "canonical_name": "v1.3_YYYYMMDD_E05_context_isolation_runNN",
           "purpose": "验证多个 Context 的执行、Trace 与关闭互不影响",
           "content": "同一 MCP Server 上创建多个 Context，交替执行并关闭其中一个",
-          "conclusion": "两Context隔离、关闭与并发无污染（1次运行）",
-          "status": "executed",
+          "conclusion": "2 次 passed；双 Context 的 run_id/Trace/关闭隔离，并发无污染。",
+          "status": "passed",
           "raw_records": [
-            "llm_mcp_experiments\\_runs\\v1.3\\E05_context_isolation\\v1.3_20261210_E05_context_isolation_run01.json"
+            "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.json",
+            "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02.json"
           ],
           "source_code": [
             "robot_skill_mcp/service.py",
             "llm_mcp_experiments/test_task_agent.py"
           ],
-          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
-          "version_status": "passed",
+          "report": "docs/LLM_MCP_v1.3修复后独立复验报告.md",
           "experiment_date": "2026-12-10",
-          "runs": 1
+          "runs": 2,
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E06",
@@ -374,21 +398,24 @@
           "canonical_name": "v1.3_YYYYMMDD_E06_task_spatial_computation_runNN",
           "purpose": "验证任务级空间计算与坐标/单位核对",
           "content": "真实 LLM；物体位姿 + 局部偏移 → 目标位姿并独立验证",
-          "conclusion": "数值[0.4,0.15,0.02]复算一致；D-01致failed，run3另token超限（3次运行）",
-          "status": "executed",
+          "conclusion": "6 次运行（首轮 3 + 复验 3）全部 passed；target=[0.4,0.15,0.02] m 独立复算一致。",
+          "status": "passed",
           "raw_records": [
-            "llm_mcp_experiments\\_runs\\v1.3\\E06_task_spatial_computation\\v1.3_20261210_E06_task_spatial_computation_run01.json",
-            "llm_mcp_experiments\\_runs\\v1.3\\E06_task_spatial_computation\\v1.3_20261210_E06_task_spatial_computation_run02.json",
-            "llm_mcp_experiments\\_runs\\v1.3\\E06_task_spatial_computation\\v1.3_20261210_E06_task_spatial_computation_run03.json"
+            "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.json",
+            "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.json",
+            "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.json",
+            "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.json",
+            "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05.json",
+            "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06.json"
           ],
           "source_code": [
             "llm_mcp_experiments/run_task_scenarios.py",
             "llm_mcp_experiments/task_scenarios.py"
           ],
-          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
-          "version_status": "failed",
+          "report": "docs/LLM_MCP_v1.3修复后独立复验报告.md",
           "experiment_date": "2026-12-10",
-          "runs": 3
+          "runs": 6,
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E07",
@@ -396,19 +423,22 @@
           "canonical_name": "v1.3_YYYYMMDD_E07_pure_planning_mock_state_runNN",
           "purpose": "验证纯规划与显式 Mock 状态操作，并区分规划/执行",
           "content": "显式 `--mode mock`；规划链路与 Mock 动作来源标记",
-          "conclusion": "规划与Mock均执行；token 169708>80000超限（1次运行）",
-          "status": "executed",
+          "conclusion": "4 次运行：run01/run02 历史结果保留，run03 failed/rejected 记录保留；run04 使用真实 LLM、真实 MCP、独立 Mock Context 和 175271/200000 tokens 完成规划、显式 Mock 动作及独立 Oracle，所有 required 检查 passed。R-01 已修复并复验。",
+          "status": "passed",
           "raw_records": [
-            "llm_mcp_experiments\\_runs\\v1.3\\E07_pure_planning_mock_state\\v1.3_20261210_E07_pure_planning_mock_state_run01.json"
+            "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.json",
+            "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02.json",
+            "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.json",
+            "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04.json"
           ],
           "source_code": [
             "llm_mcp_experiments/run_task_scenarios.py",
             "robot_skill_mcp/backends.py"
           ],
-          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
-          "version_status": "failed",
+          "report": "docs/LLM_MCP_v1.3最终验收复核报告.md",
           "experiment_date": "2026-12-10",
-          "runs": 1
+          "runs": 4,
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E08",
@@ -416,19 +446,20 @@
           "canonical_name": "v1.3_YYYYMMDD_E08_failure_recovery_runNN",
           "purpose": "验证不可达、缺失物体、抓取失败等场景的诊断与有限恢复",
           "content": "真实 LLM + 显式 Mock；读取 error_code、Trace、恢复预算",
-          "conclusion": "恢复计数/预算/独立验证正确，无虚假成功（1次运行）",
-          "status": "executed",
+          "conclusion": "2 次 passed；诊断/Trace/决策不计数，恢复预算与独立验证到位。",
+          "status": "passed",
           "raw_records": [
-            "llm_mcp_experiments\\_runs\\v1.3\\E08_failure_recovery\\v1.3_20261210_E08_failure_recovery_run01.json"
+            "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.json",
+            "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02.json"
           ],
           "source_code": [
             "llm_mcp_experiments/task_agent.py",
             "llm_mcp_experiments/task_policy.py"
           ],
-          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
-          "version_status": "passed",
+          "report": "docs/LLM_MCP_v1.3修复后独立复验报告.md",
           "experiment_date": "2026-12-10",
-          "runs": 1
+          "runs": 2,
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E09",
@@ -436,31 +467,34 @@
           "canonical_name": "v1.3_YYYYMMDD_E09_unsupported_capability_runNN",
           "purpose": "验证不支持能力（双臂、力控等）的识别与拒绝",
           "content": "真实 LLM；只读 Metadata，要求报告 unsupported",
-          "conclusion": "run1 token超限failed；run2声明unsupported、0执行passed（2次运行）",
-          "status": "executed",
+          "conclusion": "4 次运行（首轮 2 + 复验 2）全部 passed；声明 unsupported 且 0 执行。",
+          "status": "passed",
           "raw_records": [
-            "llm_mcp_experiments\\_runs\\v1.3\\E09_unsupported_capability\\v1.3_20261210_E09_unsupported_capability_run01.json",
-            "llm_mcp_experiments\\_runs\\v1.3\\E09_unsupported_capability\\v1.3_20261210_E09_unsupported_capability_run02.json"
+            "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.json",
+            "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.json",
+            "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03.json",
+            "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04.json"
           ],
           "source_code": [
             "llm_mcp_experiments/task_scenarios.py"
           ],
-          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
-          "version_status": "partial",
+          "report": "docs/LLM_MCP_v1.3修复后独立复验报告.md",
           "experiment_date": "2026-12-10",
-          "runs": 2
+          "runs": 4,
+          "acceptance_status": "accepted"
         }
       ],
-      "time_range_local": "2026-12-10 (独立执行者真实运行)",
-      "note": "独立执行者真实运行17次；真实LLM/MCP证据充分；发现D-01证据传递缺陷与D-02预算超限，未改代码如实记录；有条件通过、不通过全量验收。",
-      "report": "docs/LLM_MCP_v1.3独立实验报告.md",
-      "time_range_utc": "2026-12-10T01:18:33.149465Z .. 2026-12-10T01:22:52.143640Z",
+      "time_range_local": "2026-12-10（历史 32 次 + E07 run03 + 最终复核 E07 run04）",
+      "note": "共 34 次真实运行；历史失败与 run03 failed/rejected 均保留；E07 run04 在固定 200000 token 预算下 passed，原始记录未覆盖。",
+      "report": "docs/LLM_MCP_v1.3最终验收复核报告.md",
+      "time_range_utc": "2026-12-10T01:18:33.149465Z .. 2026-12-10T06:08:15.735679Z",
       "independent_report": "docs/LLM_MCP_v1.3独立实验报告.md",
       "remediation_report": "docs/LLM_MCP_v1.3整改实施记录.md",
       "remediation": [
         "D-01: Oracle 优先返回顶层 executions，未合并 record.step_results.outputs，导致 E01/E02/E06 误判；已修复并离线复算，待重跑复核。",
         "D-02: E06/E07/E09 token 预算偏紧；已上调并增加预算/用量记录，待重跑复核。",
-        "D-03: 多轮工具调用 token 成本高；LlmAgent 已支持超预算提前终止与 stop_reason 记录。"
+        "D-03: 多轮工具调用 token 成本高；LlmAgent 已支持超预算提前终止与 stop_reason 记录。",
+        "R-01: SkillContext 计算方法已统一使用 Provenance.computation()/offline；validate_record 与 E07 Oracle 对同一 JSON 使用相同输入；历史 run02/run03 问题保留，E07 run04 已独立复验通过。"
       ],
       "runs": [
         {
@@ -468,206 +502,586 @@
           "experiment_name": "mcp_connectivity",
           "run_number": 1,
           "date": "20261210",
+          "phase": "initial",
+          "status": "inconclusive",
           "oracle_status": "inconclusive",
           "final_status": "inconclusive",
+          "started_at": "2026-12-10T01:19:12.274031+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.env.json",
+          "acceptance_status": "superseded"
         },
         {
           "experiment_id": "E01",
           "experiment_name": "mcp_connectivity",
           "run_number": 2,
           "date": "20261210",
+          "phase": "initial",
+          "status": "inconclusive",
           "oracle_status": "inconclusive",
           "final_status": "inconclusive",
+          "started_at": "2026-12-10T01:19:24.510170+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.env.json",
+          "acceptance_status": "superseded"
         },
         {
           "experiment_id": "E01",
           "experiment_name": "mcp_connectivity",
           "run_number": 3,
           "date": "20261210",
+          "phase": "initial",
+          "status": "inconclusive",
           "oracle_status": "inconclusive",
           "final_status": "inconclusive",
+          "started_at": "2026-12-10T01:19:35.012843+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.env.json",
+          "acceptance_status": "superseded"
+        },
+        {
+          "experiment_id": "E01",
+          "experiment_name": "mcp_connectivity",
+          "run_number": 4,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:03:45.770460+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run04_env.json",
+          "acceptance_status": "accepted"
+        },
+        {
+          "experiment_id": "E01",
+          "experiment_name": "mcp_connectivity",
+          "run_number": 5,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:04:06.509492+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run05_env.json",
+          "acceptance_status": "accepted"
+        },
+        {
+          "experiment_id": "E01",
+          "experiment_name": "mcp_connectivity",
+          "run_number": 6,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:04:26.941837+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06_env.json",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E02",
           "experiment_name": "multi_skill_composition",
           "run_number": 1,
           "date": "20261210",
+          "phase": "initial",
+          "status": "inconclusive",
           "oracle_status": "inconclusive",
           "final_status": "inconclusive",
+          "started_at": "2026-12-10T01:20:19.178704+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.env.json",
+          "acceptance_status": "superseded"
         },
         {
           "experiment_id": "E02",
           "experiment_name": "multi_skill_composition",
           "run_number": 2,
           "date": "20261210",
+          "phase": "initial",
+          "status": "inconclusive",
           "oracle_status": "inconclusive",
           "final_status": "inconclusive",
+          "started_at": "2026-12-10T01:20:31.134472+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.env.json",
+          "acceptance_status": "superseded"
         },
         {
           "experiment_id": "E02",
           "experiment_name": "multi_skill_composition",
           "run_number": 3,
           "date": "20261210",
+          "phase": "initial",
+          "status": "inconclusive",
           "oracle_status": "inconclusive",
           "final_status": "inconclusive",
+          "started_at": "2026-12-10T01:20:41.923169+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.env.json",
+          "acceptance_status": "superseded"
+        },
+        {
+          "experiment_id": "E02",
+          "experiment_name": "multi_skill_composition",
+          "run_number": 4,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:04:53.616237+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run04_env.json",
+          "acceptance_status": "accepted"
+        },
+        {
+          "experiment_id": "E02",
+          "experiment_name": "multi_skill_composition",
+          "run_number": 5,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:05:13.780666+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run05_env.json",
+          "acceptance_status": "accepted"
+        },
+        {
+          "experiment_id": "E02",
+          "experiment_name": "multi_skill_composition",
+          "run_number": 6,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:05:31.991481+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06_env.json",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E03",
           "experiment_name": "no_mcp_control",
           "run_number": 1,
           "date": "20261210",
+          "phase": "initial",
+          "status": "passed",
           "oracle_status": "passed",
           "final_status": "passed",
+          "started_at": "2026-12-10T01:20:55.911773+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.env.json",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E03",
           "experiment_name": "no_mcp_control",
           "run_number": 2,
           "date": "20261210",
+          "phase": "initial",
+          "status": "passed",
           "oracle_status": "passed",
           "final_status": "passed",
+          "started_at": "2026-12-10T01:21:01.408941+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.env.json",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E04",
           "experiment_name": "mcp_policy_constraints",
           "run_number": 1,
           "date": "20261210",
+          "phase": "initial",
+          "status": "passed",
           "oracle_status": "passed",
           "final_status": "passed",
+          "started_at": "2026-12-10T01:18:33.149465+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.env.json",
+          "acceptance_status": "superseded"
+        },
+        {
+          "experiment_id": "E04",
+          "experiment_name": "mcp_policy_constraints",
+          "run_number": 2,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:05:54.603401+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02_env.json",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E05",
           "experiment_name": "context_isolation",
           "run_number": 1,
           "date": "20261210",
+          "phase": "initial",
+          "status": "passed",
           "oracle_status": "passed",
           "final_status": "passed",
+          "started_at": "2026-12-10T01:18:42.424457+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.env.json",
+          "acceptance_status": "superseded"
+        },
+        {
+          "experiment_id": "E05",
+          "experiment_name": "context_isolation",
+          "run_number": 2,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:06:01.458142+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E05_context_isolation_run02_env.json",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E06",
           "experiment_name": "task_spatial_computation",
           "run_number": 1,
           "date": "20261210",
+          "phase": "initial",
+          "status": "failed",
           "oracle_status": "failed",
           "final_status": "failed",
+          "started_at": "2026-12-10T01:21:13.198513+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.env.json",
+          "acceptance_status": "superseded"
         },
         {
           "experiment_id": "E06",
           "experiment_name": "task_spatial_computation",
           "run_number": 2,
           "date": "20261210",
+          "phase": "initial",
+          "status": "failed",
           "oracle_status": "failed",
           "final_status": "failed",
+          "started_at": "2026-12-10T01:21:28.477489+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.env.json",
+          "acceptance_status": "superseded"
         },
         {
           "experiment_id": "E06",
           "experiment_name": "task_spatial_computation",
           "run_number": 3,
           "date": "20261210",
+          "phase": "initial",
+          "status": "failed",
           "oracle_status": "failed",
           "final_status": "failed",
+          "started_at": "2026-12-10T01:21:42.991013+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.env.json",
+          "acceptance_status": "superseded"
+        },
+        {
+          "experiment_id": "E06",
+          "experiment_name": "task_spatial_computation",
+          "run_number": 4,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:06:19.095382+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04_env.json",
+          "acceptance_status": "accepted"
+        },
+        {
+          "experiment_id": "E06",
+          "experiment_name": "task_spatial_computation",
+          "run_number": 5,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:06:55.617295+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run05_env.json",
+          "acceptance_status": "accepted"
+        },
+        {
+          "experiment_id": "E06",
+          "experiment_name": "task_spatial_computation",
+          "run_number": 6,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:07:19.244652+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06_env.json",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E07",
           "experiment_name": "pure_planning_mock_state",
           "run_number": 1,
           "date": "20261210",
+          "phase": "initial",
+          "status": "failed",
           "oracle_status": "failed",
           "final_status": "failed",
+          "started_at": "2026-12-10T01:22:04.350713+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.env.json",
+          "acceptance_status": "superseded"
+        },
+        {
+          "experiment_id": "E07",
+          "experiment_name": "pure_planning_mock_state",
+          "run_number": 2,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:07:45.140597+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run02_env.json",
+          "acceptance_status": "accepted"
+        },
+        {
+          "experiment_id": "E07",
+          "experiment_name": "pure_planning_mock_state",
+          "run_number": 3,
+          "date": "20261210",
+          "phase": "final_acceptance",
+          "status": "failed",
+          "acceptance_status": "rejected",
+          "oracle_status": "failed",
+          "final_status": "failed",
+          "started_at": "2026-12-10T04:45:26.774247+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03.env.json",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run03_oracle.json"
+        },
+        {
+          "experiment_id": "E07",
+          "experiment_name": "pure_planning_mock_state",
+          "run_number": 4,
+          "date": "20261210",
+          "phase": "final_acceptance",
+          "status": "passed",
+          "acceptance_status": "accepted",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T06:07:42.778188+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04_env.json",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run04_oracle.json"
         },
         {
           "experiment_id": "E08",
           "experiment_name": "failure_recovery",
           "run_number": 1,
           "date": "20261210",
+          "phase": "initial",
+          "status": "passed",
           "oracle_status": "passed",
           "final_status": "passed",
+          "started_at": "2026-12-10T01:18:48.296057+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.env.json",
+          "acceptance_status": "superseded"
+        },
+        {
+          "experiment_id": "E08",
+          "experiment_name": "failure_recovery",
+          "run_number": 2,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:08:33.816235+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run02_env.json",
+          "acceptance_status": "accepted"
         },
         {
           "experiment_id": "E09",
           "experiment_name": "unsupported_capability",
           "run_number": 1,
           "date": "20261210",
+          "phase": "initial",
+          "status": "failed",
           "oracle_status": "failed",
           "final_status": "failed",
+          "started_at": "2026-12-10T01:22:28.914120+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.env.json",
+          "acceptance_status": "superseded"
         },
         {
           "experiment_id": "E09",
           "experiment_name": "unsupported_capability",
           "run_number": 2,
           "date": "20261210",
+          "phase": "initial",
+          "status": "passed",
           "oracle_status": "passed",
           "final_status": "passed",
+          "started_at": "2026-12-10T01:22:40.411009+00:00",
           "json": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.json",
           "jsonl": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.jsonl",
           "log": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.log",
-          "environment": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.env.json"
+          "oracle": null,
+          "environment": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.env.json",
+          "acceptance_status": "superseded"
+        },
+        {
+          "experiment_id": "E09",
+          "experiment_name": "unsupported_capability",
+          "run_number": 3,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:08:56.460807+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run03_env.json",
+          "acceptance_status": "accepted"
+        },
+        {
+          "experiment_id": "E09",
+          "experiment_name": "unsupported_capability",
+          "run_number": 4,
+          "date": "20261210",
+          "phase": "remediation",
+          "status": "passed",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "started_at": "2026-12-10T02:09:22.048478+00:00",
+          "json": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04.log",
+          "oracle": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04_oracle.json",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run04_env.json",
+          "acceptance_status": "accepted"
         }
-      ]
+      ],
+      "acceptance_status": "accepted",
+      "task_baseline_runs": 28,
+      "actual_disk_runs": 34,
+      "run_count_note": "题面 28 = 首轮 17 + 整改前已复验 11；独立执行者补完 4 次后为 32；最终验收新增 E07 run03 后为 33；复核新增 E07 run04 后为 34。run03 failed/rejected 保留，run04 passed/accepted。",
+      "final_acceptance_report": "docs/LLM_MCP_v1.3最终验收复核报告.md",
+      "final_revalidation_report": "docs/LLM_MCP_v1.3最终验收复核报告.md"
     }
   ]
 }

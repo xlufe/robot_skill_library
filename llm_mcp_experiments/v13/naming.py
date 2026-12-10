@@ -21,7 +21,7 @@ VERSION = "v1.3"
 VERSION_TAG = "v1.3"
 _FILENAME_RE = re.compile(
     r"^(?P<version>v1\.3)_(?P<date>\d{8})_E(?P<eid>\d{2})_"
-    r"(?P<name>[a-z0-9_]+)_run(?P<run>\d{2})\.(?P<ext>json|jsonl|log|env\.json)$"
+    r"(?P<name>[a-z0-9_]+)_run(?P<run>\d{2})\.(?P<ext>json|jsonl|log|env\.json|oracle\.json)$"
 )
 _EXPERIMENT_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 ARTIFACT_EXTS = ("json", "jsonl", "log", "env.json")
@@ -70,7 +70,9 @@ def filename(*, date: str, experiment_id: str, experiment_name: str,
 
 
 def parse_filename(name: str) -> dict[str, Any]:
-    match = _FILENAME_RE.match(Path(name).name)
+    normalized = Path(name).name.replace("_env.json", ".env.json").replace(
+        "_oracle.json", ".oracle.json")
+    match = _FILENAME_RE.match(normalized)
     if not match:
         raise ValueError(f"not a v1.3 experiment artifact name: {name!r}")
     payload = match.groupdict()

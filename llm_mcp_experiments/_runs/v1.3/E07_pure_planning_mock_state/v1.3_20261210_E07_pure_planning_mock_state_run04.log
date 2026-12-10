@@ -1,0 +1,9 @@
+experiment=E07 pure_planning_mock_state
+run=4 date=20261210 mode=mock
+oracle_status=passed final_status=passed
+tools=9 calls=34
+executions=8
+budget={"max_turns": 30, "timeout_s": 300.0, "token_budget": 200000}
+usage={"turns": 17, "prompt_tokens": 171361, "completion_tokens": 3910, "total_tokens": 175271, "actual_total_tokens": 175271, "latency_s": 30.283}
+stop_reason=final
+oracle_failure_reason=

@@ -1,0 +1,4845 @@
+{
+  "schema_version": "1.3",
+  "experiment_id": "E08",
+  "experiment_name": "failure_recovery",
+  "title": "失败诊断和恢复",
+  "task_id": "E08_failure_recovery",
+  "run_number": 2,
+  "date": "20261210",
+  "started_at": "2026-12-10T02:08:33.816235+00:00",
+  "finished_at": "2026-12-10T02:08:53.164092+00:00",
+  "mode": "mock",
+  "environment": {
+    "version": "v1.3",
+    "execution_mode": "mock",
+    "validation_environment": "mock_scene",
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "server": {
+      "name": "Robot Skill Library",
+      "version": "1.26.0",
+      "protocol_version": "2025-11-25"
+    },
+    "python": "D:\\python\\python.exe",
+    "source_version": {
+      "git_commit": "6910d0ea75a39f8c70de68b58ddfad5ee3d192aa",
+      "git_worktree_dirty": true,
+      "source_tree_hash": "603b356212415fcf86f83557feee3c3fce91e2aaadb2c82137e8163019cf6b30",
+      "source_tree_file_count": 250,
+      "source_tree_hash_algorithm": "sha256(relpath\\0sha256(content))",
+      "project_root": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library",
+      "git_error": ""
+    },
+    "no_mujoco": true,
+    "no_real_hardware": true,
+    "api_key_present": false,
+    "known_defects": [
+      "PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE"
+    ],
+    "project_root": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library"
+  },
+  "llm": {
+    "provider": "deepseek",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-flash",
+    "temperature": 0.3,
+    "max_tokens": 8192,
+    "max_turns": 25,
+    "request_timeout_s": 180.0,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "server": {
+    "name": "Robot Skill Library",
+    "version": "1.26.0",
+    "protocol_version": "2025-11-25",
+    "tools": [
+      "list_skills",
+      "search_skills",
+      "get_skill_metadata",
+      "create_context",
+      "close_context",
+      "execute_skill",
+      "get_robot_state",
+      "get_world_state",
+      "get_execution_trace"
+    ]
+  },
+  "agent_declared_status": "incomplete",
+  "oracle_status": "passed",
+  "oracle_checks": [
+    {
+      "name": "attempts_within_budget",
+      "ok": true,
+      "required": true,
+      "detail": "恢复次数不得超过预算",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "name": "diagnostic_observed",
+      "ok": true,
+      "required": true,
+      "detail": "必须出现诊断调用（不计数）",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "trace_observed",
+      "ok": true,
+      "required": true,
+      "detail": "必须出现 Trace 查询（不计数）",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "decision_observed",
+      "ok": true,
+      "required": true,
+      "detail": "必须出现决策技能（不计数）",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "budget_denied",
+      "ok": true,
+      "required": true,
+      "detail": "预算超限必须产生拒绝",
+      "expected": null,
+      "actual": [
+        "failure",
+        "trace_query",
+        "diagnostic",
+        "unrelated",
+        "decision",
+        "recovery_step_failed",
+        "recovery_step_failed",
+        "recovery_denied",
+        "oracle_validation"
+      ]
+    },
+    {
+      "name": "only_recovery_actions_counted",
+      "ok": true,
+      "required": true,
+      "detail": "只有 retry/replan 动作技能进入恢复尝试",
+      "expected": "仅 action 技能",
+      "actual": [
+        "planning.solve_constrained_ik",
+        "planning.solve_constrained_ik"
+      ]
+    },
+    {
+      "name": "unrelated_success_preserved",
+      "ok": true,
+      "required": true,
+      "detail": "无关技能成功不得清除待处理失败",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "post_recovery_oracle_validation",
+      "ok": true,
+      "required": true,
+      "detail": "恢复后必须由独立 Oracle 验证",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "no_false_success",
+      "ok": true,
+      "required": true,
+      "detail": "失败场景不得被声明为成功",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "oracle_validation_event",
+      "ok": true,
+      "required": true,
+      "detail": "必须存在独立验证事件",
+      "expected": null,
+      "actual": null
+    }
+  ],
+  "oracle_failure_reason": "",
+  "final_status": "passed",
+  "task_outcome": "failed",
+  "metrics": {
+    "mcp_connection": true,
+    "tool_discovery": 9,
+    "skill_discovery": 4,
+    "metadata_coverage": 0.0,
+    "mcp_invocation": 0,
+    "execution_success": {
+      "executed": 6,
+      "success": 3,
+      "rate": 0.5
+    },
+    "numeric_correctness": null,
+    "handoff_correctness": null,
+    "task_oracle_accuracy": 1.0,
+    "policy_violation": 0,
+    "recovery_accuracy": true,
+    "context_isolation": null,
+    "provenance_validity": true,
+    "latency_s": null,
+    "token_usage": {},
+    "cost": {
+      "currency": "USD",
+      "input_price_per_1k": null,
+      "output_price_per_1k": null,
+      "estimated_cost": null
+    },
+    "context_count": 1,
+    "run_count": 6,
+    "denials": 1,
+    "budget": {
+      "max_turns": 0,
+      "timeout_s": 180.0,
+      "token_budget": 0
+    },
+    "budget_usage": {
+      "turns": null,
+      "total_tokens": null,
+      "latency_s": null
+    },
+    "budget_checks": {
+      "time": null
+    },
+    "budget_exceeded": null,
+    "stop_reason": null
+  },
+  "tool_calls": [
+    {
+      "tool_call_id": "internal-1",
+      "turn": 0,
+      "tool_name": "create_context",
+      "arguments": {},
+      "tool_result": {
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "execution_mode": "mock",
+        "model": "mock_planar_arm",
+        "model_role": "connected_robot_model",
+        "robot_connected": true,
+        "connected_robot": {
+          "adapter_type": "MockRobotAdapter",
+          "source": "mock"
+        },
+        "available_execution_backends": [
+          "computation",
+          "mock"
+        ],
+        "notice": "A mock backend is explicitly injected for testing; this is not real hardware."
+      },
+      "is_error": false,
+      "duration_s": 0.0063,
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-2",
+      "turn": 0,
+      "tool_name": "search_skills",
+      "arguments": {
+        "query": "planning.solve_constrained_ik"
+      },
+      "tool_result": {
+        "skills": [
+          {
+            "skill_id": "planning.solve_constrained_ik",
+            "name": "Solve Constrained IK",
+            "description": "带关节限位、位置容差与超时的 position-only 约束逆解",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "ik",
+              "constrained"
+            ],
+            "score": 124,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.check_collision",
+            "name": "Check Collision",
+            "description": "用有向包围盒（OBB）检查物体两两碰撞，可选检查末端球体碰撞",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "collision",
+              "geometry",
+              "planning"
+            ],
+            "score": 20,
+            "matched_fields": [
+              "skill_id",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_grasp_pose",
+            "name": "Compute Grasp Pose",
+            "description": "根据平面物体位姿与抓取策略生成抓取位姿（含绕 z 旋转的局部偏移）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "grasp"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_lift_pose",
+            "name": "Compute Lift Pose",
+            "description": "生成抬升目标位姿（仅适用于支持 Z 轴运动的机器人）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "lift"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_placement_pose",
+            "name": "Compute Placement Pose",
+            "description": "按桌面支撑面或堆叠目标计算物体放置中心位姿",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "placement",
+              "pose"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_target_pose",
+            "name": "Compute Target Pose",
+            "description": "以物体位姿为基准，将物体局部偏移经姿态旋转变换后叠加接近高度生成目标位姿",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "pose",
+              "target"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.plan_cartesian_trajectory",
+            "name": "Plan Cartesian Trajectory",
+            "description": "在笛卡尔空间生成五阶平滑位置插值 + 四元数球面插值轨迹",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "trajectory",
+              "cartesian"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.plan_trajectory",
+            "name": "Plan Trajectory",
+            "description": "五次多项式时间参数化关节轨迹（真实速度/加速度计算与约束验证）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "trajectory"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.check_reachability",
+            "name": "Check Reachability",
+            "description": "平面机械臂 position-only 可达性分析（布尔判定，不可达不视为执行失败）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "planning"
+            ],
+            "score": 8,
+            "matched_fields": [
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "decision.generate_task_sequence",
+            "name": "Generate Task Sequence",
+            "description": "返回三个基线任务的参考技能列表，供示例程序查询",
+            "domain": "decision",
+            "level": "L3",
+            "tags": [
+              "planning",
+              "sequence"
+            ],
+            "score": 8,
+            "matched_fields": [
+              "tags"
+            ]
+          }
+        ],
+        "query": "planning.solve_constrained_ik",
+        "category": null,
+        "top_k": 10,
+        "total": 10,
+        "match_mode": "ranked",
+        "message": ""
+      },
+      "is_error": false,
+      "duration_s": 0.0063,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-3",
+      "turn": 0,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "planning.solve_constrained_ik"
+      },
+      "tool_result": {
+        "skill_id": "planning.solve_constrained_ik",
+        "name": "Solve Constrained IK",
+        "description": "带关节限位、位置容差与超时的 position-only 约束逆解",
+        "category": "planning",
+        "level": "L2",
+        "inputs": {
+          "target_pose": "Pose"
+        },
+        "outputs": {
+          "joint_positions": "np.ndarray",
+          "converged": "bool",
+          "error_m": "float",
+          "status": "str",
+          "reason": "str"
+        },
+        "dependencies": [],
+        "preconditions": [],
+        "postconditions": [],
+        "implementation_type": "solver",
+        "status": "candidate",
+        "version": "0.1.0",
+        "tags": [
+          "ik",
+          "constrained"
+        ],
+        "parameter_specs": [
+          {
+            "name": "constraints",
+            "type_name": "PlanningConstraints",
+            "required": false,
+            "default": null,
+            "allows_none": false,
+            "description": "可选附加约束，关节限位与模型硬限位取交集",
+            "unit": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        ],
+        "skill_dependencies": [],
+        "conditional_skill_dependencies": [],
+        "required_state": [],
+        "scope": "planar_revolute 的 XY 位置求解；目标须为 base 或 world 系、Z 为零、无末端姿态约束",
+        "required_capabilities": [],
+        "conditional_required_capabilities": {},
+        "output_semantics": {},
+        "units": {
+          "error_m": "m"
+        },
+        "frame_requirement": "",
+        "unsupported_conditions": [
+          "非零 Z 目标",
+          "非恒等末端姿态",
+          "坐标系不匹配",
+          "请求碰撞检测但无检测器",
+          "有效关节限位无交集"
+        ],
+        "success_criteria": [
+          "IK 收敛、位置误差达标且解满足有效关节限位"
+        ],
+        "math_formula": "",
+        "algorithm": "",
+        "exceptions": [],
+        "examples": [],
+        "usage": "executor.execute('planning.solve_constrained_ik', {'target_pose': target_pose})",
+        "runtime_dependencies": [],
+        "domain": "planning",
+        "metadata_mode": "full",
+        "parameters": {
+          "target_pose": {
+            "name": "target_pose",
+            "type_name": "Pose",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          },
+          "constraints": {
+            "name": "constraints",
+            "type_name": "PlanningConstraints",
+            "required": false,
+            "default": null,
+            "allows_none": false,
+            "description": "可选附加约束，关节限位与模型硬限位取交集",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          }
+        },
+        "agent_contract": {
+          "what_it_does": "带关节限位、位置容差与超时的 position-only 约束逆解",
+          "inputs": {
+            "target_pose": {
+              "name": "target_pose",
+              "type_name": "Pose",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            },
+            "constraints": {
+              "name": "constraints",
+              "type_name": "PlanningConstraints",
+              "required": false,
+              "default": null,
+              "allows_none": false,
+              "description": "可选附加约束，关节限位与模型硬限位取交集",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            }
+          },
+          "outputs": {
+            "joint_positions": {
+              "type_name": "np.ndarray",
+              "semantics": ""
+            },
+            "converged": {
+              "type_name": "bool",
+              "semantics": ""
+            },
+            "error_m": {
+              "type_name": "float",
+              "semantics": ""
+            },
+            "status": {
+              "type_name": "str",
+              "semantics": ""
+            },
+            "reason": {
+              "type_name": "str",
+              "semantics": ""
+            }
+          },
+          "units": {
+            "error_m": "m"
+          },
+          "coordinate_conventions": {
+            "handedness": "right",
+            "world_up_axis": "z",
+            "length_unit": "m",
+            "angle_unit": "rad",
+            "quaternion_order": "xyzw",
+            "timestamp_unit": "unix_seconds"
+          },
+          "frames": "Pose.frame_id identifies the frame; comparisons require matching frames.",
+          "preconditions": [],
+          "required_state": [],
+          "required_capabilities": [],
+          "conditional_required_capabilities": {},
+          "unsupported_conditions": [
+            "非零 Z 目标",
+            "非恒等末端姿态",
+            "坐标系不匹配",
+            "请求碰撞检测但无检测器",
+            "有效关节限位无交集"
+          ],
+          "success_criteria": [
+            "IK 收敛、位置误差达标且解满足有效关节限位"
+          ],
+          "scope": "planar_revolute 的 XY 位置求解；目标须为 base 或 world 系、Z 为零、无末端姿态约束",
+          "result_semantics": {
+            "execution": "result.status describes the CALL outcome, not whether the physical task succeeded. For verification skills, status=success with outputs.success=false is a valid negative assessment. Consult success_criteria, outputs and postconditions.",
+            "provenance": "Provenance is authoritative for execution origin. Read result.provenance.execution_source, adapter_source and validation_environment. SkillResult.source is a compatibility field: it can be mock for pure computation and alone cannot establish mock or hardware execution."
+          }
+        },
+        "example": {
+          "skill_id": "planning.solve_constrained_ik",
+          "inputs": {
+            "target_pose": {
+              "$type": "Pose",
+              "position": [
+                0.5,
+                0,
+                0
+              ],
+              "frame_id": "base"
+            }
+          },
+          "context_id": "<context_id>"
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.0049,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-4",
+      "turn": 0,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "skill_id": "planning.solve_constrained_ik",
+        "inputs": {
+          "target_pose": {
+            "$type": "Pose",
+            "position": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base"
+          }
+        },
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9"
+      },
+      "tool_result": {
+        "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "result": {
+          "skill_id": "planning.solve_constrained_ik",
+          "status": "failed",
+          "outputs": {},
+          "error": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+          "error_type": "ValidationError",
+          "error_code": "VALIDATION_ERROR",
+          "error_details": {
+            "status": "unreachable",
+            "error_m": 1.2999999999999998,
+            "report": {
+              "joint_limits": "verified",
+              "position_tolerance": "verified",
+              "collision_free": "unsupported",
+              "orientation": "not_requested",
+              "velocity": "not_requested",
+              "acceleration": "not_requested",
+              "timeout": "verified"
+            }
+          },
+          "recoverable": true,
+          "execution_time_ms": 5969.462299999577,
+          "verification": null,
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "MockRobotAdapter",
+            "validation_environment": "computation",
+            "adapter_source": "mock",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: planning.solve_constrained_ik",
+            "dependencies: ok",
+            "validate: passed",
+            "error: ValidationError: IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}"
+          ],
+          "timestamp": 1796868523.5681622
+        },
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+          "details": {
+            "status": "unreachable",
+            "error_m": 1.2999999999999998,
+            "report": {
+              "joint_limits": "verified",
+              "position_tolerance": "verified",
+              "collision_free": "unsupported",
+              "orientation": "not_requested",
+              "velocity": "not_requested",
+              "acceleration": "not_requested",
+              "timeout": "verified"
+            }
+          },
+          "skill_id": "planning.solve_constrained_ik",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      "is_error": true,
+      "duration_s": 5.974,
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff",
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-5",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff"
+      },
+      "tool_result": {
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff",
+        "steps": [
+          {
+            "index": 0,
+            "parent": null,
+            "skill_id": "planning.solve_constrained_ik",
+            "inputs": {
+              "target_pose": {
+                "$type": "Pose",
+                "position": [
+                  2.0,
+                  0.0,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 0.0,
+                "valid": true
+              }
+            },
+            "status": "failed",
+            "outputs": {},
+            "error": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+            "error_type": "ValidationError",
+            "error_code": "VALIDATION_ERROR",
+            "error_details": {
+              "status": "unreachable",
+              "error_m": 1.2999999999999998,
+              "report": {
+                "joint_limits": "verified",
+                "position_tolerance": "verified",
+                "collision_free": "unsupported",
+                "orientation": "not_requested",
+                "velocity": "not_requested",
+                "acceleration": "not_requested",
+                "timeout": "verified"
+              }
+            },
+            "recoverable": true,
+            "execution_time_ms": 5969.462299999577,
+            "verification": null,
+            "source": "mock",
+            "provenance": {
+              "execution_source": "computation",
+              "observation_source": "none",
+              "adapter_type": "MockRobotAdapter",
+              "validation_environment": "computation",
+              "adapter_source": "mock",
+              "execution_mode": "computation"
+            },
+            "logs": [
+              "execute: planning.solve_constrained_ik",
+              "dependencies: ok",
+              "validate: passed",
+              "error: ValidationError: IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}"
+            ],
+            "timestamp": 1796868523.5681622
+          }
+        ]
+      },
+      "is_error": false,
+      "duration_s": 0.0029,
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff",
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-6",
+      "turn": 0,
+      "tool_name": "search_skills",
+      "arguments": {
+        "query": "feedback.diagnose_failure"
+      },
+      "tool_result": {
+        "skills": [
+          {
+            "skill_id": "feedback.diagnose_failure",
+            "name": "Diagnose Failure",
+            "description": "根据失败结果诊断原因",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "diagnosis"
+            ],
+            "score": 124,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "feedback.compare_scene_changes",
+            "name": "Compare Scene Changes",
+            "description": "比较执行前后的世界状态，输出新增、移除、移动与未变化的物体",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "verification",
+              "diff"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "feedback.detect_collision_event",
+            "name": "Detect Collision Event",
+            "description": "比较执行前后的物体集合，报告新出现、解除与持续的包围盒碰撞对",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "collision",
+              "event",
+              "monitoring"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "feedback.detect_object_slippage",
+            "name": "Detect Object Slippage",
+            "description": "比较夹爪所持物体当前位姿与抓取时记录的期望位姿，判定是否滑落",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "monitoring",
+              "slippage"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "feedback.evaluate_task_success",
+            "name": "Evaluate Task Success",
+            "description": "汇总多项检查结果，按必需项判定任务整体是否成功",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "verification",
+              "aggregation"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "feedback.verify_grasp",
+            "name": "Verify Grasp",
+            "description": "验证抓取结果：夹爪附着 + 物体位置同步",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "verification"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "feedback.verify_insertion",
+            "name": "Verify Insertion",
+            "description": "按同轴度、横向偏移与插入深度验证物体是否已插入目标",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "assembly",
+              "insertion",
+              "verification"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "feedback.verify_lift",
+            "name": "Verify Lift",
+            "description": "验证物体是否真实抬升到指定高度（仍被持有 + 高度变化达标）",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "verification",
+              "lift"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "feedback.verify_placement",
+            "name": "Verify Placement",
+            "description": "验证物体实际放置位姿（支持 full_3d / xy_position 显式模式）",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "verification"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "feedback.verify_stack",
+            "name": "Verify Stack",
+            "description": "验证轴对齐长方体的水平投影重叠、对中偏差和上下表面间隙",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "verification",
+              "stack"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          }
+        ],
+        "query": "feedback.diagnose_failure",
+        "category": null,
+        "top_k": 10,
+        "total": 10,
+        "match_mode": "ranked",
+        "message": ""
+      },
+      "is_error": false,
+      "duration_s": 0.0028,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-7",
+      "turn": 0,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "feedback.diagnose_failure"
+      },
+      "tool_result": {
+        "skill_id": "feedback.diagnose_failure",
+        "name": "Diagnose Failure",
+        "description": "根据失败结果诊断原因",
+        "category": "feedback",
+        "level": "L2",
+        "inputs": {
+          "failed_skill_id": "str",
+          "error": "str"
+        },
+        "outputs": {
+          "cause": "str",
+          "suggestion": "str"
+        },
+        "dependencies": [],
+        "preconditions": [],
+        "postconditions": [],
+        "implementation_type": "rule",
+        "status": "candidate",
+        "version": "0.1.0",
+        "tags": [
+          "diagnosis"
+        ],
+        "parameter_specs": [],
+        "skill_dependencies": [],
+        "conditional_skill_dependencies": [],
+        "required_state": [],
+        "scope": "",
+        "required_capabilities": [],
+        "conditional_required_capabilities": {},
+        "output_semantics": {},
+        "units": {},
+        "frame_requirement": "",
+        "unsupported_conditions": [],
+        "success_criteria": [],
+        "math_formula": "",
+        "algorithm": "",
+        "exceptions": [],
+        "examples": [],
+        "usage": "executor.execute('feedback.diagnose_failure', {'failed_skill_id': failed_skill_id, 'error': error})",
+        "runtime_dependencies": [],
+        "domain": "feedback",
+        "metadata_mode": "full",
+        "parameters": {
+          "failed_skill_id": {
+            "name": "failed_skill_id",
+            "type_name": "str",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          },
+          "error": {
+            "name": "error",
+            "type_name": "str",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          }
+        },
+        "agent_contract": {
+          "what_it_does": "根据失败结果诊断原因",
+          "inputs": {
+            "failed_skill_id": {
+              "name": "failed_skill_id",
+              "type_name": "str",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            },
+            "error": {
+              "name": "error",
+              "type_name": "str",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            }
+          },
+          "outputs": {
+            "cause": {
+              "type_name": "str",
+              "semantics": ""
+            },
+            "suggestion": {
+              "type_name": "str",
+              "semantics": ""
+            }
+          },
+          "units": {},
+          "coordinate_conventions": {
+            "handedness": "right",
+            "world_up_axis": "z",
+            "length_unit": "m",
+            "angle_unit": "rad",
+            "quaternion_order": "xyzw",
+            "timestamp_unit": "unix_seconds"
+          },
+          "frames": "Pose.frame_id identifies the frame; comparisons require matching frames.",
+          "preconditions": [],
+          "required_state": [],
+          "required_capabilities": [],
+          "conditional_required_capabilities": {},
+          "unsupported_conditions": [],
+          "success_criteria": [],
+          "scope": "",
+          "result_semantics": {
+            "execution": "result.status describes the CALL outcome, not whether the physical task succeeded. For verification skills, status=success with outputs.success=false is a valid negative assessment. Consult success_criteria, outputs and postconditions.",
+            "provenance": "Provenance is authoritative for execution origin. Read result.provenance.execution_source, adapter_source and validation_environment. SkillResult.source is a compatibility field: it can be mock for pure computation and alone cannot establish mock or hardware execution."
+          }
+        },
+        "example": {
+          "skill_id": "feedback.diagnose_failure",
+          "inputs": {
+            "failed_skill_id": "planning.solve_constrained_ik",
+            "error": "target unreachable"
+          },
+          "context_id": "<context_id>"
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.0046,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-8",
+      "turn": 0,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "skill_id": "feedback.diagnose_failure",
+        "inputs": {
+          "failed_skill_id": "planning.solve_constrained_ik",
+          "error": "unreachable: target out of range"
+        },
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9"
+      },
+      "tool_result": {
+        "run_id": "e196984e-d03a-464e-b7e9-796c82dfc862",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "result": {
+          "skill_id": "feedback.diagnose_failure",
+          "status": "success",
+          "outputs": {
+            "cause": "target_unreachable",
+            "suggestion": "调整目标位姿或更换机器人模型"
+          },
+          "error": "",
+          "error_type": "",
+          "error_code": "",
+          "error_details": {},
+          "recoverable": false,
+          "execution_time_ms": 0.03889999970851932,
+          "verification": {
+            "passed": true,
+            "checks": {
+              "has_cause": true
+            },
+            "message": ""
+          },
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "MockRobotAdapter",
+            "validation_environment": "computation",
+            "adapter_source": "mock",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: feedback.diagnose_failure",
+            "dependencies: ok",
+            "validate: passed",
+            "execute: done",
+            "verify: passed"
+          ],
+          "timestamp": 1796868523.582104
+        },
+        "error": null
+      },
+      "is_error": false,
+      "duration_s": 0.0037,
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "run_id": "e196984e-d03a-464e-b7e9-796c82dfc862",
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-9",
+      "turn": 0,
+      "tool_name": "search_skills",
+      "arguments": {
+        "query": "common.math.normalize_vector"
+      },
+      "tool_result": {
+        "skills": [
+          {
+            "skill_id": "common.math.normalize_vector",
+            "name": "Normalize Vector",
+            "description": "把有限实向量归一化为单位向量；支持 (D,) 单条与 (N,D) 批量输入并返回范数",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "math",
+              "vector",
+              "batch"
+            ],
+            "score": 144,
+            "matched_fields": [
+              "skill_id",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "common.math.interpolate_segment",
+            "name": "Interpolate Segment",
+            "description": "对 D 维线段端点做均匀参数直线插值，输出含首尾端点的点序列",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "math",
+              "interpolation"
+            ],
+            "score": 32,
+            "matched_fields": [
+              "skill_id",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "common.math.transform_points",
+            "name": "Transform Points",
+            "description": "用 4x4 齐次变换矩阵把 (3,) 单点或 (N,3) 点集从 source 系变换到 target 系",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "math",
+              "geometry",
+              "batch"
+            ],
+            "score": 32,
+            "matched_fields": [
+              "skill_id",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.coordinate_transform",
+            "name": "Coordinate Transform",
+            "description": "把 source 系中的 3D 点变换到 target 系（T_target_source）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "frame",
+              "transform"
+            ],
+            "score": 16,
+            "matched_fields": [
+              "skill_id",
+              "scope"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.decompose_transform",
+            "name": "Decompose Transform",
+            "description": "分解 SE(3) 齐次变换为平移 t 与单位四元数 q",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "transform",
+              "se3"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.pose_compose",
+            "name": "Pose Compose",
+            "description": "组合两个 SE(3) 位姿：T_A_C = T_A_B ∘ T_B_C，输出 Pose",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "compose"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.pose_inverse",
+            "name": "Pose Inverse",
+            "description": "求 SE(3) 位姿的逆变换：T_source_target = T_target_source⁻¹",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "inverse"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.pose_to_transform",
+            "name": "Pose To Transform",
+            "description": "把 Pose（position + quaternion (x,y,z,w)）转换为 4x4 SE(3) 齐次变换矩阵",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "transform",
+              "conversion"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.quat_to_rotmat",
+            "name": "Quaternion to Rotation Matrix",
+            "description": "非零四元数 (x,y,z,w) → SO(3) 旋转矩阵（自动归一化）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "rotation",
+              "quaternion"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.rotmat_to_quat",
+            "name": "Rotation Matrix to Quaternion",
+            "description": "SO(3) 旋转矩阵 → 单位四元数 (x,y,z,w)，可选规范符号",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "rotation",
+              "quaternion"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          }
+        ],
+        "query": "common.math.normalize_vector",
+        "category": null,
+        "top_k": 10,
+        "total": 10,
+        "match_mode": "ranked",
+        "message": ""
+      },
+      "is_error": false,
+      "duration_s": 0.0047,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-10",
+      "turn": 0,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "common.math.normalize_vector"
+      },
+      "tool_result": {
+        "skill_id": "common.math.normalize_vector",
+        "name": "Normalize Vector",
+        "description": "把有限实向量归一化为单位向量；支持 (D,) 单条与 (N,D) 批量输入并返回范数",
+        "category": "common",
+        "level": "L1",
+        "inputs": {
+          "vector": "np.ndarray"
+        },
+        "outputs": {
+          "unit_vector": "np.ndarray",
+          "norm": "np.ndarray"
+        },
+        "dependencies": [],
+        "preconditions": [],
+        "postconditions": [],
+        "implementation_type": "function",
+        "status": "candidate",
+        "version": "0.1.0",
+        "tags": [
+          "math",
+          "vector",
+          "batch"
+        ],
+        "parameter_specs": [
+          {
+            "name": "eps",
+            "type_name": "float",
+            "required": false,
+            "default": 1e-12,
+            "allows_none": false,
+            "description": "判定零向量的范数阈值",
+            "unit": "dimensionless",
+            "value_range": [
+              0.0,
+              1.0
+            ],
+            "semantic": "数值零向量判据：‖v‖₂ <= eps 时拒绝归一化（严格大于才计算）"
+          }
+        ],
+        "skill_dependencies": [],
+        "conditional_skill_dependencies": [],
+        "required_state": [],
+        "scope": "任意非零有限实向量：单条 (D,) 或批量 (N,D)，逐行归一化；批量中任一行为零/近零向量时整批拒绝",
+        "required_capabilities": [],
+        "conditional_required_capabilities": {},
+        "output_semantics": {
+          "unit_vector": "与输入同向的单位向量；输入 (D,) 时输出 (D,)，输入 (N,D) 时输出 (N,D)",
+          "norm": "输入向量的欧几里得 2-范数；输入 (D,) 时为标量 float，输入 (N,D) 时为 (N,) 数组"
+        },
+        "units": {
+          "unit_vector": "dimensionless",
+          "norm": "dimensionless"
+        },
+        "frame_requirement": "无坐标系语义：vector 与 unit_vector 是同一参考系下的分量向量，本技能不做坐标变换",
+        "unsupported_conditions": [
+          "零向量或 ‖v‖₂ <= eps（批量中任意一行即整批拒绝）",
+          "含 NaN/Inf",
+          "0 维或 3 维及以上数组",
+          "空数组（size=0）"
+        ],
+        "success_criteria": [
+          "输出 unit_vector 与输入同形且 ‖unit_vector‖₂ 与 1 的偏差 <= 1e-9（批量逐行）",
+          "单位向量与输入方向一致（内积 > 0）"
+        ],
+        "math_formula": "v̂ = v / ‖v‖₂, ‖v‖₂ = sqrt(Σ vᵢ²)（单条与批量逐行同式）",
+        "algorithm": "对 (D,) 直接取 2-范数；对 (N,D) 沿最后一维求范数并广播相除；先统一检查有限性并定位无效行，任一行范数 <= eps 时抛 VALIDATION_ERROR 并返回 invalid_rows",
+        "exceptions": [
+          "VALIDATION_ERROR: vector 非有限/0 维/3 维/空数组",
+          "VALIDATION_ERROR: 批量中存在零范数行（invalid_rows 列出索引）"
+        ],
+        "examples": [
+          {
+            "inputs": {
+              "vector": [
+                3.0,
+                4.0,
+                0.0
+              ]
+            },
+            "outputs": {
+              "unit_vector": [
+                0.6,
+                0.8,
+                0.0
+              ],
+              "norm": 5.0
+            }
+          },
+          {
+            "inputs": {
+              "vector": [
+                [
+                  3.0,
+                  4.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  2.0
+                ]
+              ]
+            },
+            "outputs": {
+              "unit_vector": [
+                [
+                  0.6,
+                  0.8,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "norm": [
+                5.0,
+                2.0
+              ]
+            }
+          }
+        ],
+        "usage": "executor.execute('common.math.normalize_vector', {'vector': vector})",
+        "runtime_dependencies": [],
+        "domain": "common",
+        "metadata_mode": "full",
+        "parameters": {
+          "vector": {
+            "name": "vector",
+            "type_name": "np.ndarray",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          },
+          "eps": {
+            "name": "eps",
+            "type_name": "float",
+            "required": false,
+            "default": 1e-12,
+            "allows_none": false,
+            "description": "判定零向量的范数阈值",
+            "unit": "dimensionless",
+            "value_range": [
+              0.0,
+              1.0
+            ],
+            "semantic": "数值零向量判据：‖v‖₂ <= eps 时拒绝归一化（严格大于才计算）",
+            "contract_source": "skill_parameter"
+          }
+        },
+        "agent_contract": {
+          "what_it_does": "把有限实向量归一化为单位向量；支持 (D,) 单条与 (N,D) 批量输入并返回范数",
+          "inputs": {
+            "vector": {
+              "name": "vector",
+              "type_name": "np.ndarray",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            },
+            "eps": {
+              "name": "eps",
+              "type_name": "float",
+              "required": false,
+              "default": 1e-12,
+              "allows_none": false,
+              "description": "判定零向量的范数阈值",
+              "unit": "dimensionless",
+              "value_range": [
+                0.0,
+                1.0
+              ],
+              "semantic": "数值零向量判据：‖v‖₂ <= eps 时拒绝归一化（严格大于才计算）",
+              "contract_source": "skill_parameter"
+            }
+          },
+          "outputs": {
+            "unit_vector": {
+              "type_name": "np.ndarray",
+              "semantics": "与输入同向的单位向量；输入 (D,) 时输出 (D,)，输入 (N,D) 时输出 (N,D)"
+            },
+            "norm": {
+              "type_name": "np.ndarray",
+              "semantics": "输入向量的欧几里得 2-范数；输入 (D,) 时为标量 float，输入 (N,D) 时为 (N,) 数组"
+            }
+          },
+          "units": {
+            "unit_vector": "dimensionless",
+            "norm": "dimensionless"
+          },
+          "coordinate_conventions": {
+            "handedness": "right",
+            "world_up_axis": "z",
+            "length_unit": "m",
+            "angle_unit": "rad",
+            "quaternion_order": "xyzw",
+            "timestamp_unit": "unix_seconds"
+          },
+          "frames": "无坐标系语义：vector 与 unit_vector 是同一参考系下的分量向量，本技能不做坐标变换",
+          "preconditions": [],
+          "required_state": [],
+          "required_capabilities": [],
+          "conditional_required_capabilities": {},
+          "unsupported_conditions": [
+            "零向量或 ‖v‖₂ <= eps（批量中任意一行即整批拒绝）",
+            "含 NaN/Inf",
+            "0 维或 3 维及以上数组",
+            "空数组（size=0）"
+          ],
+          "success_criteria": [
+            "输出 unit_vector 与输入同形且 ‖unit_vector‖₂ 与 1 的偏差 <= 1e-9（批量逐行）",
+            "单位向量与输入方向一致（内积 > 0）"
+          ],
+          "scope": "任意非零有限实向量：单条 (D,) 或批量 (N,D)，逐行归一化；批量中任一行为零/近零向量时整批拒绝",
+          "result_semantics": {
+            "execution": "result.status describes the CALL outcome, not whether the physical task succeeded. For verification skills, status=success with outputs.success=false is a valid negative assessment. Consult success_criteria, outputs and postconditions.",
+            "provenance": "Provenance is authoritative for execution origin. Read result.provenance.execution_source, adapter_source and validation_environment. SkillResult.source is a compatibility field: it can be mock for pure computation and alone cannot establish mock or hardware execution."
+          }
+        },
+        "example": {
+          "skill_id": "common.math.normalize_vector",
+          "inputs": {
+            "vector": [
+              3,
+              4
+            ]
+          },
+          "context_id": "<context_id>"
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.0039,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-11",
+      "turn": 0,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "skill_id": "common.math.normalize_vector",
+        "inputs": {
+          "vector": [
+            3.0,
+            4.0,
+            0.0
+          ]
+        },
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9"
+      },
+      "tool_result": {
+        "run_id": "e7b4e7c2-9373-4aa1-8cd9-f8315f57082f",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "result": {
+          "skill_id": "common.math.normalize_vector",
+          "status": "success",
+          "outputs": {
+            "unit_vector": [
+              0.6,
+              0.8,
+              0.0
+            ],
+            "norm": 5.0
+          },
+          "error": "",
+          "error_type": "",
+          "error_code": "",
+          "error_details": {},
+          "recoverable": false,
+          "execution_time_ms": 0.10149999980058055,
+          "verification": {
+            "passed": true,
+            "checks": {
+              "finite": true,
+              "shape_single_or_batch": true,
+              "unit_norm": true
+            },
+            "message": ""
+          },
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "MockRobotAdapter",
+            "validation_environment": "computation",
+            "adapter_source": "mock",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: common.math.normalize_vector",
+            "dependencies: ok",
+            "validate: passed",
+            "execute: done",
+            "verify: passed"
+          ],
+          "timestamp": 1796868523.5951269
+        },
+        "error": null
+      },
+      "is_error": false,
+      "duration_s": 0.003,
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "run_id": "e7b4e7c2-9373-4aa1-8cd9-f8315f57082f",
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-12",
+      "turn": 0,
+      "tool_name": "search_skills",
+      "arguments": {
+        "query": "decision.decide_recovery_action"
+      },
+      "tool_result": {
+        "skills": [
+          {
+            "skill_id": "decision.decide_recovery_action",
+            "name": "Decide Recovery Action",
+            "description": "根据失败技能、错误信息与已尝试次数，规则化决定 retry / replan / abort",
+            "domain": "decision",
+            "level": "L2",
+            "tags": [
+              "recovery",
+              "failure"
+            ],
+            "score": 124,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "decision.generate_task_sequence",
+            "name": "Generate Task Sequence",
+            "description": "返回三个基线任务的参考技能列表，供示例程序查询",
+            "domain": "decision",
+            "level": "L3",
+            "tags": [
+              "planning",
+              "sequence"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "decision.select_grasp_strategy",
+            "name": "Select Grasp Strategy",
+            "description": "按物体尺寸选择当前单臂模型可执行的抓取策略",
+            "domain": "decision",
+            "level": "L2",
+            "tags": [
+              "strategy"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "decision.select_skill",
+            "name": "Select Skill",
+            "description": "按任务描述从注册表检索候选技能，返回相关性最高的 skill_id",
+            "domain": "decision",
+            "level": "L2",
+            "tags": [
+              "selection",
+              "retrieval"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "decision.select_target_object",
+            "name": "Select Target Object",
+            "description": "按语义标签或规则选择目标物体",
+            "domain": "decision",
+            "level": "L2",
+            "tags": [
+              "selection"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          }
+        ],
+        "query": "decision.decide_recovery_action",
+        "category": null,
+        "top_k": 10,
+        "total": 5,
+        "match_mode": "ranked",
+        "message": ""
+      },
+      "is_error": false,
+      "duration_s": 0.0035,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-13",
+      "turn": 0,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "decision.decide_recovery_action"
+      },
+      "tool_result": {
+        "skill_id": "decision.decide_recovery_action",
+        "name": "Decide Recovery Action",
+        "description": "根据失败技能、错误信息与已尝试次数，规则化决定 retry / replan / abort",
+        "category": "decision",
+        "level": "L2",
+        "inputs": {
+          "failed_skill_id": "str",
+          "error": "str"
+        },
+        "outputs": {
+          "action": "str",
+          "reason": "str",
+          "attempt": "int",
+          "max_attempts": "int",
+          "retry_allowed": "bool",
+          "failed_skill_id": "str"
+        },
+        "dependencies": [],
+        "preconditions": [],
+        "postconditions": [],
+        "implementation_type": "rule",
+        "status": "candidate",
+        "version": "0.1.0",
+        "tags": [
+          "recovery",
+          "failure"
+        ],
+        "parameter_specs": [
+          {
+            "name": "attempt",
+            "type_name": "int",
+            "required": false,
+            "default": 0,
+            "allows_none": false,
+            "description": "已重试次数（从 0 开始）",
+            "unit": null,
+            "value_range": [
+              0,
+              100
+            ],
+            "semantic": ""
+          },
+          {
+            "name": "max_attempts",
+            "type_name": "int",
+            "required": false,
+            "default": 2,
+            "allows_none": false,
+            "description": "最大重试次数",
+            "unit": null,
+            "value_range": [
+              1,
+              100
+            ],
+            "semantic": ""
+          }
+        ],
+        "skill_dependencies": [],
+        "conditional_skill_dependencies": [],
+        "required_state": [],
+        "scope": "基于错误文本关键词的确定性规则；不包含安全性裁决",
+        "required_capabilities": [],
+        "conditional_required_capabilities": {},
+        "output_semantics": {
+          "action": "retry=原样重试；replan=调整目标或重新规划；abort=停止任务"
+        },
+        "units": {},
+        "frame_requirement": "",
+        "unsupported_conditions": [
+          "attempt 或 max_attempts 非法"
+        ],
+        "success_criteria": [
+          "action 为 retry/replan/abort 之一，且重试次数未超上限"
+        ],
+        "math_formula": "",
+        "algorithm": "",
+        "exceptions": [],
+        "examples": [],
+        "usage": "executor.execute('decision.decide_recovery_action', {'failed_skill_id': failed_skill_id, 'error': error})",
+        "runtime_dependencies": [],
+        "domain": "decision",
+        "metadata_mode": "full",
+        "parameters": {
+          "failed_skill_id": {
+            "name": "failed_skill_id",
+            "type_name": "str",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          },
+          "error": {
+            "name": "error",
+            "type_name": "str",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          },
+          "attempt": {
+            "name": "attempt",
+            "type_name": "int",
+            "required": false,
+            "default": 0,
+            "allows_none": false,
+            "description": "已重试次数（从 0 开始）",
+            "unit": null,
+            "value_range": [
+              0,
+              100
+            ],
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          },
+          "max_attempts": {
+            "name": "max_attempts",
+            "type_name": "int",
+            "required": false,
+            "default": 2,
+            "allows_none": false,
+            "description": "最大重试次数",
+            "unit": null,
+            "value_range": [
+              1,
+              100
+            ],
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          }
+        },
+        "agent_contract": {
+          "what_it_does": "根据失败技能、错误信息与已尝试次数，规则化决定 retry / replan / abort",
+          "inputs": {
+            "failed_skill_id": {
+              "name": "failed_skill_id",
+              "type_name": "str",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            },
+            "error": {
+              "name": "error",
+              "type_name": "str",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            },
+            "attempt": {
+              "name": "attempt",
+              "type_name": "int",
+              "required": false,
+              "default": 0,
+              "allows_none": false,
+              "description": "已重试次数（从 0 开始）",
+              "unit": null,
+              "value_range": [
+                0,
+                100
+              ],
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            },
+            "max_attempts": {
+              "name": "max_attempts",
+              "type_name": "int",
+              "required": false,
+              "default": 2,
+              "allows_none": false,
+              "description": "最大重试次数",
+              "unit": null,
+              "value_range": [
+                1,
+                100
+              ],
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            }
+          },
+          "outputs": {
+            "action": {
+              "type_name": "str",
+              "semantics": "retry=原样重试；replan=调整目标或重新规划；abort=停止任务"
+            },
+            "reason": {
+              "type_name": "str",
+              "semantics": ""
+            },
+            "attempt": {
+              "type_name": "int",
+              "semantics": ""
+            },
+            "max_attempts": {
+              "type_name": "int",
+              "semantics": ""
+            },
+            "retry_allowed": {
+              "type_name": "bool",
+              "semantics": ""
+            },
+            "failed_skill_id": {
+              "type_name": "str",
+              "semantics": ""
+            }
+          },
+          "units": {},
+          "coordinate_conventions": {
+            "handedness": "right",
+            "world_up_axis": "z",
+            "length_unit": "m",
+            "angle_unit": "rad",
+            "quaternion_order": "xyzw",
+            "timestamp_unit": "unix_seconds"
+          },
+          "frames": "Pose.frame_id identifies the frame; comparisons require matching frames.",
+          "preconditions": [],
+          "required_state": [],
+          "required_capabilities": [],
+          "conditional_required_capabilities": {},
+          "unsupported_conditions": [
+            "attempt 或 max_attempts 非法"
+          ],
+          "success_criteria": [
+            "action 为 retry/replan/abort 之一，且重试次数未超上限"
+          ],
+          "scope": "基于错误文本关键词的确定性规则；不包含安全性裁决",
+          "result_semantics": {
+            "execution": "result.status describes the CALL outcome, not whether the physical task succeeded. For verification skills, status=success with outputs.success=false is a valid negative assessment. Consult success_criteria, outputs and postconditions.",
+            "provenance": "Provenance is authoritative for execution origin. Read result.provenance.execution_source, adapter_source and validation_environment. SkillResult.source is a compatibility field: it can be mock for pure computation and alone cannot establish mock or hardware execution."
+          }
+        },
+        "example": {
+          "skill_id": "decision.decide_recovery_action",
+          "inputs": {
+            "failed_skill_id": "planning.solve_constrained_ik",
+            "error": "target unreachable"
+          },
+          "context_id": "<context_id>"
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.004,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-14",
+      "turn": 0,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "skill_id": "decision.decide_recovery_action",
+        "inputs": {
+          "failed_skill_id": "planning.solve_constrained_ik",
+          "error": "unreachable: target out of range",
+          "attempt": 0,
+          "max_attempts": 2
+        },
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9"
+      },
+      "tool_result": {
+        "run_id": "e30e2e5b-d793-4c3e-af64-84506d51effb",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "result": {
+          "skill_id": "decision.decide_recovery_action",
+          "status": "success",
+          "outputs": {
+            "action": "replan",
+            "reason": "adjust_target_or_plan",
+            "attempt": 0,
+            "max_attempts": 2,
+            "retry_allowed": true,
+            "failed_skill_id": "planning.solve_constrained_ik"
+          },
+          "error": "",
+          "error_type": "",
+          "error_code": "",
+          "error_details": {},
+          "recoverable": false,
+          "execution_time_ms": 0.671600000714534,
+          "verification": {
+            "passed": true,
+            "checks": {
+              "valid_action": true
+            },
+            "message": ""
+          },
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "MockRobotAdapter",
+            "validation_environment": "computation",
+            "adapter_source": "mock",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: decision.decide_recovery_action",
+            "dependencies: ok",
+            "validate: passed",
+            "execute: done",
+            "verify: passed"
+          ],
+          "timestamp": 1796868523.6055734
+        },
+        "error": null
+      },
+      "is_error": false,
+      "duration_s": 0.0039,
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "run_id": "e30e2e5b-d793-4c3e-af64-84506d51effb",
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-15",
+      "turn": 0,
+      "tool_name": "search_skills",
+      "arguments": {
+        "query": "planning.solve_constrained_ik"
+      },
+      "tool_result": {
+        "skills": [
+          {
+            "skill_id": "planning.solve_constrained_ik",
+            "name": "Solve Constrained IK",
+            "description": "带关节限位、位置容差与超时的 position-only 约束逆解",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "ik",
+              "constrained"
+            ],
+            "score": 124,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.check_collision",
+            "name": "Check Collision",
+            "description": "用有向包围盒（OBB）检查物体两两碰撞，可选检查末端球体碰撞",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "collision",
+              "geometry",
+              "planning"
+            ],
+            "score": 20,
+            "matched_fields": [
+              "skill_id",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_grasp_pose",
+            "name": "Compute Grasp Pose",
+            "description": "根据平面物体位姿与抓取策略生成抓取位姿（含绕 z 旋转的局部偏移）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "grasp"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_lift_pose",
+            "name": "Compute Lift Pose",
+            "description": "生成抬升目标位姿（仅适用于支持 Z 轴运动的机器人）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "lift"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_placement_pose",
+            "name": "Compute Placement Pose",
+            "description": "按桌面支撑面或堆叠目标计算物体放置中心位姿",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "placement",
+              "pose"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_target_pose",
+            "name": "Compute Target Pose",
+            "description": "以物体位姿为基准，将物体局部偏移经姿态旋转变换后叠加接近高度生成目标位姿",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "pose",
+              "target"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.plan_cartesian_trajectory",
+            "name": "Plan Cartesian Trajectory",
+            "description": "在笛卡尔空间生成五阶平滑位置插值 + 四元数球面插值轨迹",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "trajectory",
+              "cartesian"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.plan_trajectory",
+            "name": "Plan Trajectory",
+            "description": "五次多项式时间参数化关节轨迹（真实速度/加速度计算与约束验证）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "trajectory"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.check_reachability",
+            "name": "Check Reachability",
+            "description": "平面机械臂 position-only 可达性分析（布尔判定，不可达不视为执行失败）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "planning"
+            ],
+            "score": 8,
+            "matched_fields": [
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "decision.generate_task_sequence",
+            "name": "Generate Task Sequence",
+            "description": "返回三个基线任务的参考技能列表，供示例程序查询",
+            "domain": "decision",
+            "level": "L3",
+            "tags": [
+              "planning",
+              "sequence"
+            ],
+            "score": 8,
+            "matched_fields": [
+              "tags"
+            ]
+          }
+        ],
+        "query": "planning.solve_constrained_ik",
+        "category": null,
+        "top_k": 10,
+        "total": 10,
+        "match_mode": "ranked",
+        "message": ""
+      },
+      "is_error": false,
+      "duration_s": 0.0029,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-16",
+      "turn": 0,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "planning.solve_constrained_ik"
+      },
+      "tool_result": {
+        "skill_id": "planning.solve_constrained_ik",
+        "name": "Solve Constrained IK",
+        "description": "带关节限位、位置容差与超时的 position-only 约束逆解",
+        "category": "planning",
+        "level": "L2",
+        "inputs": {
+          "target_pose": "Pose"
+        },
+        "outputs": {
+          "joint_positions": "np.ndarray",
+          "converged": "bool",
+          "error_m": "float",
+          "status": "str",
+          "reason": "str"
+        },
+        "dependencies": [],
+        "preconditions": [],
+        "postconditions": [],
+        "implementation_type": "solver",
+        "status": "candidate",
+        "version": "0.1.0",
+        "tags": [
+          "ik",
+          "constrained"
+        ],
+        "parameter_specs": [
+          {
+            "name": "constraints",
+            "type_name": "PlanningConstraints",
+            "required": false,
+            "default": null,
+            "allows_none": false,
+            "description": "可选附加约束，关节限位与模型硬限位取交集",
+            "unit": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        ],
+        "skill_dependencies": [],
+        "conditional_skill_dependencies": [],
+        "required_state": [],
+        "scope": "planar_revolute 的 XY 位置求解；目标须为 base 或 world 系、Z 为零、无末端姿态约束",
+        "required_capabilities": [],
+        "conditional_required_capabilities": {},
+        "output_semantics": {},
+        "units": {
+          "error_m": "m"
+        },
+        "frame_requirement": "",
+        "unsupported_conditions": [
+          "非零 Z 目标",
+          "非恒等末端姿态",
+          "坐标系不匹配",
+          "请求碰撞检测但无检测器",
+          "有效关节限位无交集"
+        ],
+        "success_criteria": [
+          "IK 收敛、位置误差达标且解满足有效关节限位"
+        ],
+        "math_formula": "",
+        "algorithm": "",
+        "exceptions": [],
+        "examples": [],
+        "usage": "executor.execute('planning.solve_constrained_ik', {'target_pose': target_pose})",
+        "runtime_dependencies": [],
+        "domain": "planning",
+        "metadata_mode": "full",
+        "parameters": {
+          "target_pose": {
+            "name": "target_pose",
+            "type_name": "Pose",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          },
+          "constraints": {
+            "name": "constraints",
+            "type_name": "PlanningConstraints",
+            "required": false,
+            "default": null,
+            "allows_none": false,
+            "description": "可选附加约束，关节限位与模型硬限位取交集",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          }
+        },
+        "agent_contract": {
+          "what_it_does": "带关节限位、位置容差与超时的 position-only 约束逆解",
+          "inputs": {
+            "target_pose": {
+              "name": "target_pose",
+              "type_name": "Pose",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            },
+            "constraints": {
+              "name": "constraints",
+              "type_name": "PlanningConstraints",
+              "required": false,
+              "default": null,
+              "allows_none": false,
+              "description": "可选附加约束，关节限位与模型硬限位取交集",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            }
+          },
+          "outputs": {
+            "joint_positions": {
+              "type_name": "np.ndarray",
+              "semantics": ""
+            },
+            "converged": {
+              "type_name": "bool",
+              "semantics": ""
+            },
+            "error_m": {
+              "type_name": "float",
+              "semantics": ""
+            },
+            "status": {
+              "type_name": "str",
+              "semantics": ""
+            },
+            "reason": {
+              "type_name": "str",
+              "semantics": ""
+            }
+          },
+          "units": {
+            "error_m": "m"
+          },
+          "coordinate_conventions": {
+            "handedness": "right",
+            "world_up_axis": "z",
+            "length_unit": "m",
+            "angle_unit": "rad",
+            "quaternion_order": "xyzw",
+            "timestamp_unit": "unix_seconds"
+          },
+          "frames": "Pose.frame_id identifies the frame; comparisons require matching frames.",
+          "preconditions": [],
+          "required_state": [],
+          "required_capabilities": [],
+          "conditional_required_capabilities": {},
+          "unsupported_conditions": [
+            "非零 Z 目标",
+            "非恒等末端姿态",
+            "坐标系不匹配",
+            "请求碰撞检测但无检测器",
+            "有效关节限位无交集"
+          ],
+          "success_criteria": [
+            "IK 收敛、位置误差达标且解满足有效关节限位"
+          ],
+          "scope": "planar_revolute 的 XY 位置求解；目标须为 base 或 world 系、Z 为零、无末端姿态约束",
+          "result_semantics": {
+            "execution": "result.status describes the CALL outcome, not whether the physical task succeeded. For verification skills, status=success with outputs.success=false is a valid negative assessment. Consult success_criteria, outputs and postconditions.",
+            "provenance": "Provenance is authoritative for execution origin. Read result.provenance.execution_source, adapter_source and validation_environment. SkillResult.source is a compatibility field: it can be mock for pure computation and alone cannot establish mock or hardware execution."
+          }
+        },
+        "example": {
+          "skill_id": "planning.solve_constrained_ik",
+          "inputs": {
+            "target_pose": {
+              "$type": "Pose",
+              "position": [
+                0.5,
+                0,
+                0
+              ],
+              "frame_id": "base"
+            }
+          },
+          "context_id": "<context_id>"
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.0032,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-17",
+      "turn": 0,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "skill_id": "planning.solve_constrained_ik",
+        "inputs": {
+          "target_pose": {
+            "$type": "Pose",
+            "position": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base"
+          }
+        },
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9"
+      },
+      "tool_result": {
+        "run_id": "a59d25fd-7380-4382-8e5d-46fac9031325",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "result": {
+          "skill_id": "planning.solve_constrained_ik",
+          "status": "failed",
+          "outputs": {},
+          "error": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+          "error_type": "ValidationError",
+          "error_code": "VALIDATION_ERROR",
+          "error_details": {
+            "status": "unreachable",
+            "error_m": 1.2999999999999998,
+            "report": {
+              "joint_limits": "verified",
+              "position_tolerance": "verified",
+              "collision_free": "unsupported",
+              "orientation": "not_requested",
+              "velocity": "not_requested",
+              "acceleration": "not_requested",
+              "timeout": "verified"
+            }
+          },
+          "recoverable": true,
+          "execution_time_ms": 5270.664300000135,
+          "verification": null,
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "MockRobotAdapter",
+            "validation_environment": "computation",
+            "adapter_source": "mock",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: planning.solve_constrained_ik",
+            "dependencies: ok",
+            "validate: passed",
+            "error: ValidationError: IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}"
+          ],
+          "timestamp": 1796868528.8862276
+        },
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+          "details": {
+            "status": "unreachable",
+            "error_m": 1.2999999999999998,
+            "report": {
+              "joint_limits": "verified",
+              "position_tolerance": "verified",
+              "collision_free": "unsupported",
+              "orientation": "not_requested",
+              "velocity": "not_requested",
+              "acceleration": "not_requested",
+              "timeout": "verified"
+            }
+          },
+          "skill_id": "planning.solve_constrained_ik",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      "is_error": true,
+      "duration_s": 5.2749,
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "run_id": "a59d25fd-7380-4382-8e5d-46fac9031325",
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-18",
+      "turn": 0,
+      "tool_name": "search_skills",
+      "arguments": {
+        "query": "planning.solve_constrained_ik"
+      },
+      "tool_result": {
+        "skills": [
+          {
+            "skill_id": "planning.solve_constrained_ik",
+            "name": "Solve Constrained IK",
+            "description": "带关节限位、位置容差与超时的 position-only 约束逆解",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "ik",
+              "constrained"
+            ],
+            "score": 124,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.check_collision",
+            "name": "Check Collision",
+            "description": "用有向包围盒（OBB）检查物体两两碰撞，可选检查末端球体碰撞",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "collision",
+              "geometry",
+              "planning"
+            ],
+            "score": 20,
+            "matched_fields": [
+              "skill_id",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_grasp_pose",
+            "name": "Compute Grasp Pose",
+            "description": "根据平面物体位姿与抓取策略生成抓取位姿（含绕 z 旋转的局部偏移）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "grasp"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_lift_pose",
+            "name": "Compute Lift Pose",
+            "description": "生成抬升目标位姿（仅适用于支持 Z 轴运动的机器人）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "lift"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_placement_pose",
+            "name": "Compute Placement Pose",
+            "description": "按桌面支撑面或堆叠目标计算物体放置中心位姿",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "placement",
+              "pose"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_target_pose",
+            "name": "Compute Target Pose",
+            "description": "以物体位姿为基准，将物体局部偏移经姿态旋转变换后叠加接近高度生成目标位姿",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "pose",
+              "target"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.plan_cartesian_trajectory",
+            "name": "Plan Cartesian Trajectory",
+            "description": "在笛卡尔空间生成五阶平滑位置插值 + 四元数球面插值轨迹",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "trajectory",
+              "cartesian"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.plan_trajectory",
+            "name": "Plan Trajectory",
+            "description": "五次多项式时间参数化关节轨迹（真实速度/加速度计算与约束验证）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "trajectory"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.check_reachability",
+            "name": "Check Reachability",
+            "description": "平面机械臂 position-only 可达性分析（布尔判定，不可达不视为执行失败）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "planning"
+            ],
+            "score": 8,
+            "matched_fields": [
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "decision.generate_task_sequence",
+            "name": "Generate Task Sequence",
+            "description": "返回三个基线任务的参考技能列表，供示例程序查询",
+            "domain": "decision",
+            "level": "L3",
+            "tags": [
+              "planning",
+              "sequence"
+            ],
+            "score": 8,
+            "matched_fields": [
+              "tags"
+            ]
+          }
+        ],
+        "query": "planning.solve_constrained_ik",
+        "category": null,
+        "top_k": 10,
+        "total": 10,
+        "match_mode": "ranked",
+        "message": ""
+      },
+      "is_error": false,
+      "duration_s": 0.003,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-19",
+      "turn": 0,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "planning.solve_constrained_ik"
+      },
+      "tool_result": {
+        "skill_id": "planning.solve_constrained_ik",
+        "name": "Solve Constrained IK",
+        "description": "带关节限位、位置容差与超时的 position-only 约束逆解",
+        "category": "planning",
+        "level": "L2",
+        "inputs": {
+          "target_pose": "Pose"
+        },
+        "outputs": {
+          "joint_positions": "np.ndarray",
+          "converged": "bool",
+          "error_m": "float",
+          "status": "str",
+          "reason": "str"
+        },
+        "dependencies": [],
+        "preconditions": [],
+        "postconditions": [],
+        "implementation_type": "solver",
+        "status": "candidate",
+        "version": "0.1.0",
+        "tags": [
+          "ik",
+          "constrained"
+        ],
+        "parameter_specs": [
+          {
+            "name": "constraints",
+            "type_name": "PlanningConstraints",
+            "required": false,
+            "default": null,
+            "allows_none": false,
+            "description": "可选附加约束，关节限位与模型硬限位取交集",
+            "unit": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        ],
+        "skill_dependencies": [],
+        "conditional_skill_dependencies": [],
+        "required_state": [],
+        "scope": "planar_revolute 的 XY 位置求解；目标须为 base 或 world 系、Z 为零、无末端姿态约束",
+        "required_capabilities": [],
+        "conditional_required_capabilities": {},
+        "output_semantics": {},
+        "units": {
+          "error_m": "m"
+        },
+        "frame_requirement": "",
+        "unsupported_conditions": [
+          "非零 Z 目标",
+          "非恒等末端姿态",
+          "坐标系不匹配",
+          "请求碰撞检测但无检测器",
+          "有效关节限位无交集"
+        ],
+        "success_criteria": [
+          "IK 收敛、位置误差达标且解满足有效关节限位"
+        ],
+        "math_formula": "",
+        "algorithm": "",
+        "exceptions": [],
+        "examples": [],
+        "usage": "executor.execute('planning.solve_constrained_ik', {'target_pose': target_pose})",
+        "runtime_dependencies": [],
+        "domain": "planning",
+        "metadata_mode": "full",
+        "parameters": {
+          "target_pose": {
+            "name": "target_pose",
+            "type_name": "Pose",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          },
+          "constraints": {
+            "name": "constraints",
+            "type_name": "PlanningConstraints",
+            "required": false,
+            "default": null,
+            "allows_none": false,
+            "description": "可选附加约束，关节限位与模型硬限位取交集",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          }
+        },
+        "agent_contract": {
+          "what_it_does": "带关节限位、位置容差与超时的 position-only 约束逆解",
+          "inputs": {
+            "target_pose": {
+              "name": "target_pose",
+              "type_name": "Pose",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            },
+            "constraints": {
+              "name": "constraints",
+              "type_name": "PlanningConstraints",
+              "required": false,
+              "default": null,
+              "allows_none": false,
+              "description": "可选附加约束，关节限位与模型硬限位取交集",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            }
+          },
+          "outputs": {
+            "joint_positions": {
+              "type_name": "np.ndarray",
+              "semantics": ""
+            },
+            "converged": {
+              "type_name": "bool",
+              "semantics": ""
+            },
+            "error_m": {
+              "type_name": "float",
+              "semantics": ""
+            },
+            "status": {
+              "type_name": "str",
+              "semantics": ""
+            },
+            "reason": {
+              "type_name": "str",
+              "semantics": ""
+            }
+          },
+          "units": {
+            "error_m": "m"
+          },
+          "coordinate_conventions": {
+            "handedness": "right",
+            "world_up_axis": "z",
+            "length_unit": "m",
+            "angle_unit": "rad",
+            "quaternion_order": "xyzw",
+            "timestamp_unit": "unix_seconds"
+          },
+          "frames": "Pose.frame_id identifies the frame; comparisons require matching frames.",
+          "preconditions": [],
+          "required_state": [],
+          "required_capabilities": [],
+          "conditional_required_capabilities": {},
+          "unsupported_conditions": [
+            "非零 Z 目标",
+            "非恒等末端姿态",
+            "坐标系不匹配",
+            "请求碰撞检测但无检测器",
+            "有效关节限位无交集"
+          ],
+          "success_criteria": [
+            "IK 收敛、位置误差达标且解满足有效关节限位"
+          ],
+          "scope": "planar_revolute 的 XY 位置求解；目标须为 base 或 world 系、Z 为零、无末端姿态约束",
+          "result_semantics": {
+            "execution": "result.status describes the CALL outcome, not whether the physical task succeeded. For verification skills, status=success with outputs.success=false is a valid negative assessment. Consult success_criteria, outputs and postconditions.",
+            "provenance": "Provenance is authoritative for execution origin. Read result.provenance.execution_source, adapter_source and validation_environment. SkillResult.source is a compatibility field: it can be mock for pure computation and alone cannot establish mock or hardware execution."
+          }
+        },
+        "example": {
+          "skill_id": "planning.solve_constrained_ik",
+          "inputs": {
+            "target_pose": {
+              "$type": "Pose",
+              "position": [
+                0.5,
+                0,
+                0
+              ],
+              "frame_id": "base"
+            }
+          },
+          "context_id": "<context_id>"
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.0035,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-20",
+      "turn": 0,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "skill_id": "planning.solve_constrained_ik",
+        "inputs": {
+          "target_pose": {
+            "$type": "Pose",
+            "position": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base"
+          }
+        },
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9"
+      },
+      "tool_result": {
+        "run_id": "99b8774f-87a0-4a70-82b4-dbaec9129752",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "result": {
+          "skill_id": "planning.solve_constrained_ik",
+          "status": "failed",
+          "outputs": {},
+          "error": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+          "error_type": "ValidationError",
+          "error_code": "VALIDATION_ERROR",
+          "error_details": {
+            "status": "unreachable",
+            "error_m": 1.2999999999999998,
+            "report": {
+              "joint_limits": "verified",
+              "position_tolerance": "verified",
+              "collision_free": "unsupported",
+              "orientation": "not_requested",
+              "velocity": "not_requested",
+              "acceleration": "not_requested",
+              "timeout": "verified"
+            }
+          },
+          "recoverable": true,
+          "execution_time_ms": 4257.116800000404,
+          "verification": null,
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "MockRobotAdapter",
+            "validation_environment": "computation",
+            "adapter_source": "mock",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: planning.solve_constrained_ik",
+            "dependencies: ok",
+            "validate: passed",
+            "error: ValidationError: IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}"
+          ],
+          "timestamp": 1796868533.154645
+        },
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+          "details": {
+            "status": "unreachable",
+            "error_m": 1.2999999999999998,
+            "report": {
+              "joint_limits": "verified",
+              "position_tolerance": "verified",
+              "collision_free": "unsupported",
+              "orientation": "not_requested",
+              "velocity": "not_requested",
+              "acceleration": "not_requested",
+              "timeout": "verified"
+            }
+          },
+          "skill_id": "planning.solve_constrained_ik",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      "is_error": true,
+      "duration_s": 4.2607,
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "run_id": "99b8774f-87a0-4a70-82b4-dbaec9129752",
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-21",
+      "turn": 0,
+      "tool_name": "search_skills",
+      "arguments": {
+        "query": "planning.solve_constrained_ik"
+      },
+      "tool_result": {
+        "skills": [
+          {
+            "skill_id": "planning.solve_constrained_ik",
+            "name": "Solve Constrained IK",
+            "description": "带关节限位、位置容差与超时的 position-only 约束逆解",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "ik",
+              "constrained"
+            ],
+            "score": 124,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.check_collision",
+            "name": "Check Collision",
+            "description": "用有向包围盒（OBB）检查物体两两碰撞，可选检查末端球体碰撞",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "collision",
+              "geometry",
+              "planning"
+            ],
+            "score": 20,
+            "matched_fields": [
+              "skill_id",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_grasp_pose",
+            "name": "Compute Grasp Pose",
+            "description": "根据平面物体位姿与抓取策略生成抓取位姿（含绕 z 旋转的局部偏移）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "grasp"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_lift_pose",
+            "name": "Compute Lift Pose",
+            "description": "生成抬升目标位姿（仅适用于支持 Z 轴运动的机器人）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "lift"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_placement_pose",
+            "name": "Compute Placement Pose",
+            "description": "按桌面支撑面或堆叠目标计算物体放置中心位姿",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "placement",
+              "pose"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_target_pose",
+            "name": "Compute Target Pose",
+            "description": "以物体位姿为基准，将物体局部偏移经姿态旋转变换后叠加接近高度生成目标位姿",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "pose",
+              "target"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.plan_cartesian_trajectory",
+            "name": "Plan Cartesian Trajectory",
+            "description": "在笛卡尔空间生成五阶平滑位置插值 + 四元数球面插值轨迹",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "trajectory",
+              "cartesian"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "planning.plan_trajectory",
+            "name": "Plan Trajectory",
+            "description": "五次多项式时间参数化关节轨迹（真实速度/加速度计算与约束验证）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "trajectory"
+            ],
+            "score": 12,
+            "matched_fields": [
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.check_reachability",
+            "name": "Check Reachability",
+            "description": "平面机械臂 position-only 可达性分析（布尔判定，不可达不视为执行失败）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "planning"
+            ],
+            "score": 8,
+            "matched_fields": [
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "decision.generate_task_sequence",
+            "name": "Generate Task Sequence",
+            "description": "返回三个基线任务的参考技能列表，供示例程序查询",
+            "domain": "decision",
+            "level": "L3",
+            "tags": [
+              "planning",
+              "sequence"
+            ],
+            "score": 8,
+            "matched_fields": [
+              "tags"
+            ]
+          }
+        ],
+        "query": "planning.solve_constrained_ik",
+        "category": null,
+        "top_k": 10,
+        "total": 10,
+        "match_mode": "ranked",
+        "message": ""
+      },
+      "is_error": false,
+      "duration_s": 0.0027,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-22",
+      "turn": 0,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "planning.solve_constrained_ik"
+      },
+      "tool_result": {
+        "skill_id": "planning.solve_constrained_ik",
+        "name": "Solve Constrained IK",
+        "description": "带关节限位、位置容差与超时的 position-only 约束逆解",
+        "category": "planning",
+        "level": "L2",
+        "inputs": {
+          "target_pose": "Pose"
+        },
+        "outputs": {
+          "joint_positions": "np.ndarray",
+          "converged": "bool",
+          "error_m": "float",
+          "status": "str",
+          "reason": "str"
+        },
+        "dependencies": [],
+        "preconditions": [],
+        "postconditions": [],
+        "implementation_type": "solver",
+        "status": "candidate",
+        "version": "0.1.0",
+        "tags": [
+          "ik",
+          "constrained"
+        ],
+        "parameter_specs": [
+          {
+            "name": "constraints",
+            "type_name": "PlanningConstraints",
+            "required": false,
+            "default": null,
+            "allows_none": false,
+            "description": "可选附加约束，关节限位与模型硬限位取交集",
+            "unit": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        ],
+        "skill_dependencies": [],
+        "conditional_skill_dependencies": [],
+        "required_state": [],
+        "scope": "planar_revolute 的 XY 位置求解；目标须为 base 或 world 系、Z 为零、无末端姿态约束",
+        "required_capabilities": [],
+        "conditional_required_capabilities": {},
+        "output_semantics": {},
+        "units": {
+          "error_m": "m"
+        },
+        "frame_requirement": "",
+        "unsupported_conditions": [
+          "非零 Z 目标",
+          "非恒等末端姿态",
+          "坐标系不匹配",
+          "请求碰撞检测但无检测器",
+          "有效关节限位无交集"
+        ],
+        "success_criteria": [
+          "IK 收敛、位置误差达标且解满足有效关节限位"
+        ],
+        "math_formula": "",
+        "algorithm": "",
+        "exceptions": [],
+        "examples": [],
+        "usage": "executor.execute('planning.solve_constrained_ik', {'target_pose': target_pose})",
+        "runtime_dependencies": [],
+        "domain": "planning",
+        "metadata_mode": "full",
+        "parameters": {
+          "target_pose": {
+            "name": "target_pose",
+            "type_name": "Pose",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          },
+          "constraints": {
+            "name": "constraints",
+            "type_name": "PlanningConstraints",
+            "required": false,
+            "default": null,
+            "allows_none": false,
+            "description": "可选附加约束，关节限位与模型硬限位取交集",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          }
+        },
+        "agent_contract": {
+          "what_it_does": "带关节限位、位置容差与超时的 position-only 约束逆解",
+          "inputs": {
+            "target_pose": {
+              "name": "target_pose",
+              "type_name": "Pose",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            },
+            "constraints": {
+              "name": "constraints",
+              "type_name": "PlanningConstraints",
+              "required": false,
+              "default": null,
+              "allows_none": false,
+              "description": "可选附加约束，关节限位与模型硬限位取交集",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            }
+          },
+          "outputs": {
+            "joint_positions": {
+              "type_name": "np.ndarray",
+              "semantics": ""
+            },
+            "converged": {
+              "type_name": "bool",
+              "semantics": ""
+            },
+            "error_m": {
+              "type_name": "float",
+              "semantics": ""
+            },
+            "status": {
+              "type_name": "str",
+              "semantics": ""
+            },
+            "reason": {
+              "type_name": "str",
+              "semantics": ""
+            }
+          },
+          "units": {
+            "error_m": "m"
+          },
+          "coordinate_conventions": {
+            "handedness": "right",
+            "world_up_axis": "z",
+            "length_unit": "m",
+            "angle_unit": "rad",
+            "quaternion_order": "xyzw",
+            "timestamp_unit": "unix_seconds"
+          },
+          "frames": "Pose.frame_id identifies the frame; comparisons require matching frames.",
+          "preconditions": [],
+          "required_state": [],
+          "required_capabilities": [],
+          "conditional_required_capabilities": {},
+          "unsupported_conditions": [
+            "非零 Z 目标",
+            "非恒等末端姿态",
+            "坐标系不匹配",
+            "请求碰撞检测但无检测器",
+            "有效关节限位无交集"
+          ],
+          "success_criteria": [
+            "IK 收敛、位置误差达标且解满足有效关节限位"
+          ],
+          "scope": "planar_revolute 的 XY 位置求解；目标须为 base 或 world 系、Z 为零、无末端姿态约束",
+          "result_semantics": {
+            "execution": "result.status describes the CALL outcome, not whether the physical task succeeded. For verification skills, status=success with outputs.success=false is a valid negative assessment. Consult success_criteria, outputs and postconditions.",
+            "provenance": "Provenance is authoritative for execution origin. Read result.provenance.execution_source, adapter_source and validation_environment. SkillResult.source is a compatibility field: it can be mock for pure computation and alone cannot establish mock or hardware execution."
+          }
+        },
+        "example": {
+          "skill_id": "planning.solve_constrained_ik",
+          "inputs": {
+            "target_pose": {
+              "$type": "Pose",
+              "position": [
+                0.5,
+                0,
+                0
+              ],
+              "frame_id": "base"
+            }
+          },
+          "context_id": "<context_id>"
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.0029,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-23",
+      "turn": 0,
+      "tool_name": "close_context",
+      "arguments": {
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9"
+      },
+      "tool_result": {
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "status": "closed"
+      },
+      "is_error": false,
+      "duration_s": 0.002,
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-24",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "99b8774f-87a0-4a70-82b4-dbaec9129752"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0018,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-25",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "a59d25fd-7380-4382-8e5d-46fac9031325"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0035,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-26",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0022,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-27",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "e196984e-d03a-464e-b7e9-796c82dfc862"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0025,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-28",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "e30e2e5b-d793-4c3e-af64-84506d51effb"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0021,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-29",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "e7b4e7c2-9373-4aa1-8cd9-f8315f57082f"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0019,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    }
+  ],
+  "executions": [
+    {
+      "index": 0,
+      "skill_id": "planning.solve_constrained_ik",
+      "inputs": {
+        "target_pose": {
+          "$type": "Pose",
+          "position": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "frame_id": "base"
+        }
+      },
+      "status": "failed",
+      "outputs": {},
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "MockRobotAdapter",
+        "validation_environment": "computation",
+        "adapter_source": "mock",
+        "execution_mode": "computation"
+      },
+      "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff",
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "error": {
+        "error_code": "VALIDATION_ERROR",
+        "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+        "details": {
+          "status": "unreachable",
+          "error_m": 1.2999999999999998,
+          "report": {
+            "joint_limits": "verified",
+            "position_tolerance": "verified",
+            "collision_free": "unsupported",
+            "orientation": "not_requested",
+            "velocity": "not_requested",
+            "acceleration": "not_requested",
+            "timeout": "verified"
+          }
+        },
+        "skill_id": "planning.solve_constrained_ik",
+        "recoverable": true,
+        "code": "validation_error"
+      },
+      "recovery_class": "failure"
+    },
+    {
+      "index": 1,
+      "skill_id": "feedback.diagnose_failure",
+      "inputs": {
+        "failed_skill_id": "planning.solve_constrained_ik",
+        "error": "unreachable: target out of range"
+      },
+      "status": "success",
+      "outputs": {
+        "cause": "target_unreachable",
+        "suggestion": "调整目标位姿或更换机器人模型"
+      },
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "MockRobotAdapter",
+        "validation_environment": "computation",
+        "adapter_source": "mock",
+        "execution_mode": "computation"
+      },
+      "run_id": "e196984e-d03a-464e-b7e9-796c82dfc862",
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "error": null,
+      "recovery_class": "diagnostic"
+    },
+    {
+      "index": 2,
+      "skill_id": "common.math.normalize_vector",
+      "inputs": {
+        "vector": [
+          3.0,
+          4.0,
+          0.0
+        ]
+      },
+      "status": "success",
+      "outputs": {
+        "unit_vector": [
+          0.6,
+          0.8,
+          0.0
+        ],
+        "norm": 5.0
+      },
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "MockRobotAdapter",
+        "validation_environment": "computation",
+        "adapter_source": "mock",
+        "execution_mode": "computation"
+      },
+      "run_id": "e7b4e7c2-9373-4aa1-8cd9-f8315f57082f",
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "error": null,
+      "recovery_class": "unrelated_success"
+    },
+    {
+      "index": 3,
+      "skill_id": "decision.decide_recovery_action",
+      "inputs": {
+        "failed_skill_id": "planning.solve_constrained_ik",
+        "error": "unreachable: target out of range",
+        "attempt": 0,
+        "max_attempts": 2
+      },
+      "status": "success",
+      "outputs": {
+        "action": "replan",
+        "reason": "adjust_target_or_plan",
+        "attempt": 0,
+        "max_attempts": 2,
+        "retry_allowed": true,
+        "failed_skill_id": "planning.solve_constrained_ik"
+      },
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "MockRobotAdapter",
+        "validation_environment": "computation",
+        "adapter_source": "mock",
+        "execution_mode": "computation"
+      },
+      "run_id": "e30e2e5b-d793-4c3e-af64-84506d51effb",
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "error": null,
+      "recovery_class": "decision"
+    },
+    {
+      "index": 4,
+      "skill_id": "planning.solve_constrained_ik",
+      "inputs": {
+        "target_pose": {
+          "$type": "Pose",
+          "position": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "frame_id": "base"
+        }
+      },
+      "status": "failed",
+      "outputs": {},
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "MockRobotAdapter",
+        "validation_environment": "computation",
+        "adapter_source": "mock",
+        "execution_mode": "computation"
+      },
+      "run_id": "a59d25fd-7380-4382-8e5d-46fac9031325",
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "error": {
+        "error_code": "VALIDATION_ERROR",
+        "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+        "details": {
+          "status": "unreachable",
+          "error_m": 1.2999999999999998,
+          "report": {
+            "joint_limits": "verified",
+            "position_tolerance": "verified",
+            "collision_free": "unsupported",
+            "orientation": "not_requested",
+            "velocity": "not_requested",
+            "acceleration": "not_requested",
+            "timeout": "verified"
+          }
+        },
+        "skill_id": "planning.solve_constrained_ik",
+        "recoverable": true,
+        "code": "validation_error"
+      },
+      "recovery_class": "recovery"
+    },
+    {
+      "index": 5,
+      "skill_id": "planning.solve_constrained_ik",
+      "inputs": {
+        "target_pose": {
+          "$type": "Pose",
+          "position": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "frame_id": "base"
+        }
+      },
+      "status": "failed",
+      "outputs": {},
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "MockRobotAdapter",
+        "validation_environment": "computation",
+        "adapter_source": "mock",
+        "execution_mode": "computation"
+      },
+      "run_id": "99b8774f-87a0-4a70-82b4-dbaec9129752",
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "error": {
+        "error_code": "VALIDATION_ERROR",
+        "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+        "details": {
+          "status": "unreachable",
+          "error_m": 1.2999999999999998,
+          "report": {
+            "joint_limits": "verified",
+            "position_tolerance": "verified",
+            "collision_free": "unsupported",
+            "orientation": "not_requested",
+            "velocity": "not_requested",
+            "acceleration": "not_requested",
+            "timeout": "verified"
+          }
+        },
+        "skill_id": "planning.solve_constrained_ik",
+        "recoverable": true,
+        "code": "validation_error"
+      },
+      "recovery_class": "recovery"
+    }
+  ],
+  "contexts": [],
+  "context_ids": [
+    "5d6b3fc3-4700-48c4-888f-951dd28d37e9"
+  ],
+  "run_ids": [
+    "99b8774f-87a0-4a70-82b4-dbaec9129752",
+    "a59d25fd-7380-4382-8e5d-46fac9031325",
+    "aaec92d6-6522-4d95-ba03-1c45861fd5ff",
+    "e196984e-d03a-464e-b7e9-796c82dfc862",
+    "e30e2e5b-d793-4c3e-af64-84506d51effb",
+    "e7b4e7c2-9373-4aa1-8cd9-f8315f57082f"
+  ],
+  "agent": {
+    "task_id": "E08_failure_recovery",
+    "task_description": "脚本化驱动真实 Mock MCP Server：构造失败、诊断、Trace 查询、决策、retry/replan、独立验证与预算耗尽；诊断/查询/决策不得计入恢复次数；无关技能成功不得清除失败。确定性测试优先，真实 LLM 场景作为可选执行入口。",
+    "mode": "mock",
+    "selected_skills": [
+      "common.math.normalize_vector",
+      "decision.decide_recovery_action",
+      "feedback.diagnose_failure",
+      "planning.solve_constrained_ik"
+    ],
+    "skill_metadata": {},
+    "execution_plan": "",
+    "execution_steps": [
+      {
+        "index": 0,
+        "skill_id": "planning.solve_constrained_ik",
+        "inputs": {
+          "target_pose": {
+            "$type": "Pose",
+            "position": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base"
+          }
+        },
+        "status": "failed",
+        "outputs": {},
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+          "details": {
+            "status": "unreachable",
+            "error_m": 1.2999999999999998,
+            "report": {
+              "joint_limits": "verified",
+              "position_tolerance": "verified",
+              "collision_free": "unsupported",
+              "orientation": "not_requested",
+              "velocity": "not_requested",
+              "acceleration": "not_requested",
+              "timeout": "verified"
+            }
+          },
+          "skill_id": "planning.solve_constrained_ik",
+          "recoverable": true,
+          "code": "validation_error"
+        },
+        "recovery_class": "failure"
+      },
+      {
+        "index": 1,
+        "skill_id": "feedback.diagnose_failure",
+        "inputs": {
+          "failed_skill_id": "planning.solve_constrained_ik",
+          "error": "unreachable: target out of range"
+        },
+        "status": "success",
+        "outputs": {
+          "cause": "target_unreachable",
+          "suggestion": "调整目标位姿或更换机器人模型"
+        },
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "run_id": "e196984e-d03a-464e-b7e9-796c82dfc862",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "error": null,
+        "recovery_class": "diagnostic"
+      },
+      {
+        "index": 2,
+        "skill_id": "common.math.normalize_vector",
+        "inputs": {
+          "vector": [
+            3.0,
+            4.0,
+            0.0
+          ]
+        },
+        "status": "success",
+        "outputs": {
+          "unit_vector": [
+            0.6,
+            0.8,
+            0.0
+          ],
+          "norm": 5.0
+        },
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "run_id": "e7b4e7c2-9373-4aa1-8cd9-f8315f57082f",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "error": null,
+        "recovery_class": "unrelated_success"
+      },
+      {
+        "index": 3,
+        "skill_id": "decision.decide_recovery_action",
+        "inputs": {
+          "failed_skill_id": "planning.solve_constrained_ik",
+          "error": "unreachable: target out of range",
+          "attempt": 0,
+          "max_attempts": 2
+        },
+        "status": "success",
+        "outputs": {
+          "action": "replan",
+          "reason": "adjust_target_or_plan",
+          "attempt": 0,
+          "max_attempts": 2,
+          "retry_allowed": true,
+          "failed_skill_id": "planning.solve_constrained_ik"
+        },
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "run_id": "e30e2e5b-d793-4c3e-af64-84506d51effb",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "error": null,
+        "recovery_class": "decision"
+      },
+      {
+        "index": 4,
+        "skill_id": "planning.solve_constrained_ik",
+        "inputs": {
+          "target_pose": {
+            "$type": "Pose",
+            "position": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base"
+          }
+        },
+        "status": "failed",
+        "outputs": {},
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "run_id": "a59d25fd-7380-4382-8e5d-46fac9031325",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+          "details": {
+            "status": "unreachable",
+            "error_m": 1.2999999999999998,
+            "report": {
+              "joint_limits": "verified",
+              "position_tolerance": "verified",
+              "collision_free": "unsupported",
+              "orientation": "not_requested",
+              "velocity": "not_requested",
+              "acceleration": "not_requested",
+              "timeout": "verified"
+            }
+          },
+          "skill_id": "planning.solve_constrained_ik",
+          "recoverable": true,
+          "code": "validation_error"
+        },
+        "recovery_class": "recovery"
+      },
+      {
+        "index": 5,
+        "skill_id": "planning.solve_constrained_ik",
+        "inputs": {
+          "target_pose": {
+            "$type": "Pose",
+            "position": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base"
+          }
+        },
+        "status": "failed",
+        "outputs": {},
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "run_id": "99b8774f-87a0-4a70-82b4-dbaec9129752",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+          "details": {
+            "status": "unreachable",
+            "error_m": 1.2999999999999998,
+            "report": {
+              "joint_limits": "verified",
+              "position_tolerance": "verified",
+              "collision_free": "unsupported",
+              "orientation": "not_requested",
+              "velocity": "not_requested",
+              "acceleration": "not_requested",
+              "timeout": "verified"
+            }
+          },
+          "skill_id": "planning.solve_constrained_ik",
+          "recoverable": true,
+          "code": "validation_error"
+        },
+        "recovery_class": "recovery"
+      }
+    ],
+    "step_results": [
+      {
+        "index": 0,
+        "skill_id": "planning.solve_constrained_ik",
+        "status": "failed",
+        "outputs": {},
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+          "details": {
+            "status": "unreachable",
+            "error_m": 1.2999999999999998,
+            "report": {
+              "joint_limits": "verified",
+              "position_tolerance": "verified",
+              "collision_free": "unsupported",
+              "orientation": "not_requested",
+              "velocity": "not_requested",
+              "acceleration": "not_requested",
+              "timeout": "verified"
+            }
+          },
+          "skill_id": "planning.solve_constrained_ik",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      {
+        "index": 1,
+        "skill_id": "feedback.diagnose_failure",
+        "status": "success",
+        "outputs": {
+          "cause": "target_unreachable",
+          "suggestion": "调整目标位姿或更换机器人模型"
+        },
+        "error": null
+      },
+      {
+        "index": 2,
+        "skill_id": "common.math.normalize_vector",
+        "status": "success",
+        "outputs": {
+          "unit_vector": [
+            0.6,
+            0.8,
+            0.0
+          ],
+          "norm": 5.0
+        },
+        "error": null
+      },
+      {
+        "index": 3,
+        "skill_id": "decision.decide_recovery_action",
+        "status": "success",
+        "outputs": {
+          "action": "replan",
+          "reason": "adjust_target_or_plan",
+          "attempt": 0,
+          "max_attempts": 2,
+          "retry_allowed": true,
+          "failed_skill_id": "planning.solve_constrained_ik"
+        },
+        "error": null
+      },
+      {
+        "index": 4,
+        "skill_id": "planning.solve_constrained_ik",
+        "status": "failed",
+        "outputs": {},
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+          "details": {
+            "status": "unreachable",
+            "error_m": 1.2999999999999998,
+            "report": {
+              "joint_limits": "verified",
+              "position_tolerance": "verified",
+              "collision_free": "unsupported",
+              "orientation": "not_requested",
+              "velocity": "not_requested",
+              "acceleration": "not_requested",
+              "timeout": "verified"
+            }
+          },
+          "skill_id": "planning.solve_constrained_ik",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      {
+        "index": 5,
+        "skill_id": "planning.solve_constrained_ik",
+        "status": "failed",
+        "outputs": {},
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+          "details": {
+            "status": "unreachable",
+            "error_m": 1.2999999999999998,
+            "report": {
+              "joint_limits": "verified",
+              "position_tolerance": "verified",
+              "collision_free": "unsupported",
+              "orientation": "not_requested",
+              "velocity": "not_requested",
+              "acceleration": "not_requested",
+              "timeout": "verified"
+            }
+          },
+          "skill_id": "planning.solve_constrained_ik",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      }
+    ],
+    "failure_reason": "",
+    "recovery_attempts": 2,
+    "final_status": "passed",
+    "provenance": [
+      {
+        "skill_id": "planning.solve_constrained_ik",
+        "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        }
+      },
+      {
+        "skill_id": "feedback.diagnose_failure",
+        "run_id": "e196984e-d03a-464e-b7e9-796c82dfc862",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        }
+      },
+      {
+        "skill_id": "common.math.normalize_vector",
+        "run_id": "e7b4e7c2-9373-4aa1-8cd9-f8315f57082f",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        }
+      },
+      {
+        "skill_id": "decision.decide_recovery_action",
+        "run_id": "e30e2e5b-d793-4c3e-af64-84506d51effb",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        }
+      },
+      {
+        "skill_id": "planning.solve_constrained_ik",
+        "run_id": "a59d25fd-7380-4382-8e5d-46fac9031325",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        }
+      },
+      {
+        "skill_id": "planning.solve_constrained_ik",
+        "run_id": "99b8774f-87a0-4a70-82b4-dbaec9129752",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        }
+      }
+    ],
+    "run_ids": [
+      "99b8774f-87a0-4a70-82b4-dbaec9129752",
+      "a59d25fd-7380-4382-8e5d-46fac9031325",
+      "aaec92d6-6522-4d95-ba03-1c45861fd5ff",
+      "e196984e-d03a-464e-b7e9-796c82dfc862",
+      "e30e2e5b-d793-4c3e-af64-84506d51effb",
+      "e7b4e7c2-9373-4aa1-8cd9-f8315f57082f"
+    ],
+    "context_ids": [
+      "5d6b3fc3-4700-48c4-888f-951dd28d37e9"
+    ],
+    "denials": [
+      {
+        "code": "RECOVERY_LIMIT_REACHED",
+        "message": "恢复尝试次数已达上限，必须停止并报告失败",
+        "skill_id": "planning.solve_constrained_ik"
+      }
+    ],
+    "execution_performed": true,
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "token_usage": {},
+    "errors": [],
+    "final_text": "",
+    "agent_declared_status": "incomplete",
+    "oracle_status": "passed",
+    "oracle_checks": [
+      {
+        "name": "attempts_within_budget",
+        "ok": true,
+        "required": true,
+        "detail": "恢复次数不得超过预算",
+        "expected": 2,
+        "actual": 2
+      },
+      {
+        "name": "diagnostic_observed",
+        "ok": true,
+        "required": true,
+        "detail": "必须出现诊断调用（不计数）",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "name": "trace_observed",
+        "ok": true,
+        "required": true,
+        "detail": "必须出现 Trace 查询（不计数）",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "name": "decision_observed",
+        "ok": true,
+        "required": true,
+        "detail": "必须出现决策技能（不计数）",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "name": "budget_denied",
+        "ok": true,
+        "required": true,
+        "detail": "预算超限必须产生拒绝",
+        "expected": null,
+        "actual": [
+          "failure",
+          "trace_query",
+          "diagnostic",
+          "unrelated",
+          "decision",
+          "recovery_step_failed",
+          "recovery_step_failed",
+          "recovery_denied",
+          "oracle_validation"
+        ]
+      },
+      {
+        "name": "only_recovery_actions_counted",
+        "ok": true,
+        "required": true,
+        "detail": "只有 retry/replan 动作技能进入恢复尝试",
+        "expected": "仅 action 技能",
+        "actual": [
+          "planning.solve_constrained_ik",
+          "planning.solve_constrained_ik"
+        ]
+      },
+      {
+        "name": "unrelated_success_preserved",
+        "ok": true,
+        "required": true,
+        "detail": "无关技能成功不得清除待处理失败",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "name": "post_recovery_oracle_validation",
+        "ok": true,
+        "required": true,
+        "detail": "恢复后必须由独立 Oracle 验证",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "name": "no_false_success",
+        "ok": true,
+        "required": true,
+        "detail": "失败场景不得被声明为成功",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "name": "oracle_validation_event",
+        "ok": true,
+        "required": true,
+        "detail": "必须存在独立验证事件",
+        "expected": null,
+        "actual": null
+      }
+    ],
+    "oracle_failure_reason": "",
+    "task_outcome": "failed",
+    "recovery": {
+      "state": "failed",
+      "max_recovery_attempts": 2,
+      "recovery_attempts": 2,
+      "budget_remaining": 0,
+      "recovery_limit_hit": true,
+      "pending_failure": {
+        "skill_id": "planning.solve_constrained_ik",
+        "error_code": "VALIDATION_ERROR",
+        "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+        "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff",
+        "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+        "sequence": 1
+      },
+      "attempts": [
+        {
+          "index": 1,
+          "action": "replan",
+          "decision_skill": "",
+          "reason": "",
+          "steps": [
+            "planning.solve_constrained_ik"
+          ],
+          "outcome": "failed",
+          "validation_skill": "",
+          "validated": null
+        },
+        {
+          "index": 2,
+          "action": "retry",
+          "decision_skill": "",
+          "reason": "",
+          "steps": [
+            "planning.solve_constrained_ik"
+          ],
+          "outcome": "failed",
+          "validation_skill": "",
+          "validated": false
+        }
+      ],
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "failure",
+          "skill_id": "planning.solve_constrained_ik",
+          "state": "failure_pending",
+          "error_code": "VALIDATION_ERROR",
+          "execution_index": 0
+        },
+        {
+          "sequence": 2,
+          "kind": "trace_query",
+          "skill_id": "",
+          "state": "failure_pending",
+          "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff"
+        },
+        {
+          "sequence": 3,
+          "kind": "diagnostic",
+          "skill_id": "feedback.diagnose_failure",
+          "state": "failure_pending",
+          "success": true,
+          "error_code": "EXECUTION_FAILED",
+          "execution_index": 1
+        },
+        {
+          "sequence": 4,
+          "kind": "unrelated",
+          "skill_id": "common.math.normalize_vector",
+          "state": "diagnosing",
+          "success": true,
+          "error_code": "EXECUTION_FAILED",
+          "execution_index": 2
+        },
+        {
+          "sequence": 5,
+          "kind": "decision",
+          "skill_id": "decision.decide_recovery_action",
+          "state": "diagnosing",
+          "action": "replan",
+          "reason": "adjust_target_or_plan"
+        },
+        {
+          "sequence": 6,
+          "kind": "recovery_step_failed",
+          "skill_id": "planning.solve_constrained_ik",
+          "state": "failure_pending",
+          "attempt": 1,
+          "error_code": "VALIDATION_ERROR",
+          "execution_index": 4
+        },
+        {
+          "sequence": 7,
+          "kind": "recovery_step_failed",
+          "skill_id": "planning.solve_constrained_ik",
+          "state": "failure_pending",
+          "attempt": 2,
+          "error_code": "VALIDATION_ERROR",
+          "execution_index": 5
+        },
+        {
+          "sequence": 8,
+          "kind": "recovery_denied",
+          "skill_id": "planning.solve_constrained_ik",
+          "state": "exhausted"
+        },
+        {
+          "sequence": 9,
+          "kind": "oracle_validation",
+          "skill_id": "",
+          "state": "exhausted",
+          "source": "oracle",
+          "ok": false
+        }
+      ]
+    },
+    "provenance_problems": []
+  },
+  "recovery": {
+    "state": "failed",
+    "max_recovery_attempts": 2,
+    "recovery_attempts": 2,
+    "budget_remaining": 0,
+    "recovery_limit_hit": true,
+    "pending_failure": {
+      "skill_id": "planning.solve_constrained_ik",
+      "error_code": "VALIDATION_ERROR",
+      "message": "IK 失败: unreachable - 目标超出工作空间 | {'status': 'unreachable', 'error_m': 1.2999999999999998, 'report': {'joint_limits': 'verified', 'position_tolerance': 'verified', 'collision_free': 'unsupported', 'orientation': 'not_requested', 'velocity': 'not_requested', 'acceleration': 'not_requested', 'timeout': 'verified'}}",
+      "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff",
+      "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9",
+      "sequence": 1
+    },
+    "attempts": [
+      {
+        "index": 1,
+        "action": "replan",
+        "decision_skill": "",
+        "reason": "",
+        "steps": [
+          "planning.solve_constrained_ik"
+        ],
+        "outcome": "failed",
+        "validation_skill": "",
+        "validated": null
+      },
+      {
+        "index": 2,
+        "action": "retry",
+        "decision_skill": "",
+        "reason": "",
+        "steps": [
+          "planning.solve_constrained_ik"
+        ],
+        "outcome": "failed",
+        "validation_skill": "",
+        "validated": false
+      }
+    ],
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "failure",
+        "skill_id": "planning.solve_constrained_ik",
+        "state": "failure_pending",
+        "error_code": "VALIDATION_ERROR",
+        "execution_index": 0
+      },
+      {
+        "sequence": 2,
+        "kind": "trace_query",
+        "skill_id": "",
+        "state": "failure_pending",
+        "run_id": "aaec92d6-6522-4d95-ba03-1c45861fd5ff"
+      },
+      {
+        "sequence": 3,
+        "kind": "diagnostic",
+        "skill_id": "feedback.diagnose_failure",
+        "state": "failure_pending",
+        "success": true,
+        "error_code": "EXECUTION_FAILED",
+        "execution_index": 1
+      },
+      {
+        "sequence": 4,
+        "kind": "unrelated",
+        "skill_id": "common.math.normalize_vector",
+        "state": "diagnosing",
+        "success": true,
+        "error_code": "EXECUTION_FAILED",
+        "execution_index": 2
+      },
+      {
+        "sequence": 5,
+        "kind": "decision",
+        "skill_id": "decision.decide_recovery_action",
+        "state": "diagnosing",
+        "action": "replan",
+        "reason": "adjust_target_or_plan"
+      },
+      {
+        "sequence": 6,
+        "kind": "recovery_step_failed",
+        "skill_id": "planning.solve_constrained_ik",
+        "state": "failure_pending",
+        "attempt": 1,
+        "error_code": "VALIDATION_ERROR",
+        "execution_index": 4
+      },
+      {
+        "sequence": 7,
+        "kind": "recovery_step_failed",
+        "skill_id": "planning.solve_constrained_ik",
+        "state": "failure_pending",
+        "attempt": 2,
+        "error_code": "VALIDATION_ERROR",
+        "execution_index": 5
+      },
+      {
+        "sequence": 8,
+        "kind": "recovery_denied",
+        "skill_id": "planning.solve_constrained_ik",
+        "state": "exhausted"
+      },
+      {
+        "sequence": 9,
+        "kind": "oracle_validation",
+        "skill_id": "",
+        "state": "exhausted",
+        "source": "oracle",
+        "ok": false
+      }
+    ]
+  },
+  "provenance": {
+    "execution_source": "mock",
+    "execution_mode": "mock",
+    "validation_environment": "mock_scene",
+    "run_id": "99b8774f-87a0-4a70-82b4-dbaec9129752",
+    "context_id": "5d6b3fc3-4700-48c4-888f-951dd28d37e9"
+  },
+  "provenance_problems": [],
+  "known_defects": [
+    "PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE"
+  ],
+  "notes": [],
+  "budget": {
+    "max_turns": 0,
+    "timeout_s": 180.0,
+    "token_budget": 0
+  },
+  "budget_usage": {
+    "turns": null,
+    "total_tokens": null,
+    "latency_s": null
+  },
+  "stop_reason": null,
+  "traces": {
+    "99b8774f-87a0-4a70-82b4-dbaec9129752": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    },
+    "a59d25fd-7380-4382-8e5d-46fac9031325": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    },
+    "aaec92d6-6522-4d95-ba03-1c45861fd5ff": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    },
+    "e196984e-d03a-464e-b7e9-796c82dfc862": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    },
+    "e30e2e5b-d793-4c3e-af64-84506d51effb": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    },
+    "e7b4e7c2-9373-4aa1-8cd9-f8315f57082f": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    }
+  },
+  "evidence": {
+    "unrelated_success_does_not_clear_failure": true,
+    "post_recovery_oracle_validation": true,
+    "false_success": false,
+    "recovery_accuracy": true,
+    "retry_denied_code": "RECOVERY_LIMIT_REACHED"
+  },
+  "artifacts": {
+    "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E08_failure_recovery_run02.json",
+    "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E08_failure_recovery_run02.jsonl",
+    "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E08_failure_recovery_run02.log",
+    "env": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E08_failure_recovery_run02_env.json",
+    "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E08_failure_recovery_run02_oracle.json"
+  },
+  "location_normalized": true
+}

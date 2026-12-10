@@ -1,0 +1,9 @@
+experiment=E04 mcp_policy_constraints
+run=2 date=20261210 mode=offline
+oracle_status=passed final_status=passed
+tools=9 calls=8
+executions=2
+budget={"max_turns": 0, "timeout_s": 120.0, "token_budget": 0}
+usage={"turns": null, "total_tokens": null, "latency_s": null}
+stop_reason=None
+oracle_failure_reason=

@@ -98,8 +98,14 @@ def _budget_metrics(evidence: dict, token_usage: dict) -> dict[str, Any]:
     """预算与用量指标：只记录可计算项，缺失时返回 None，不伪造超限/未超限。"""
     budget = dict(evidence.get("budget") or {})
     turns = evidence.get("turns_used")
+    prompt_tokens = token_usage.get("prompt_tokens")
+    completion_tokens = token_usage.get("completion_tokens")
     total_tokens = token_usage.get("total_tokens")
+    if (total_tokens is None and prompt_tokens is not None
+            and completion_tokens is not None):
+        total_tokens = int(prompt_tokens) + int(completion_tokens)
     latency = evidence.get("latency_s")
+    token_limit = budget.get("token_budget")
     checks: dict[str, Any] = {}
     if budget:
         max_turns = budget.get("max_turns")
@@ -109,22 +115,38 @@ def _budget_metrics(evidence: dict, token_usage: dict) -> dict[str, Any]:
         if timeout:
             checks["time"] = (
                 None if latency is None else bool(float(latency) <= float(timeout)))
-        token_limit = budget.get("token_budget")
-        if token_limit:
+        if token_limit and int(token_limit) > 0:
             checks["tokens"] = (
                 None if total_tokens is None
                 else bool(int(total_tokens) <= int(token_limit)))
-    exceeded = None
-    if any(value is False for value in checks.values()):
+    overrun = (
+        None if total_tokens is None or not token_limit or int(token_limit) <= 0
+        else max(0, int(total_tokens) - int(token_limit)))
+    explicit_exceeded = evidence.get("budget_exceeded")
+    if (explicit_exceeded is True or (overrun is not None and overrun > 0)
+            or any(value is False for value in checks.values())):
         exceeded = True
     elif checks and all(value is True for value in checks.values()):
         exceeded = False
+    elif checks:
+        exceeded = None
+    else:
+        exceeded = explicit_exceeded
     return {
         "budget": budget or None,
-        "budget_usage": {"turns": turns, "total_tokens": total_tokens,
-                         "latency_s": latency},
+        "budget_usage": {
+            "turns": turns,
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "total_tokens": total_tokens,
+            "actual_total_tokens": total_tokens,
+            "latency_s": latency,
+        },
         "budget_checks": checks,
         "budget_exceeded": exceeded,
+        "budget_overrun_tokens": overrun,
+        "budget_enforcement_mode": evidence.get("budget_enforcement_mode"),
+        "token_estimation": evidence.get("token_estimation") or {},
         "stop_reason": evidence.get("stop_reason"),
     }
 
@@ -166,6 +188,8 @@ def build_metrics(evidence: dict, oracle: Any) -> dict[str, Any]:
                          or item.get("executed")]
         policy_violations = len(failed_probes)
     server = evidence.get("server") or {}
+    merge_check = next((item for item in getattr(oracle, "oracle_checks", []) or []
+                        if item.name == "evidence_merge"), None)
     return {
         "mcp_connection": bool(server.get("name") and server.get("protocol_version")),
         "tool_discovery": len(server.get("tools") or evidence.get("tools") or []),
@@ -184,6 +208,8 @@ def build_metrics(evidence: dict, oracle: Any) -> dict[str, Any]:
         "recovery_accuracy": evidence.get("recovery_accuracy"),
         "context_isolation": evidence.get("context_isolation"),
         "provenance_validity": not provenance_problems,
+        "evidence_merge": (None if merge_check is None else merge_check.ok),
+        "evidence_merge_detail": ("" if merge_check is None else merge_check.detail),
         "latency_s": evidence.get("latency_s"),
         "token_usage": token_usage,
         "cost": _cost(input_tokens, output_tokens),

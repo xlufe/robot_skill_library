@@ -46,9 +46,23 @@ class Provenance:
     execution_mode: str = "unspecified"
 
     @classmethod
-    def computation(cls) -> "Provenance":
-        return cls(execution_source="computation", observation_source="none",
-                   execution_mode="computation", validation_environment="computation")
+    def computation(cls, *, observation_source: str = "none",
+                    adapter_type: str = "none",
+                    adapter_source: str = "none") -> "Provenance":
+        """构造计算来源 Provenance。
+
+        computation 的执行验证环境统一记为 ``offline``。观测来源和适配器来源
+        独立保留，因此“计算 + Mock 观测”不会被改写为 Mock 执行，也不会把
+        Mock 观测伪装成真实传感器数据。
+        """
+        return cls(
+            execution_source="computation",
+            observation_source=observation_source,
+            adapter_type=adapter_type,
+            validation_environment="offline",
+            adapter_source=adapter_source,
+            execution_mode="computation",
+        )
 
     @property
     def result_source(self) -> str:

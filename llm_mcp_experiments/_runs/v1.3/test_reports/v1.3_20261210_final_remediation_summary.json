@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-12-10 13:11:30",
+  "modules": [
+    "tests.unit.test_core",
+    "llm_mcp_experiments.test_v13_oracle",
+    "llm_mcp_experiments.test_v13_provenance",
+    "llm_mcp_experiments.test_v13_budget",
+    "llm_mcp_experiments.test_v13_manifest",
+    "llm_mcp_experiments.test_v13_audit",
+    "llm_mcp_experiments.test_v13_recovery",
+    "llm_mcp_experiments.test_v13_mcp_integration",
+    "llm_mcp_experiments.test_v13_naming_schema",
+    "llm_mcp_experiments.test_v13_runner_deterministic"
+  ],
+  "tests_run": 162,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "overall": "PASS",
+  "exit_code": 0,
+  "note": "Final remediation deterministic tests; no real LLM API calls, no formal experiment records created."
+}

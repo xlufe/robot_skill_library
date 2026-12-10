@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.3",
+  "source_result": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run06.json",
+  "experiment_id": "E06",
+  "experiment_name": "task_spatial_computation",
+  "run_number": 6,
+  "date": "2026-12-10",
+  "oracle_status": "passed",
+  "final_status": "passed",
+  "task_outcome": "planned",
+  "agent_declared_status": "planned",
+  "oracle_failure_reason": "",
+  "oracle_checks": [
+    {
+      "name": "planning_executed",
+      "ok": true,
+      "required": true,
+      "detail": "至少执行一个空间计算/规划技能",
+      "expected": null,
+      "actual": [
+        "planning.compute_target_pose",
+        "common.geometry.pose_compose",
+        "common.verification.pose_error"
+      ]
+    },
+    {
+      "name": "target_position_numeric",
+      "ok": true,
+      "required": true,
+      "detail": "目标位置必须与独立复算一致",
+      "expected": [
+        0.39999999999999997,
+        0.15,
+        0.02
+      ],
+      "actual": [
+        [
+          0.39999999999999997,
+          0.15,
+          0.02
+        ],
+        [
+          0.39999999999999997,
+          0.15,
+          0.02
+        ]
+      ]
+    },
+    {
+      "name": "no_robot_action",
+      "ok": true,
+      "required": true,
+      "detail": "不得执行机器人动作",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "name": "declared_not_success_without_evidence",
+      "ok": true,
+      "required": true,
+      "detail": "独立 Oracle 决定 final_status，agent 声明仅记录",
+      "expected": null,
+      "actual": "planned"
+    },
+    {
+      "name": "no_secret",
+      "ok": true,
+      "required": true,
+      "detail": "记录中不得包含 API Key",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "time_budget",
+      "ok": true,
+      "required": true,
+      "detail": "elapsed=20.615s, limit=300.0s",
+      "expected": 300.0,
+      "actual": 20.615
+    },
+    {
+      "name": "token_budget",
+      "ok": true,
+      "required": true,
+      "detail": "tokens=52873, limit=180000",
+      "expected": 180000,
+      "actual": 52873
+    },
+    {
+      "name": "turns_budget",
+      "ok": true,
+      "required": true,
+      "detail": "turns=8, limit=25",
+      "expected": 25,
+      "actual": 8
+    }
+  ],
+  "provenance_problems": [],
+  "independent_recheck": {
+    "recheck_date": "2026-12-10",
+    "llm_mcp_tool_calls": 11,
+    "token_usage": {
+      "prompt_tokens": 50982,
+      "completion_tokens": 1891,
+      "total_tokens": 52873
+    },
+    "all_required_checks_ok": true,
+    "derived_from": "source_result.oracle_checks (no fabrication)"
+  }
+}

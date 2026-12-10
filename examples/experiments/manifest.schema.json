@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://robot-skill-library.local/schema/manifest.schema.json",
   "title": "Robot Skill Library experiment manifest (examples/experiments/manifest.json)",
-  "description": "校验实验版本清单结构。历史版本允许宽松字段（additionalProperties=true）；v1.3 的 runs 为真实运行记录索引。路径统一相对项目根目录（path_base=project_root）。",
+  "description": "校验实验版本清单结构。历史版本允许宽松字段（additionalProperties=true）；v1.3 的 runs 为真实运行记录索引。路径统一相对项目根目录（path_base=project_root）。acceptance_status 区分阶段验收；version_status 为版本生命周期；experiment.status 为实验总体状态；run.status 为单次运行状态。",
   "type": "object",
   "additionalProperties": true,
   "required": ["schema_version", "path_base", "versions"],
@@ -25,6 +25,7 @@
       "properties": {
         "version": {"type": "string", "pattern": "^v[0-9]+\\.[0-9]+$"},
         "version_status": {"enum": ["planned", "in_progress", "completed", "completed_with_reservations"]},
+        "acceptance_status": {"enum": ["pending", "accepted", "accepted_with_reservations", "rejected"]},
         "experiment_date": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
         "time_range_utc": {"type": "string"},
         "time_range_local": {"type": "string"},
@@ -54,6 +55,7 @@
         "content": {"type": "string"},
         "conclusion": {"type": "string"},
         "status": {"enum": ["planned", "running", "executed", "passed", "failed", "blocked", "inconclusive"]},
+        "acceptance_status": {"enum": ["pending", "accepted", "accepted_with_reservations", "rejected"]},
         "raw_records": {"type": "array", "items": {"type": "string"}},
         "source_code": {"type": "array", "items": {"type": "string"}},
         "report": {"type": "string"}
@@ -63,19 +65,25 @@
       "type": "object",
       "additionalProperties": true,
       "required": ["experiment_id", "experiment_name", "run_number", "date",
-                   "oracle_status", "final_status", "json"],
+                   "status", "acceptance_status", "oracle_status",
+                   "final_status", "json"],
       "properties": {
         "experiment_id": {"type": "string", "pattern": "^E[0-9]{2}$"},
         "experiment_name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
         "run_number": {"type": "integer", "minimum": 1},
         "date": {"type": "string", "pattern": "^[0-9]{8}$"},
+        "phase": {"enum": ["initial", "remediation", "final_acceptance"]},
+        "status": {"enum": ["passed", "failed", "inconclusive", "running", "planned", "blocked"]},
+        "acceptance_status": {"enum": ["accepted", "rejected", "pending", "superseded", "not_applicable"]},
         "oracle_status": {"enum": ["passed", "failed", "inconclusive"]},
         "final_status": {"enum": ["passed", "failed", "inconclusive"]},
+        "started_at": {"type": ["string", "null"]},
         "stop_reason": {"type": ["string", "null"]},
         "json": {"type": "string", "minLength": 1},
         "jsonl": {"type": "string", "minLength": 1},
         "log": {"type": "string", "minLength": 1},
-        "environment": {"type": "string", "minLength": 1}
+        "environment": {"type": "string", "minLength": 1},
+        "oracle": {"type": ["string", "null"]}
       }
     }
   }

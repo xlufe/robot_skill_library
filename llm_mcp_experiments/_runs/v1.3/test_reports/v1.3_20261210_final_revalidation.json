@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.3",
+  "generated_at": "2026-12-10T14:23:37+08:00",
+  "scope": "v1.3 最终整改独立复验指定测试",
+  "python": "D:\\python\\python.exe",
+  "python_version": "3.12.0",
+  "modules": [
+    "tests.unit.test_core",
+    "llm_mcp_experiments.test_v13_provenance",
+    "llm_mcp_experiments.test_v13_oracle",
+    "llm_mcp_experiments.test_v13_budget",
+    "llm_mcp_experiments.test_v13_manifest",
+    "llm_mcp_experiments.test_v13_audit",
+    "llm_mcp_experiments.test_v13_recovery",
+    "llm_mcp_experiments.test_v13_mcp_integration",
+    "llm_mcp_experiments.test_v13_naming_schema",
+    "llm_mcp_experiments.test_v13_runner_deterministic"
+  ],
+  "tests_run": 163,
+  "passed": 163,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "elapsed_s": 31.661,
+  "exit_code": 0,
+  "overall": "PASS",
+  "execution_log": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_revalidation.log",
+  "manifest_regressions": {
+    "three_previous_failures_resolved": true,
+    "tests": [
+      "test_runs_index_matches_disk",
+      "test_registered_counts_match_plan",
+      "test_acceptance_status_fields"
+    ]
+  },
+  "notes": [
+    "未执行 E01-E06、E08、E09 正式实验",
+    "测试发现数等于实际执行数",
+    "未将未执行测试计为通过"
+  ]
+}

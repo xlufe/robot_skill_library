@@ -57,6 +57,13 @@ def _snapshot_object(obj: ObjectState) -> ObjectState:
     )
 
 
+def _object_field(obj: ObjectState | dict, name: str, default=None):
+    """Read an object field from ObjectState or a JSON-decoded plain dict."""
+    if isinstance(obj, dict):
+        return obj.get(name, default)
+    return getattr(obj, name, default)
+
+
 class DetectObjectSkill(BaseSkill):
     @classmethod
     def build_metadata(cls):
@@ -193,10 +200,26 @@ class EstimateObjectDimensionsSkill(BaseSkill):
                     "max_dimension_m": None, "min_dimension_m": None,
                     "volume_m3": None, "semantic_label": None, "source": source}
         obj = objects[oid]
-        dims = np.asarray(obj.dimensions, dtype=float)
+        if not isinstance(obj, (ObjectState, dict)):
+            raise ValidationError(
+                "object must be ObjectState or dict",
+                object_id=oid, actual_type=type(obj).__name__)
+        dimensions = _object_field(obj, "dimensions")
+        if dimensions is None:
+            raise ValidationError(
+                "object dimensions are required",
+                object_id=oid, required_field="dimensions")
+        try:
+            dims = np.asarray(dimensions, dtype=float)
+        except (TypeError, ValueError) as exc:
+            raise ValidationError(
+                "object dimensions must be three finite positive values",
+                object_id=oid) from exc
         if dims.shape != (3,) or not np.all(np.isfinite(dims) & (dims > 0)):
             raise ValidationError("物体尺寸必须是三个有限正数", object_id=oid)
         dims = dims.copy()
+        semantic_label = _object_field(obj, "semantic_label", "object")
+        object_source = _object_field(obj, "source", None) or source
         if context is not None:
             context.set(f"dimensions.{oid}", dims)
             context.set(f"volume.{oid}", float(np.prod(dims)))
@@ -204,7 +227,7 @@ class EstimateObjectDimensionsSkill(BaseSkill):
             "found": True, "object_id": oid, "dimensions_m": dims,
             "max_dimension_m": float(dims.max()), "min_dimension_m": float(dims.min()),
             "volume_m3": float(np.prod(dims)),
-            "semantic_label": obj.semantic_label, "source": obj.source if obj.source else source,
+            "semantic_label": semantic_label, "source": object_source,
         }
 
     def verify(self, result, context=None):

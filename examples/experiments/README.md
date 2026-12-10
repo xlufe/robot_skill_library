@@ -19,7 +19,7 @@ MCP 工具签名不因归档而修改。
 | v1.0 | LLM 与 MCP 基础能力实验 | completed | 2026-12-04 |
 | v1.1 | MCP 接口与性能优化实验 | completed | 2026-12-05 |
 | v1.2 | LLM 任务级 Agent 集成实验 | completed | 2026-12-09 |
-| v1.3 | LLM-MCP 独立实验体系（复验） | in_progress | 未执行（实验体系已建成） |
+| v1.3 | LLM-MCP 独立实验体系（最终验收） | completed | 2026-12-10（历史 32 次 + E07 run03 + 最终复核 run04 = 34 次） |
 
 版本主题表示该批实验要回答的问题，不代表技能库版本或代码分支。
 
@@ -142,10 +142,20 @@ v1.3_20261210_E01_mcp_connectivity_run01.log
 - `planned`：已登记、未开始；不创建结果文件。
 - `in_progress`：已开始、未收齐 run。
 - `completed`：计划内的实验已执行并有结论（允许包含失败 run）。
+- `completed_with_reservations`：计划内实验已执行，但存在需整改/复议的问题，
+  验收为“有条件通过”；不得据此认定全量通过，须在整改后以新 run 复核。
 
 单次实验 `status`：
 
-- `planned`、`running`、`passed`、`failed`、`blocked`、`inconclusive`。
+- `planned`、`running`、`executed`、`passed`、`failed`、`blocked`、`inconclusive`。
+- `executed` 表示该实验已有真实 run，但结论需结合版本状态与报告阅读。
+
+阶段验收 `acceptance_status`（版本/实验/单 run 分别记录）：
+
+- 版本与实验：`pending`、`accepted`、`accepted_with_reservations`、`rejected`。
+- 单 run：`accepted`、`rejected`、`pending`、`superseded`、`not_applicable`。
+- `superseded` 表示该 run 的 Oracle 结果保留，但已被后续修复后 run 取代；
+  不得删除或改写原 Oracle 结果。
 
 规则：
 
@@ -155,17 +165,20 @@ v1.3_20261210_E01_mcp_connectivity_run01.log
 - 计划实验只出现在 v1.3 README 与 manifest 的 `planned` 条目中；实验体系已建成
   但正式 run 尚未执行时，版本状态为 `in_progress`，单次实验仍为 `planned`，
   不创建结果文件。
+- 版本状态为 `completed_with_reservations` 时，manifest 的 `remediation` 字段
+  必须列出待整改缺陷，整改实施记录见 `docs/LLM_MCP_v1.3整改实施记录.md`。
 
 ## 目录结构
 
 ```text
 examples/experiments/
-├── README.md          # 本规范
-├── manifest.json      # 统一实验清单（版本 / 实验 / run / 原始路径）
-├── v1.0/README.md     # 基础 LLM-MCP 实验
-├── v1.1/README.md     # MCP 接口与性能实验
-├── v1.2/README.md     # 任务级 Agent 实验
-└── v1.3/README.md     # v1.3 实验体系与运行规范（in_progress，未执行）
+├── README.md              # 本规范
+├── manifest.json          # 统一实验清单（版本 / 实验 / run / 原始路径）
+├── manifest.schema.json   # manifest.json 的 JSON Schema（唯一位置）
+├── v1.0/README.md         # 基础 LLM-MCP 实验
+├── v1.1/README.md         # MCP 接口与性能实验
+├── v1.2/README.md         # 任务级 Agent 实验
+└── v1.3/README.md         # v1.3 实验体系、运行规范与整改复核方式
 ```
 
 ## 未归类实验与时间待核实记录
@@ -196,7 +209,21 @@ examples/experiments/
 ## 结论标记与本次归档
 
 - v1.0 / v1.1 / v1.2 均为 `completed`，原始记录未移动、未覆盖。
-- v1.3 实验体系已建成（`in_progress`），尚未执行正式 run，没有结果文件。
+- v1.3 的历史 32 次由首轮 17 次与前序整改复验 15 次构成，失败和 inconclusive 记录均保留。
+- 前序独立执行 E07 run02、E08 run02、E09 run03–04 共 4 次，Oracle 均为 passed；
+  记录归档到 E07/E08/E09 规定子目录，测试报告在 `test_reports/`。
+- E07 run03 failed/rejected 记录保留；整改后的 SkillContext 计算步骤使用
+  `validation_environment=offline`，`validate_record` 与 E07 Oracle 统一读取同一 JSON。
+- 最终复核仅新增 E07 run04：真实 LLM、真实 MCP、独立 Mock Context 和 Oracle 均通过；
+  实际 Token 175271/200000，规划与显式 Mock 动作均记录。
+- 最终复核报告为 `docs/LLM_MCP_v1.3最终验收复核报告.md`。
+- `manifest.json` v1.3 `runs` 登记磁盘实际 **34 次**记录（历史 32 + run03 + run04），
+  每条含 `phase/status/acceptance_status/json/jsonl/log/environment/oracle`；
+  `version_status`、`experiment.status`、`run.status`、`acceptance_status` 分别表示
+  版本生命周期、实验总体、单次运行与阶段验收。
+  题面“28 条”为整改前基线；此后独立执行者补完 E07 run02、E08 run02、E09 run03–04
+  随后新增 E07 run03，最终复核再新增 run04，故按磁盘实际登记 34 次。
+  所有索引路径均指向存在的原始文件。
 - 2026-12-04 的 4 条 `APIConnectionError` 失败记录保留在原始目录。
 - 2026-12-09 的早期 `pick_place` 失败记录保留，与后续成功 run 并列。
 - 3D 运动学、执行层安全、自动化测试报告属于代码验证/审计，不是 LLM-MCP

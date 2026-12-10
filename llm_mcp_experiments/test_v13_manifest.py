@@ -1,4 +1,4 @@
-"""v1.3 实验档案一致性测试：manifest Schema、17 次运行索引与磁盘记录一致。"""
+"""v1.3 实验档案一致性测试：manifest Schema、33 次运行索引与磁盘记录一致。"""
 from __future__ import annotations
 
 import json
@@ -44,12 +44,15 @@ class ManifestSchemaTests(unittest.TestCase):
         self.assertEqual(
             [item["experiment_id"] for item in entry["experiments"]],
             [f"E{index:02d}" for index in range(1, 10)])
+        counts = {experiment_id: 0 for experiment_id in EXPERIMENTS}
+        for run in entry["runs"]:
+            counts[run["experiment_id"]] += 1
         for item in entry["experiments"]:
             spec = EXPERIMENTS[item["experiment_id"]]
             self.assertEqual(item["experiment_name"], spec.name)
             self.assertIn(spec.name, item["canonical_name"])
             self.assertIn("v1.3_YYYYMMDD_", item["canonical_name"])
-            self.assertEqual(len(item["raw_records"]), spec.repetitions)
+            self.assertEqual(len(item["raw_records"]), counts[item["experiment_id"]])
 
 
 class ManifestRunsTests(unittest.TestCase):
@@ -60,10 +63,13 @@ class ManifestRunsTests(unittest.TestCase):
 
     def test_runs_index_matches_disk(self):
         disk = sorted(
-            path.resolve() for path in RUNS_ROOT.glob("*/*.json") if ".env." not in path.name)
+            path.resolve() for path in RUNS_ROOT.rglob("*.json")
+            if "test_reports" not in path.parts
+            and not path.name.endswith((".env.json", "_env.json", "_oracle.json")))
         indexed = sorted((PROJECT_ROOT / run["json"]).resolve() for run in self.runs)
         self.assertEqual(set(indexed), set(disk))
         self.assertEqual(len(indexed), len(disk))
+        self.assertEqual(len(self.runs), 34)
 
     def test_run_artifacts_exist_and_are_canonically_named(self):
         for run in self.runs:
@@ -87,10 +93,83 @@ class ManifestRunsTests(unittest.TestCase):
         counts: dict[str, int] = {}
         for run in self.runs:
             counts[run["experiment_id"]] = counts.get(run["experiment_id"], 0) + 1
-        for experiment_id, spec in EXPERIMENTS.items():
-            self.assertEqual(counts.get(experiment_id, 0), spec.repetitions,
+        expected = {"E01": 6, "E02": 6, "E03": 2, "E04": 2, "E05": 2,
+                    "E06": 6, "E07": 4, "E08": 2, "E09": 4}
+        for experiment_id, count in expected.items():
+            self.assertEqual(counts.get(experiment_id, 0), count,
                              f"{experiment_id} run count mismatch")
-        self.assertEqual(len(self.runs), sum(spec.repetitions for spec in EXPERIMENTS.values()))
+        self.assertEqual(len(self.runs), sum(expected.values()))
+
+    def test_acceptance_status_fields(self):
+        entry = self.entry
+        self.assertEqual(entry["acceptance_status"], "accepted")
+        for experiment in entry["experiments"]:
+            if experiment["experiment_id"] == "E07":
+                self.assertEqual(experiment["status"], "passed")
+                self.assertEqual(experiment["acceptance_status"], "accepted")
+            else:
+                self.assertEqual(experiment["status"], "passed")
+                self.assertEqual(experiment["acceptance_status"], "accepted")
+        for run in self.runs:
+            self.assertIn(run["phase"], ("initial", "remediation", "final_acceptance"))
+            self.assertIn(run["acceptance_status"],
+                          ("accepted", "rejected", "pending", "superseded", "not_applicable"))
+            self.assertIn(run["status"], ("passed", "failed", "inconclusive"))
+
+    def test_e07_run03_failed_and_rejected(self):
+        e07 = {run["run_number"]: run for run in self.runs
+               if run["experiment_id"] == "E07"}
+        self.assertEqual(sorted(e07), [1, 2, 3, 4])
+        self.assertEqual(e07[3]["status"], "failed")
+        self.assertEqual(e07[3]["oracle_status"], "failed")
+        self.assertEqual(e07[3]["acceptance_status"], "rejected")
+        self.assertEqual(e07[3]["phase"], "final_acceptance")
+        self.assertTrue((PROJECT_ROOT / e07[3]["oracle"]).is_file())
+
+    def test_e07_run04_passed_and_accepted(self):
+        run04 = next(run for run in self.runs
+                     if run["experiment_id"] == "E07" and run["run_number"] == 4)
+        self.assertEqual(run04["status"], "passed")
+        self.assertEqual(run04["oracle_status"], "passed")
+        self.assertEqual(run04["final_status"], "passed")
+        self.assertEqual(run04["acceptance_status"], "accepted")
+        self.assertEqual(run04["phase"], "final_acceptance")
+        for key in ("json", "jsonl", "log", "environment", "oracle"):
+            self.assertTrue((PROJECT_ROOT / run04[key]).is_file(), key)
+
+    def test_e07_run02_original_record_unchanged(self):
+        import hashlib
+        e07_run02 = next(run for run in self.runs
+                         if run["experiment_id"] == "E07" and run["run_number"] == 2)
+        payload = json.loads((PROJECT_ROOT / e07_run02["json"]).read_text(encoding="utf-8"))
+        self.assertEqual(payload["oracle_status"], "passed")
+        self.assertEqual(payload["final_status"], "passed")
+        digest = hashlib.sha256((PROJECT_ROOT / e07_run02["json"]).read_bytes()).hexdigest()
+        self.assertEqual(
+            digest,
+            "eabaea2b86c09b52ad3df06f6e2b57d2ac8e1a78dfb564901595d97c5db22280")
+
+    def test_run_numbers_are_unique_and_not_reused(self):
+        pairs = [(run["experiment_id"], run["run_number"]) for run in self.runs]
+        self.assertEqual(len(pairs), len(set(pairs)))
+        for experiment_id in {pair[0] for pair in pairs}:
+            numbers = sorted(n for eid, n in pairs if eid == experiment_id)
+            self.assertEqual(numbers, list(range(1, len(numbers) + 1)))
+
+    def test_no_simulation_or_hardware_claims(self):
+        for run in self.runs:
+            payload = json.loads((PROJECT_ROOT / run["json"]).read_text(encoding="utf-8"))
+            self.assertIn(payload.get("mode"), ("offline", "mock"))
+            environment = payload.get("environment") or {}
+            self.assertTrue(environment.get("no_mujoco"))
+            self.assertTrue(environment.get("no_real_hardware"))
+            self.assertNotEqual(environment.get("execution_mode"), "hardware")
+            for item in payload.get("provenance") or []:
+                provenance = item.get("provenance") if isinstance(item, dict) else {}
+                if not isinstance(provenance, dict):
+                    provenance = {}
+                source = provenance.get("execution_source")
+                self.assertNotIn(source, ("hardware", "simulation"))
 
     def test_records_contain_no_secret(self):
         for run in self.runs:

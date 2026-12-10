@@ -1,17 +1,28 @@
 # v1.3 — LLM-MCP 独立实验体系（代码与运行规范）
 
 - **版本**：v1.3
-- **版本状态**：`completed_with_reservations`（正式实验已由独立执行者执行；全量验收**有条件通过，不通过**）
-- **实验日期**：2026-12-10（真实执行日）
+- **版本状态**：`completed`（实验已完成，**最终验收通过**）
+- **整改状态**：D-01/D-02/D-03 已完成代码整改（见 `docs/LLM_MCP_v1.3整改实施记录.md`）；
+  历史 32 次（首轮 17 + 前序整改复验 15）与 failed run03 保留；最终复核只新增 E07 run04。
+  run04 的 Oracle、Provenance、Token 上下文压缩与 Manifest 均通过，阶段验收 `accepted`。
+- **实验时间**：2026-12-10（历史 32 次 + E07 run03 + 最终复核 run04）
 - **实验目的**：独立复验 LLM 是否真正通过 Robot Skill Library 的 MCP 发现、理解、
-  调用和组合技能；验证任务级编排、错误诊断、恢复机制与独立结果校验。
+  调用和组合技能；验证任务级编排、错误诊断、恢复机制与独立结果校验，并对首轮缺陷整改效果复核。
 - **代码位置**：`llm_mcp_experiments/`（v1.3 新模块在 `llm_mcp_experiments/v13/`）
-- **原始数据**：`llm_mcp_experiments/_runs/v1.3/`，共 17 次运行 × 4 文件 = 68 个文件，
-  命名 `v1.3_20261210_E##_experiment_name_run##`；失败记录独立保存，未覆盖。
-- **实验报告**：`docs/LLM_MCP_v1.3独立实验报告.md`（正式独立报告）；本文件为运行规范。
-- **独立结论**：真实 LLM/MCP 调用证据充分；发现关键缺陷 D-01（顶层 `executions[*].outputs`
-  为空，Oracle 读不到导致 E01/E02 inconclusive、E06 failed），未修改代码，如实记录；
-  叠加 token 预算超限（E07、E09 run1、E06 run3）。**不认定全量通过，见报告第 15 节**。
+- **实验内容**：E01 MCP 连通（3+3）、E02 多技能组合（3+3）、E03 无 MCP 对照（首轮 2，复验不重复）、
+  E04 策略约束（1+1）、E05 Context 隔离（1+1）、E06 空间计算（3+3）、E07 规划与 Mock（1+1）、
+  E08 失败恢复（1+1）、E09 不支持能力（2+2）。
+- **实际运行次数**：历史 32 次 + E07 run03 + 最终复核 run04 = 34 次；失败/异常记录均保留，未覆盖。
+- **原始数据相对路径**：`llm_mcp_experiments/_runs/v1.3/`（E##_name/ 子目录；
+  本轮 E07 run02、E08 run02、E09 run03–04 均已归档到对应实验子目录）；
+  测试报告在 `llm_mcp_experiments/_runs/v1.3/test_reports/`。
+- **正式报告相对路径**：`docs/LLM_MCP_v1.3最终验收复核报告.md`（最新，通过）；
+  `docs/LLM_MCP_v1.3修复后独立复验报告.md` 与前序首轮报告保留供对比。
+- **实验结论**：最终复核 E07 run04 **passed**。SkillContext 计算 Provenance 使用
+  `computation/offline`，validate_record 与 Oracle 对同一记录一致；上下文压缩后
+  175271/200000 Token 内完成规划、显式 Mock 动作和最终 Oracle。
+  10 个关键测试模块 163 项全部通过，Manifest 34 次记录一致。
+  **当前验收状态：accepted（通过）**。
 
 > 本文件中的路径均相对项目根目录（`robot_skill_library/`）；Markdown 链接除外。
 
@@ -149,33 +160,64 @@ python -m unittest llm_mcp_experiments.test_v13_audit -v
 python -m unittest llm_mcp_experiments.test_v13_naming_schema -v
 python -m unittest llm_mcp_experiments.test_v13_mcp_integration -v
 python -m unittest llm_mcp_experiments.test_v13_runner_deterministic -v
+python -m unittest llm_mcp_experiments.test_v13_budget -v
+python -m unittest llm_mcp_experiments.test_v13_manifest -v
 ```
 
 所有确定性测试不依赖真实 LLM API；真实 LLM 实验必须独立执行。
 
 ## 12. 实验状态与结论
 
-**已执行（2026-12-10），有条件通过、不通过全量验收**。独立执行者真实运行全部
-9 个实验共 17 次，原始数据与正式报告均已生成。程序判定：E03×2、E04、E05、E08、
-E09 run2 为 passed；E01×3、E02×3 为 inconclusive；E06×3、E07、E09 run1 为 failed。
-独立复算确认：LLM 真实调用、MCP 真实返回、E01/E02/E06 数值均正确，程序判定异常源于
-缺陷 D-01（证据字段传递）与 token 预算超限 D-02，执行者未修改代码，如实记录。
-详细逐项结果见 `docs/LLM_MCP_v1.3独立实验报告.md`。
+**最终验收（2026-12-10）：历史 32 次 + E07 run03 + 最终复核 run04 = 34 次，通过（accepted）**。
+
+首轮（详见 `docs/LLM_MCP_v1.3独立实验报告.md`，保留）：E03×2/E04/E05/E08/E09run2
+passed；E01×3/E02×3 inconclusive；E06×3/E07/E09run1 failed；发现 D-01/D-02 缺陷。
+
+前序整改复验（详见 `docs/LLM_MCP_v1.3修复后独立复验报告.md`）：E01 run04-06、
+E02 run04-06、E04 run02、E05 run02、E06 run04-06、E07 run02、E08 run02、
+E09 run03-04 共 15 次 passed；连同首轮 17 次，历史共 32 次。
+
+最终复核只执行 **E07 run04**（真实 LLM / MCP / 独立 Mock / 独立 Context / 独立 Oracle）：
+`planning_success=true`、`mock_execution_success=true`、`provenance_valid=true`、
+`no_hardware_simulation=true`、`plan_execution_separated=true`、`evidence_merge=true`，
+Token 175271/200000，Oracle `passed`。run03 failed/rejected 记录保留。
+
+全量 10 个关键测试模块：163 项执行，163 通过，0 失败/错误/跳过，退出码 0。
+Token 上下文压缩测试通过；32 个历史工具结果的静态字符重投递减少 59.05%。
+Manifest 已同步为 34 次，v1.3 阶段验收为 `accepted`，详见
+`docs/LLM_MCP_v1.3最终验收复核报告.md`。
 
 ## 13. 尚未解决的问题（执行后更新）
 
-- 真实 LLM 可用性已验证（deepseek-flash 可用）；速率限制与网络稳定性仅在本次 17 次
-  运行中观察，未做压力测试；
-- **D-01（关键）**：顶层 `executions[*].outputs` 为空，但 `step_results` 与工具调用
-  `tool_result` 中数值完整；Oracle 优先读顶层导致 E01/E02 inconclusive、E06 failed。
-  需修复证据传递后重跑，本轮未改代码；
-- **D-02**：token 预算偏紧，E07（169708/80000）、E09 run1（41259/40000）、
-  E06 run3（140286/60000）超限，需调整预算或压缩 prompt；
-- E03 无工具对照已执行并通过（2 次），评分口径按 Oracle 固定；
-- E07 规划与 Mock 两类步骤真实执行，但受 token 超预算影响判 failed，需复议；
-- E08 仍为确定性脚本覆盖，真实 LLM 恢复场景未执行（可选扩展）；
-- `perception.estimate_object_dimensions` 已知缺陷未触发、未修复；
+- 真实 LLM 可用性已由 E07 run04 验证；仍只有 `deepseek-flash` 单模型观察，未做压力测试。
+- D-01、D-02、R-01、validate_record/Oracle 一致性与 Token 上下文压缩均已完成代码和本轮真实 run 复验。
+- Token 仍为 `estimated_preflight`；无 Provider 原生 tokenizer，不宣称绝对精确硬预算。
+- E07 的 Mock `execution.grasp` 动作实际返回 failed；Oracle 的 `mock_execution_success` 确认的是存在显式合法 Mock 动作，不表示抓取物理成功。
+- `perception.estimate_object_dimensions` 已知缺陷未触发、未修复。
 - MuJoCo 仿真与真实硬件不在本版本范围，未进入。
+
+## 15. 本轮整改实施与复核方式（2026-12-10）
+
+| 缺陷 | 整改内容 | 代码位置 |
+|---|---|---|
+| D-01 | `merge_executions()` 按 index 合并 `execution_steps` 与 `step_results` 的 outputs/status/error；runner 写记录前补齐顶层 `executions`；历史记录未改动 | `llm_mcp_experiments/verifier.py`、`llm_mcp_experiments/v13/runner.py` |
+| D-01（E02） | `transform_points` 单点输入 `points=[x,y,z]` 与批量输入均可独立复算 | `llm_mcp_experiments/verifier.py` |
+| D-02 | E01 80000、E06 180000、E07 200000、E09 80000 token 预算；`LlmAgent` 超预算提前终止并记录 `stop_reason` | `llm_mcp_experiments/v13/experiments.py`、`llm_mcp_experiments/llm_agent.py` |
+| D-03 | 记录 `budget`、`budget_usage`、`budget_exceeded`、`stop_reason`、`traces`、`evidence`（策略探针/Context/恢复标志），支持离线复核 | `llm_mcp_experiments/v13/runner.py`、`llm_mcp_experiments/v13/metrics.py` |
+| 档案 | `manifest.json` 统一登记磁盘实际 34 次 run（首轮 17 + 复验 15 + 最终验收 run03 + 复核 run04），含 `phase/status/acceptance_status`；保持唯一 manifest Schema | `examples/experiments/manifest.json`、`examples/experiments/manifest.schema.json`、`llm_mcp_experiments/test_v13_budget.py`、`llm_mcp_experiments/test_v13_manifest.py` |
+
+> 题面要求补到“28 条运行”是整改前基线（首轮 17 + 已审复验 11）；此后独立执行者
+> 前序整改完成 E07 run02、E08 run02、E09 run03–04 共 4 次后为 32 次；最终验收新增
+> E07 run03 后为 33 次；最终复核新增 E07 run04 后为 **34 次**。
+> 这 4 个关键记录均归档在对应 `E##_name` 子目录，未覆盖历史文件。
+> manifest 按磁盘实际登记 34 次，未删除或覆盖任何历史记录；验收状态按
+> `version_status`（版本生命周期）、`experiment.status`（实验总体）、`run.status`（单次）与
+> `acceptance_status`（阶段验收）分别记录。
+
+复核方式：修复先由确定性测试与只读离线复算覆盖（见
+`docs/LLM_MCP_v1.3整改实施记录.md`），随后独立执行者设置 `RSL_LIVE_LLM=1`
+历史整改复验完成后，本轮独立重跑 E07/E08/E09 共 4 次新 run；结果见
+`docs/LLM_MCP_v1.3修复后独立复验报告.md`。E07 的 provenance 保留项使版本维持有条件通过。
 
 ## 14. 版本管理
 

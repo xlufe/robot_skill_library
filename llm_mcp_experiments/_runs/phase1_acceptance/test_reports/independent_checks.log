@@ -1,0 +1,52 @@
+PASS registry_counts_and_unique_ids :: {'levels': {'SkillLevel.L1': 28, 'SkillLevel.L2': 39, 'SkillLevel.L3': 4}, 'skills': 71, 'adapter_methods': ['close_gripper', 'emergency_stop', 'execute_trajectory', 'get_end_effector_pose', 'get_joint_positions', 'get_joint_velocities', 'get_robot_state', 'move_to_joints', 'move_to_pose', 'open_gripper', 'robot_model', 'source']}
+PASS direct_objectstate_dict_json_and_invalid_inputs
+PASS mcp_stdio_plain_json_and_invalid_input
+PASS mcp_tool_list_and_known_defect_fixed
+{
+  "checks": [
+    {
+      "name": "registry_counts_and_unique_ids",
+      "ok": true,
+      "detail": {
+        "levels": {
+          "SkillLevel.L1": 28,
+          "SkillLevel.L2": 39,
+          "SkillLevel.L3": 4
+        },
+        "skills": 71,
+        "adapter_methods": [
+          "close_gripper",
+          "emergency_stop",
+          "execute_trajectory",
+          "get_end_effector_pose",
+          "get_joint_positions",
+          "get_joint_velocities",
+          "get_robot_state",
+          "move_to_joints",
+          "move_to_pose",
+          "open_gripper",
+          "robot_model",
+          "source"
+        ]
+      }
+    },
+    {
+      "name": "direct_objectstate_dict_json_and_invalid_inputs",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mcp_stdio_plain_json_and_invalid_input",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mcp_tool_list_and_known_defect_fixed",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "passed": 4,
+  "failed": 0,
+  "ok": true
+}

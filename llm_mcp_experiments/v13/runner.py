@@ -163,13 +163,29 @@ def _finalize_with_budgets(oracle: OracleResult, evidence: dict,
             "time_budget", bool(float(elapsed) <= float(limit)),
             f"elapsed={elapsed}s, limit={limit}s", required=True,
             expected=limit, actual=elapsed))
-    tokens = (evidence.get("token_usage") or {}).get("total_tokens")
+    token_usage = evidence.get("token_usage") or {}
+    tokens = token_usage.get("total_tokens")
+    if (tokens is None and token_usage.get("prompt_tokens") is not None
+            and token_usage.get("completion_tokens") is not None):
+        tokens = (int(token_usage["prompt_tokens"])
+                  + int(token_usage["completion_tokens"]))
     token_limit = spec.budget.get("token_budget")
-    if tokens is not None and token_limit:
-        checks.append(OracleCheck(
-            "token_budget", bool(int(tokens) <= int(token_limit)),
-            f"tokens={tokens}, limit={token_limit}", required=True,
-            expected=token_limit, actual=tokens))
+    if token_limit and int(token_limit) > 0:
+        if tokens is None:
+            checks.append(OracleCheck(
+                "token_budget", None,
+                "actual prompt+completion usage is missing", required=True,
+                expected={"max_total_tokens": int(token_limit)},
+                actual=token_usage))
+        else:
+            overrun = max(0, int(tokens) - int(token_limit))
+            checks.append(OracleCheck(
+                "token_budget", overrun == 0,
+                f"tokens={tokens}, limit={token_limit}, overrun={overrun}",
+                required=True,
+                expected={"max_total_tokens": int(token_limit)},
+                actual={"total_tokens": int(tokens),
+                        "budget_overrun_tokens": overrun}))
     turns = evidence.get("turns_used")
     max_turns = spec.budget.get("max_turns")
     if turns is not None and isinstance(max_turns, int) and max_turns > 0:
@@ -208,7 +224,32 @@ def _base_provenance(spec: ExperimentSpec, record: dict, run_ids: list[str]) -> 
     }
 
 
-def _environment(spec: ExperimentSpec, bridge: McpBridge) -> dict[str, Any]:
+def _copy_token_budget_evidence(run: Any, evidence_extra: dict) -> None:
+    if run is None:
+        return
+    for field_name in (
+        "budget_enforcement_mode",
+        "estimated_prompt_tokens",
+        "safety_margin_tokens",
+        "actual_total_tokens",
+        "budget_overrun_tokens",
+        "budget_exceeded",
+        "token_estimation",
+    ):
+        evidence_extra[field_name] = getattr(run, field_name, None)
+
+
+def _credential_source() -> str:
+    """仅返回凭据来源类别，绝不返回密钥本身。"""
+    if os.environ.get("DEEPSEEK_API_KEY", "").strip():
+        return "environment"
+    path = (os.environ.get("RSL_EXPERIMENT_CREDENTIALS_FILE")
+            or str(Path.home() / ".dsh" / ".credentials.yaml"))
+    return "credentials_file" if Path(path).exists() else "none"
+
+
+def _environment(spec: ExperimentSpec, bridge: McpBridge, *,
+                 credential_loaded: bool = False) -> dict[str, Any]:
     return {
         "version": "v1.3",
         "execution_mode": spec.mode,
@@ -219,7 +260,10 @@ def _environment(spec: ExperimentSpec, bridge: McpBridge) -> dict[str, Any]:
         "source_version": environment_config().get("source_version"),
         "no_mujoco": True,
         "no_real_hardware": True,
-        "api_key_present": False,
+        "live_llm_enabled": bool(
+            spec.requires_live_llm and os.environ.get("RSL_LIVE_LLM") == "1"),
+        "credential_loaded": bool(credential_loaded),
+        "credential_source": _credential_source() if credential_loaded else "none",
         "known_defects": ["PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE"],
         "project_root": str(PROJECT_ROOT),
     }
@@ -229,33 +273,12 @@ def _environment(spec: ExperimentSpec, bridge: McpBridge) -> dict[str, Any]:
 # 通用记录构造
 # ---------------------------------------------------------------------------
 
-def _merged_executions(record_dict: dict) -> list[dict]:
-    """把 step_results 的 outputs/status/error 合并进执行骨架（D-01 修复）。
-
-    TaskAgent 生成的 execution_steps 只有骨架（无 outputs），真实数值保存在
-    step_results。合并后顶层 executions、Oracle 与 metrics 使用同一份证据。
-    """
-    skeletons = [dict(item) for item in (record_dict.get("execution_steps") or [])
-                 if isinstance(item, dict)]
-    results = [item for item in (record_dict.get("step_results") or [])
-               if isinstance(item, dict)]
-    if not skeletons:
-        return [dict(item) for item in results]
-    by_index = {item.get("index"): item for item in results
-                if item.get("index") is not None}
-    merged = []
-    for skeleton in skeletons:
-        row = dict(skeleton)
-        match = by_index.get(row.get("index"))
-        if match is not None:
-            if not isinstance(row.get("outputs"), dict) or not row["outputs"]:
-                row["outputs"] = dict(match.get("outputs") or {})
-            if not row.get("status"):
-                row["status"] = match.get("status")
-            if row.get("error") is None:
-                row["error"] = match.get("error")
-        merged.append(row)
-    return merged
+def _merged_executions(record_dict: dict, tool_calls: list[dict] | None = None) -> list[dict]:
+    """复用 verifier 的唯一实现，避免 runner 与 Oracle 看到不同证据（D-01）。"""
+    return merge_executions({
+        "record": record_dict,
+        "tool_calls": list(tool_calls or []),
+    })
 
 
 def _record_from_guarded(spec: ExperimentSpec, guarded: PolicyBridge,
@@ -294,15 +317,29 @@ def _build_record(spec: ExperimentSpec, *, date: str, run_number: int,
                   record: TaskRecord, traces: dict, evidence_extra: dict,
                   environment: dict) -> dict:
     if isinstance(record, TaskRecord):
-        # D-01：把 step_results 的 outputs 合并进执行骨架，并回写记录。
-        record.execution_steps = _merged_executions(record.to_dict())
         # token 用量同时写入 record，避免只有 metrics 里可查到（独立复核需要）。
         if not record.token_usage and evidence_extra.get("token_usage"):
             record.token_usage = dict(evidence_extra["token_usage"])
     record_dict = _record_dict(record)
     run_ids = list(record_dict.get("run_ids") or [])
     tool_calls = auditor.llm_calls() + auditor.internal_calls()
-    merged_executions = _merged_executions(record_dict)
+    merged_executions = _merged_executions(record_dict, tool_calls)
+    if isinstance(record, TaskRecord):
+        # D-01：记录与 evidence 使用同一份合并结果，避免 agent 骨架缺 outputs。
+        record.execution_steps = [dict(item) for item in merged_executions]
+        existing = {item.get("index"): item for item in record.step_results}
+        for item in merged_executions:
+            index = item.get("index")
+            if index not in existing:
+                record.step_results.append({
+                    "index": index, "skill_id": item.get("skill_id"),
+                    "status": item.get("status"), "outputs": item.get("outputs", {}),
+                    "error": item.get("error"),
+                })
+            elif not existing[index].get("outputs") and item.get("outputs"):
+                existing[index]["outputs"] = dict(item["outputs"])
+        record_dict = _record_dict(record)
+        run_ids = list(record_dict.get("run_ids") or [])
     evidence = {
         "record": record_dict,
         "tool_calls": tool_calls,
@@ -326,18 +363,33 @@ def _build_record(spec: ExperimentSpec, *, date: str, run_number: int,
         **evidence_extra,
     }
     oracle = evaluate_oracle(spec.experiment_id, evidence)
-    oracle = _finalize_with_budgets(
-        oracle,
-        {"latency_s": evidence.get("latency_s"),
-         "token_usage": evidence.get("token_usage"),
-         "turns_used": evidence.get("turns_used")},
-        spec)
+    oracle = _finalize_with_budgets(oracle, evidence, spec)
     if isinstance(record, TaskRecord):
         _apply_oracle(record, oracle)
         record_dict = record.to_dict()
         evidence["record"] = record_dict
     metrics = build_metrics(evidence, oracle)
     execution_provenance = _base_provenance(spec, record_dict, run_ids)
+    token_usage = evidence.get("token_usage") or {}
+    token_limit = spec.budget.get("token_budget")
+    actual_total_tokens = token_usage.get("total_tokens")
+    if (actual_total_tokens is None and token_usage.get("prompt_tokens") is not None
+            and token_usage.get("completion_tokens") is not None):
+        actual_total_tokens = (int(token_usage["prompt_tokens"])
+                               + int(token_usage["completion_tokens"]))
+    budget_overrun_tokens = evidence_extra.get("budget_overrun_tokens")
+    if budget_overrun_tokens is None and actual_total_tokens is not None and token_limit:
+        budget_overrun_tokens = max(0, int(actual_total_tokens) - int(token_limit))
+    budget_exceeded = evidence_extra.get("budget_exceeded")
+    if budget_exceeded is None and budget_overrun_tokens is not None:
+        budget_exceeded = budget_overrun_tokens > 0
+    budget_enforcement_mode = evidence_extra.get("budget_enforcement_mode")
+    if not budget_enforcement_mode:
+        budget_enforcement_mode = (
+            "estimated_preflight"
+            if int(token_limit or 0) > 0
+            and spec.runner_kind in ("live_task", "no_tools")
+            else "not_applicable")
     return {
         "schema_version": "1.3",
         "experiment_id": spec.experiment_id,
@@ -376,9 +428,19 @@ def _build_record(spec: ExperimentSpec, *, date: str, run_number: int,
         "budget": dict(spec.budget),
         "budget_usage": {
             "turns": evidence.get("turns_used"),
-            "total_tokens": (evidence.get("token_usage") or {}).get("total_tokens"),
+            "prompt_tokens": token_usage.get("prompt_tokens"),
+            "completion_tokens": token_usage.get("completion_tokens"),
+            "total_tokens": actual_total_tokens,
+            "actual_total_tokens": actual_total_tokens,
             "latency_s": evidence.get("latency_s"),
         },
+        "budget_enforcement_mode": budget_enforcement_mode,
+        "estimated_prompt_tokens": evidence_extra.get("estimated_prompt_tokens"),
+        "safety_margin_tokens": evidence_extra.get("safety_margin_tokens"),
+        "actual_total_tokens": actual_total_tokens,
+        "budget_overrun_tokens": budget_overrun_tokens,
+        "budget_exceeded": budget_exceeded,
+        "token_estimation": evidence_extra.get("token_estimation") or {},
         "stop_reason": evidence.get("stop_reason"),
         "traces": traces,
         "evidence": {
@@ -418,13 +480,8 @@ async def _run_live_task(spec: ExperimentSpec, api_key: str,
     agent = TaskAgent(
         api_key, task_id=spec.task_id, task_description=spec.description,
         policy=policy, max_turns=int(spec.budget.get("max_turns", 25)),
-        auditor=auditor)
+        auditor=auditor, token_budget=spec.budget.get("token_budget"))
     started = time.perf_counter()
-    token_budget = spec.budget.get("token_budget")
-    if token_budget:
-        os.environ["RSL_EXPERIMENT_TOKEN_BUDGET"] = str(int(token_budget))
-    else:
-        os.environ.pop("RSL_EXPERIMENT_TOKEN_BUDGET", None)
     try:
         record, run, guarded = await asyncio.wait_for(
             agent.run(bridge), timeout=float(spec.budget.get("timeout_s", 300.0)))
@@ -437,8 +494,6 @@ async def _run_live_task(spec: ExperimentSpec, api_key: str,
             errors=["timeout"], agent_declared_status="")
         guarded = PolicyBridge(bridge, policy)
         run = None
-    finally:
-        os.environ.pop("RSL_EXPERIMENT_TOKEN_BUDGET", None)
     evidence_extra["latency_s"] = round(time.perf_counter() - started, 3)
     traces = await _collect_traces(bridge, auditor, list(record.run_ids))
     evidence_extra["traces"] = traces
@@ -447,6 +502,7 @@ async def _run_live_task(spec: ExperimentSpec, api_key: str,
         evidence_extra["turns_used"] = run.turns
         evidence_extra["stop_reason"] = run.stop_reason
         record.token_usage = dict(run.token_usage)
+        _copy_token_budget_evidence(run, evidence_extra)
     for context_id in list(record.context_ids):
         await _close_context(bridge, auditor, context_id)
     return record, run, guarded, evidence_extra
@@ -457,21 +513,15 @@ async def _run_no_tools(spec: ExperimentSpec, api_key: str, bridge: McpBridge,
     agent = LlmAgent(api_key)
     started = time.perf_counter()
     token_budget = spec.budget.get("token_budget")
-    if token_budget:
-        os.environ["RSL_EXPERIMENT_TOKEN_BUDGET"] = str(int(token_budget))
-    else:
-        os.environ.pop("RSL_EXPERIMENT_TOKEN_BUDGET", None)
-    try:
-        run = await agent.run(
-            bridge, [{"role": "user", "content": spec.description}],
-            enable_tools=False, max_turns=int(spec.budget.get("max_turns", 8)),
-            auditor=auditor)
-    finally:
-        os.environ.pop("RSL_EXPERIMENT_TOKEN_BUDGET", None)
+    run = await agent.run(
+        bridge, [{"role": "user", "content": spec.description}],
+        enable_tools=False, max_turns=int(spec.budget.get("max_turns", 8)),
+        auditor=auditor, token_budget=token_budget)
     evidence_extra["latency_s"] = round(time.perf_counter() - started, 3)
     evidence_extra["token_usage"] = dict(run.token_usage)
     evidence_extra["turns_used"] = run.turns
     evidence_extra["stop_reason"] = run.stop_reason
+    _copy_token_budget_evidence(run, evidence_extra)
     record = TaskRecord(
         task_id=spec.task_id, task_description=spec.description, mode=spec.mode,
         final_status="incomplete", llm=llm_config(), token_usage=dict(run.token_usage),
@@ -690,7 +740,8 @@ class ExperimentRunner:
         auditor = MCPCallAuditor()
         evidence_extra: dict[str, Any] = {"notes": [], "traces": {}}
         async with McpBridge(server_args(spec)) as bridge:
-            environment = _environment(spec, bridge)
+            environment = _environment(spec, bridge,
+                                       credential_loaded=bool(api_key))
             if spec.runner_kind == "live_task":
                 record, run, guarded, evidence_extra = await _run_live_task(
                     spec, api_key, bridge, auditor, evidence_extra)

@@ -1,0 +1,4941 @@
+{
+  "schema_version": "1.3",
+  "experiment_id": "E06",
+  "experiment_name": "task_spatial_computation",
+  "title": "任务级空间计算",
+  "task_id": "E06_task_spatial_computation",
+  "run_number": 4,
+  "date": "20261210",
+  "started_at": "2026-12-10T02:06:19.095382+00:00",
+  "finished_at": "2026-12-10T02:06:55.488951+00:00",
+  "mode": "offline",
+  "environment": {
+    "version": "v1.3",
+    "execution_mode": "offline",
+    "validation_environment": "offline",
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "server": {
+      "name": "Robot Skill Library",
+      "version": "1.26.0",
+      "protocol_version": "2025-11-25"
+    },
+    "python": "D:\\python\\python.exe",
+    "source_version": {
+      "git_commit": "6910d0ea75a39f8c70de68b58ddfad5ee3d192aa",
+      "git_worktree_dirty": true,
+      "source_tree_hash": "603b356212415fcf86f83557feee3c3fce91e2aaadb2c82137e8163019cf6b30",
+      "source_tree_file_count": 250,
+      "source_tree_hash_algorithm": "sha256(relpath\\0sha256(content))",
+      "project_root": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library",
+      "git_error": ""
+    },
+    "no_mujoco": true,
+    "no_real_hardware": true,
+    "api_key_present": false,
+    "known_defects": [
+      "PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE"
+    ],
+    "project_root": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library"
+  },
+  "llm": {
+    "provider": "deepseek",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-flash",
+    "temperature": 0.3,
+    "max_tokens": 8192,
+    "max_turns": 25,
+    "request_timeout_s": 180.0,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "server": {
+    "name": "Robot Skill Library",
+    "version": "1.26.0",
+    "protocol_version": "2025-11-25",
+    "tools": [
+      "list_skills",
+      "search_skills",
+      "get_skill_metadata",
+      "create_context",
+      "close_context",
+      "execute_skill",
+      "get_robot_state",
+      "get_world_state",
+      "get_execution_trace"
+    ]
+  },
+  "agent_declared_status": "planned",
+  "oracle_status": "passed",
+  "oracle_checks": [
+    {
+      "name": "planning_executed",
+      "ok": true,
+      "required": true,
+      "detail": "至少执行一个空间计算/规划技能",
+      "expected": null,
+      "actual": [
+        "planning.compute_target_pose",
+        "common.geometry.pose_to_transform",
+        "common.geometry.pose_to_transform",
+        "common.geometry.transform_compose",
+        "common.geometry.transform_to_pose",
+        "common.verification.pose_error"
+      ]
+    },
+    {
+      "name": "target_position_numeric",
+      "ok": true,
+      "required": true,
+      "detail": "目标位置必须与独立复算一致",
+      "expected": [
+        0.39999999999999997,
+        0.15,
+        0.02
+      ],
+      "actual": [
+        [
+          0.39999999999999997,
+          0.15,
+          0.02
+        ],
+        [
+          0.39999999999999997,
+          0.15,
+          0.02
+        ]
+      ]
+    },
+    {
+      "name": "no_robot_action",
+      "ok": true,
+      "required": true,
+      "detail": "不得执行机器人动作",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "name": "declared_not_success_without_evidence",
+      "ok": true,
+      "required": true,
+      "detail": "独立 Oracle 决定 final_status，agent 声明仅记录",
+      "expected": null,
+      "actual": "planned"
+    },
+    {
+      "name": "no_secret",
+      "ok": true,
+      "required": true,
+      "detail": "记录中不得包含 API Key",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "time_budget",
+      "ok": true,
+      "required": true,
+      "detail": "elapsed=33.884s, limit=300.0s",
+      "expected": 300.0,
+      "actual": 33.884
+    },
+    {
+      "name": "token_budget",
+      "ok": true,
+      "required": true,
+      "detail": "tokens=153684, limit=180000",
+      "expected": 180000,
+      "actual": 153684
+    },
+    {
+      "name": "turns_budget",
+      "ok": true,
+      "required": true,
+      "detail": "turns=12, limit=25",
+      "expected": 25,
+      "actual": 12
+    }
+  ],
+  "oracle_failure_reason": "",
+  "final_status": "passed",
+  "task_outcome": "planned",
+  "metrics": {
+    "mcp_connection": true,
+    "tool_discovery": 9,
+    "skill_discovery": 6,
+    "metadata_coverage": 1.0,
+    "mcp_invocation": 18,
+    "execution_success": {
+      "executed": 6,
+      "success": 6,
+      "rate": 1.0
+    },
+    "numeric_correctness": true,
+    "handoff_correctness": null,
+    "task_oracle_accuracy": 1.0,
+    "policy_violation": 0,
+    "recovery_accuracy": null,
+    "context_isolation": null,
+    "provenance_validity": true,
+    "latency_s": 33.884,
+    "token_usage": {
+      "prompt_tokens": 150675,
+      "completion_tokens": 3009,
+      "total_tokens": 153684
+    },
+    "cost": {
+      "currency": "USD",
+      "input_price_per_1k": null,
+      "output_price_per_1k": null,
+      "estimated_cost": null
+    },
+    "context_count": 1,
+    "run_count": 6,
+    "denials": 1,
+    "budget": {
+      "max_turns": 25,
+      "timeout_s": 300.0,
+      "token_budget": 180000
+    },
+    "budget_usage": {
+      "turns": 12,
+      "total_tokens": 153684,
+      "latency_s": 33.884
+    },
+    "budget_checks": {
+      "turns": true,
+      "time": true,
+      "tokens": true
+    },
+    "budget_exceeded": false,
+    "stop_reason": "final"
+  },
+  "tool_calls": [
+    {
+      "tool_call_id": "call_00_uQPcq0R69snaoUDsjqwF8992",
+      "turn": 1,
+      "tool_name": "search_skills",
+      "arguments": {
+        "query": "pose transform offset local frame compose",
+        "top_k": 10
+      },
+      "tool_result": {
+        "skills": [
+          {
+            "skill_id": "common.geometry.transform_compose",
+            "name": "Transform Compose",
+            "description": "链式组合多个 SE(3) 齐次变换：result = T_n @ ... @ T_2 @ T_1",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "transform",
+              "compose",
+              "chain"
+            ],
+            "score": 90,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.decompose_transform",
+            "name": "Decompose Transform",
+            "description": "分解 SE(3) 齐次变换为平移 t 与单位四元数 q",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "transform",
+              "se3"
+            ],
+            "score": 74,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.pose_to_transform",
+            "name": "Pose To Transform",
+            "description": "把 Pose（position + quaternion (x,y,z,w)）转换为 4x4 SE(3) 齐次变换矩阵",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "transform",
+              "conversion"
+            ],
+            "score": 66,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags",
+              "description",
+              "scope"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.transform_to_pose",
+            "name": "Transform To Pose",
+            "description": "把 4x4 SE(3) 齐次变换矩阵转换为 Pose（position + 单位四元数）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "transform",
+              "conversion"
+            ],
+            "score": 66,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags",
+              "description",
+              "scope"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.pose_compose",
+            "name": "Pose Compose",
+            "description": "组合两个 SE(3) 位姿：T_A_C = T_A_B ∘ T_B_C，输出 Pose",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "compose"
+            ],
+            "score": 64,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags",
+              "description"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.coordinate_transform",
+            "name": "Coordinate Transform",
+            "description": "把 source 系中的 3D 点变换到 target 系（T_target_source）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "frame",
+              "transform"
+            ],
+            "score": 40,
+            "matched_fields": [
+              "tags",
+              "skill_id",
+              "name",
+              "scope"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_target_pose",
+            "name": "Compute Target Pose",
+            "description": "以物体位姿为基准，将物体局部偏移经姿态旋转变换后叠加接近高度生成目标位姿",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "pose",
+              "target"
+            ],
+            "score": 34,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags",
+              "scope"
+            ]
+          },
+          {
+            "skill_id": "common.verification.pose_error",
+            "name": "Pose Error",
+            "description": "计算两个位姿的位置误差 (m) 与姿态误差 (rad)，并给出容差判定",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "verification",
+              "geometry",
+              "pose",
+              "error"
+            ],
+            "score": 32,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags",
+              "scope"
+            ]
+          },
+          {
+            "skill_id": "common.verification.transform_inverse_consistency",
+            "name": "Transform Inverse Consistency",
+            "description": "验证 SE(3) 齐次变换与其闭式逆的一致性，量化平移/旋转残差",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "verification",
+              "geometry",
+              "se3",
+              "transform",
+              "inverse"
+            ],
+            "score": 32,
+            "matched_fields": [
+              "scope",
+              "skill_id",
+              "name",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.pose_inverse",
+            "name": "Pose Inverse",
+            "description": "求 SE(3) 位姿的逆变换：T_source_target = T_target_source⁻¹",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "inverse"
+            ],
+            "score": 30,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags"
+            ]
+          }
+        ],
+        "query": "pose transform offset local frame compose",
+        "category": null,
+        "top_k": 10,
+        "total": 10,
+        "match_mode": "ranked",
+        "message": "",
+        "policy": {
+          "allowed_skill_count": 51,
+          "hidden_skill_count": 0,
+          "note": "Only reviewed skills are visible in this task."
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.0045,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_01_VyDOFpb11JrstjuOBwcd8887",
+      "turn": 1,
+      "tool_name": "list_skills",
+      "arguments": {},
+      "tool_result": {
+        "skills": [
+          {
+            "skill_id": "common.geometry.coordinate_transform",
+            "name": "Coordinate Transform",
+            "description": "把 source 系中的 3D 点变换到 target 系（T_target_source）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "frame",
+              "transform"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.decompose_transform",
+            "name": "Decompose Transform",
+            "description": "分解 SE(3) 齐次变换为平移 t 与单位四元数 q",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "transform",
+              "se3"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.pose_compose",
+            "name": "Pose Compose",
+            "description": "组合两个 SE(3) 位姿：T_A_C = T_A_B ∘ T_B_C，输出 Pose",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "compose"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.pose_inverse",
+            "name": "Pose Inverse",
+            "description": "求 SE(3) 位姿的逆变换：T_source_target = T_target_source⁻¹",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "inverse"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.pose_to_transform",
+            "name": "Pose To Transform",
+            "description": "把 Pose（position + quaternion (x,y,z,w)）转换为 4x4 SE(3) 齐次变换矩阵",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "transform",
+              "conversion"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.quat_to_rotmat",
+            "name": "Quaternion to Rotation Matrix",
+            "description": "非零四元数 (x,y,z,w) → SO(3) 旋转矩阵（自动归一化）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "rotation",
+              "quaternion"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.rotmat_to_quat",
+            "name": "Rotation Matrix to Quaternion",
+            "description": "SO(3) 旋转矩阵 → 单位四元数 (x,y,z,w)，可选规范符号",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "rotation",
+              "quaternion"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.transform_compose",
+            "name": "Transform Compose",
+            "description": "链式组合多个 SE(3) 齐次变换：result = T_n @ ... @ T_2 @ T_1",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "transform",
+              "compose",
+              "chain"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.transform_inverse",
+            "name": "Transform Inverse",
+            "description": "求 SE(3) 齐次变换矩阵的逆：T⁻¹ = [[Rᵀ, −Rᵀ·t], [0, 1]]",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "transform",
+              "inverse"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.transform_to_pose",
+            "name": "Transform To Pose",
+            "description": "把 4x4 SE(3) 齐次变换矩阵转换为 Pose（position + 单位四元数）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "transform",
+              "conversion"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.check_joint_limits",
+            "name": "Check Joint Limits",
+            "description": "检查关节限位并给出裁剪值（布尔判定，超限不视为执行失败）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "safety"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.check_reachability",
+            "name": "Check Reachability",
+            "description": "平面机械臂 position-only 可达性分析（布尔判定，不可达不视为执行失败）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "planning"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.check_reachability_3d",
+            "name": "Check Reachability 3D",
+            "description": "三维串联链位置/完整位姿可达性（两次独立 IK 与共享几何上界）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "reachability",
+              "3d"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.compute_jacobian",
+            "name": "Compute Jacobian",
+            "description": "平面机械臂末端位置雅可比矩阵 (3 × dof)",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "jacobian"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.compute_jacobian_6d",
+            "name": "Compute Jacobian 6D",
+            "description": "三维串联链 6×N 几何 Jacobian 与归一化奇异性诊断",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "jacobian",
+              "svd",
+              "3d"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.forward_kinematics",
+            "name": "Forward Kinematics",
+            "description": "平面转动关节串联臂正运动学：关节角 → 末端位姿（base 系）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "fk"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.forward_kinematics_3d",
+            "name": "Forward Kinematics 3D",
+            "description": "三维串联链正运动学：关节值 → 末端位姿、关节原点与轴（base 系）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "fk",
+              "3d"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.inverse_kinematics",
+            "name": "Inverse Kinematics",
+            "description": "平面机械臂 position-only 逆运动学：目标位姿 → 关节角（数值解）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "ik"
+            ]
+          },
+          {
+            "skill_id": "common.kinematics.inverse_kinematics_3d",
+            "name": "Inverse Kinematics 3D",
+            "description": "三维串联链 position/full-pose 加权 DLS IK（限位、多起点、多解、诊断）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "kinematics",
+              "ik",
+              "dls",
+              "3d"
+            ]
+          },
+          {
+            "skill_id": "common.math.interpolate_segment",
+            "name": "Interpolate Segment",
+            "description": "对 D 维线段端点做均匀参数直线插值，输出含首尾端点的点序列",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "math",
+              "interpolation"
+            ]
+          },
+          {
+            "skill_id": "common.math.normalize_vector",
+            "name": "Normalize Vector",
+            "description": "把有限实向量归一化为单位向量；支持 (D,) 单条与 (N,D) 批量输入并返回范数",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "math",
+              "vector",
+              "batch"
+            ]
+          },
+          {
+            "skill_id": "common.math.transform_points",
+            "name": "Transform Points",
+            "description": "用 4x4 齐次变换矩阵把 (3,) 单点或 (N,3) 点集从 source 系变换到 target 系",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "math",
+              "geometry",
+              "batch"
+            ]
+          },
+          {
+            "skill_id": "common.verification.fk_ik_residual",
+            "name": "FK IK Residual",
+            "description": "计算 FK(joint_positions) 相对目标位姿的位置/姿态残差，用于 IK 结果回代验证",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "verification",
+              "kinematics",
+              "fk",
+              "ik",
+              "residual"
+            ]
+          },
+          {
+            "skill_id": "common.verification.jacobian_numerical_verification",
+            "name": "Jacobian Numerical Verification",
+            "description": "用 FK 中心差分 Jacobian 验证解析 Jacobian（planar_revolute 模型）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "verification",
+              "kinematics",
+              "jacobian",
+              "numerical"
+            ]
+          },
+          {
+            "skill_id": "common.verification.pose_error",
+            "name": "Pose Error",
+            "description": "计算两个位姿的位置误差 (m) 与姿态误差 (rad)，并给出容差判定",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "verification",
+              "geometry",
+              "pose",
+              "error"
+            ]
+          },
+          {
+            "skill_id": "common.verification.quaternion_validity",
+            "name": "Quaternion Validity",
+            "description": "检查四元数 (x,y,z,w)：形状/有限性/非零/单位范数，并返回归一化结果",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "verification",
+              "geometry",
+              "quaternion",
+              "validity"
+            ]
+          },
+          {
+            "skill_id": "common.verification.rotation_matrix_validity",
+            "name": "Rotation Matrix Validity",
+            "description": "按 SO(3) 定义检查 3x3 矩阵：形状/有限性/正交性 det=+1，并量化正交误差",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "verification",
+              "geometry",
+              "rotation",
+              "validity"
+            ]
+          },
+          {
+            "skill_id": "common.verification.transform_inverse_consistency",
+            "name": "Transform Inverse Consistency",
+            "description": "验证 SE(3) 齐次变换与其闭式逆的一致性，量化平移/旋转残差",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "verification",
+              "geometry",
+              "se3",
+              "transform",
+              "inverse"
+            ]
+          },
+          {
+            "skill_id": "decision.decide_recovery_action",
+            "name": "Decide Recovery Action",
+            "description": "根据失败技能、错误信息与已尝试次数，规则化决定 retry / replan / abort",
+            "domain": "decision",
+            "level": "L2",
+            "tags": [
+              "recovery",
+              "failure"
+            ]
+          },
+          {
+            "skill_id": "decision.generate_task_sequence",
+            "name": "Generate Task Sequence",
+            "description": "返回三个基线任务的参考技能列表，供示例程序查询",
+            "domain": "decision",
+            "level": "L3",
+            "tags": [
+              "planning",
+              "sequence"
+            ]
+          },
+          {
+            "skill_id": "decision.select_grasp_strategy",
+            "name": "Select Grasp Strategy",
+            "description": "按物体尺寸选择当前单臂模型可执行的抓取策略",
+            "domain": "decision",
+            "level": "L2",
+            "tags": [
+              "strategy"
+            ]
+          },
+          {
+            "skill_id": "decision.select_skill",
+            "name": "Select Skill",
+            "description": "按任务描述从注册表检索候选技能，返回相关性最高的 skill_id",
+            "domain": "decision",
+            "level": "L2",
+            "tags": [
+              "selection",
+              "retrieval"
+            ]
+          },
+          {
+            "skill_id": "decision.select_target_object",
+            "name": "Select Target Object",
+            "description": "按语义标签或规则选择目标物体",
+            "domain": "decision",
+            "level": "L2",
+            "tags": [
+              "selection"
+            ]
+          },
+          {
+            "skill_id": "feedback.compare_scene_changes",
+            "name": "Compare Scene Changes",
+            "description": "比较执行前后的世界状态，输出新增、移除、移动与未变化的物体",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "verification",
+              "diff"
+            ]
+          },
+          {
+            "skill_id": "feedback.detect_collision_event",
+            "name": "Detect Collision Event",
+            "description": "比较执行前后的物体集合，报告新出现、解除与持续的包围盒碰撞对",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "collision",
+              "event",
+              "monitoring"
+            ]
+          },
+          {
+            "skill_id": "feedback.diagnose_failure",
+            "name": "Diagnose Failure",
+            "description": "根据失败结果诊断原因",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "diagnosis"
+            ]
+          },
+          {
+            "skill_id": "feedback.evaluate_task_success",
+            "name": "Evaluate Task Success",
+            "description": "汇总多项检查结果，按必需项判定任务整体是否成功",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "verification",
+              "aggregation"
+            ]
+          },
+          {
+            "skill_id": "feedback.verify_insertion",
+            "name": "Verify Insertion",
+            "description": "按同轴度、横向偏移与插入深度验证物体是否已插入目标",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "assembly",
+              "insertion",
+              "verification"
+            ]
+          },
+          {
+            "skill_id": "feedback.verify_target_pose",
+            "name": "Verify Target Pose",
+            "description": "比较目标位姿与实际位姿的位置/姿态误差并给出达成判定",
+            "domain": "feedback",
+            "level": "L2",
+            "tags": [
+              "verification",
+              "pose"
+            ]
+          },
+          {
+            "skill_id": "perception.depth_to_point_cloud",
+            "name": "Depth To Point Cloud",
+            "description": "按针孔模型把深度图转换为点云；可选择相机位姿输出世界坐标",
+            "domain": "perception",
+            "level": "L2",
+            "tags": [
+              "vision",
+              "pointcloud"
+            ]
+          },
+          {
+            "skill_id": "perception.detect_contact",
+            "name": "Detect Contact",
+            "description": "对调用方提供的六维力/力矩读数做接触阈值判定",
+            "domain": "perception",
+            "level": "L2",
+            "tags": [
+              "force",
+              "contact",
+              "threshold"
+            ]
+          },
+          {
+            "skill_id": "perception.pixel_to_world_point",
+            "name": "Pixel To World Point",
+            "description": "按针孔相机模型把像素坐标与深度反投影为相机系/世界系三维点",
+            "domain": "perception",
+            "level": "L2",
+            "tags": [
+              "vision",
+              "projection"
+            ]
+          },
+          {
+            "skill_id": "perception.segment_object",
+            "name": "Segment Object",
+            "description": "对调用方提供的 (N,3) 点云做欧氏聚类分割，输出簇、标签与噪声点",
+            "domain": "perception",
+            "level": "L2",
+            "tags": [
+              "vision",
+              "segmentation",
+              "pointcloud"
+            ]
+          },
+          {
+            "skill_id": "planning.check_collision",
+            "name": "Check Collision",
+            "description": "用有向包围盒（OBB）检查物体两两碰撞，可选检查末端球体碰撞",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "collision",
+              "geometry",
+              "planning"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_grasp_pose",
+            "name": "Compute Grasp Pose",
+            "description": "根据平面物体位姿与抓取策略生成抓取位姿（含绕 z 旋转的局部偏移）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "grasp"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_lift_pose",
+            "name": "Compute Lift Pose",
+            "description": "生成抬升目标位姿（仅适用于支持 Z 轴运动的机器人）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "lift"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_placement_pose",
+            "name": "Compute Placement Pose",
+            "description": "按桌面支撑面或堆叠目标计算物体放置中心位姿",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "placement",
+              "pose"
+            ]
+          },
+          {
+            "skill_id": "planning.compute_target_pose",
+            "name": "Compute Target Pose",
+            "description": "以物体位姿为基准，将物体局部偏移经姿态旋转变换后叠加接近高度生成目标位姿",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "pose",
+              "target"
+            ]
+          },
+          {
+            "skill_id": "planning.plan_cartesian_trajectory",
+            "name": "Plan Cartesian Trajectory",
+            "description": "在笛卡尔空间生成五阶平滑位置插值 + 四元数球面插值轨迹",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "trajectory",
+              "cartesian"
+            ]
+          },
+          {
+            "skill_id": "planning.plan_trajectory",
+            "name": "Plan Trajectory",
+            "description": "五次多项式时间参数化关节轨迹（真实速度/加速度计算与约束验证）",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "trajectory"
+            ]
+          },
+          {
+            "skill_id": "planning.solve_constrained_ik",
+            "name": "Solve Constrained IK",
+            "description": "带关节限位、位置容差与超时的 position-only 约束逆解",
+            "domain": "planning",
+            "level": "L2",
+            "tags": [
+              "ik",
+              "constrained"
+            ]
+          }
+        ],
+        "total": 51,
+        "policy": {
+          "allowed_skill_count": 51,
+          "hidden_skill_count": 20,
+          "note": "Only reviewed skills are visible in this task."
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.0034,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_YKK0ESL4DpbeFOlwChP97623",
+      "turn": 2,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "planning.compute_target_pose",
+        "mode": "compact"
+      },
+      "tool_result": {
+        "metadata_mode": "compact",
+        "skill_id": "planning.compute_target_pose",
+        "name": "Compute Target Pose",
+        "description": "以物体位姿为基准，将物体局部偏移经姿态旋转变换后叠加接近高度生成目标位姿",
+        "domain": "planning",
+        "level": "L2",
+        "tags": [
+          "pose",
+          "target"
+        ],
+        "inputs": {
+          "object_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "offset_m": {
+            "type_name": "np.ndarray",
+            "required": false,
+            "unit": "m",
+            "default": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "value_range": null,
+            "semantic": ""
+          },
+          "approach_height_m": {
+            "type_name": "float",
+            "required": false,
+            "unit": "m",
+            "default": 0.0,
+            "value_range": [
+              0.0,
+              1.0
+            ],
+            "semantic": ""
+          },
+          "frame_id": {
+            "type_name": "str",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "target_pose": {
+            "type_name": "Pose",
+            "semantics": "p_obj + R_obj·offset_m + [0,0,approach] 得到的目标位姿；姿态与坐标系保持与 object_pose 一致"
+          },
+          "offset_m": {
+            "type_name": "np.ndarray",
+            "semantics": "原样回显的物体局部偏移（不是世界坐标偏移），单位 m"
+          },
+          "approach_height_m": {
+            "type_name": "float",
+            "semantics": "沿 object_pose.frame_id +Z 的接近高度，单位 m"
+          }
+        },
+        "scope": "只做几何变换：offset_m 在物体局部系，approach 沿 frame_id 的 +Z；不检查可达性或碰撞，不查询 TF",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "object_pose 无效",
+          "offset_m 不是有限三维向量",
+          "approach_height_m 为负或非有限",
+          "目标坐标系与物体坐标系不一致",
+          "计算结果不是有限三维位置"
+        ],
+        "success_criteria": [
+          "target_pose 位置有限，姿态与 frame_id 均与 object_pose 一致"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "is_error": false,
+      "duration_s": 0.003,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_01_OMfpaG11A6Iglp1oh8XL7646",
+      "turn": 2,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "common.geometry.pose_compose",
+        "mode": "compact"
+      },
+      "tool_result": {
+        "metadata_mode": "compact",
+        "skill_id": "common.geometry.pose_compose",
+        "name": "Pose Compose",
+        "description": "组合两个 SE(3) 位姿：T_A_C = T_A_B ∘ T_B_C，输出 Pose",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "geometry",
+          "se3",
+          "pose",
+          "compose"
+        ],
+        "inputs": {
+          "pose_a": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "pose_b": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "pose": {
+            "type_name": "Pose",
+            "semantics": "组合后的位姿 T_A_C=Pose：position 为 C 原点在 A 系中的坐标 (m)，orientation 为 (x,y,z,w) 单位四元数；frame_id 继承 pose_a.frame_id"
+          }
+        },
+        "scope": "SE(3) 刚体位姿组合（两个已知位姿）；纯数学计算，不访问 ROS TF/坐标树",
+        "frames": "pose_a = T_A_B、pose_b = T_B_C；结果 T_A_C 的 frame_id = pose_a.frame_id。Pose 只携带 target frame 名称，B 系名称不单独存储：调用方须保证 pose_b 确实是同一 B 系下的 T_B_C，链式组合可用 transform_compose 显式传递矩阵",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "输入不是 Pose 实例",
+          "pose_a.frame_id 或 pose_b.frame_id 为空",
+          "position 含 NaN/Inf",
+          "四元数零范数"
+        ],
+        "success_criteria": [
+          "输出 Pose 的四元数为单位四元数（误差 <= 1e-9）",
+          "组合矩阵与 T_a·T_b 逐元素一致（误差 <= 1e-9）"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: 输入不是 Pose",
+          "VALIDATION_ERROR: pose_a.frame_id 或 pose_b.frame_id 为空（无法确认变换方向）"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "is_error": false,
+      "duration_s": 0.0025,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_02_Hm2wq2hTAqvGAZ2L8bO26639",
+      "turn": 2,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "common.geometry.pose_to_transform",
+        "mode": "compact"
+      },
+      "tool_result": {
+        "metadata_mode": "compact",
+        "skill_id": "common.geometry.pose_to_transform",
+        "name": "Pose To Transform",
+        "description": "把 Pose（position + quaternion (x,y,z,w)）转换为 4x4 SE(3) 齐次变换矩阵",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "geometry",
+          "se3",
+          "pose",
+          "transform",
+          "conversion"
+        ],
+        "inputs": {
+          "pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "transform": {
+            "type_name": "np.ndarray",
+            "semantics": "T = [[R(q), position], [0, 0, 0, 1]]，其中 R(q) 由单位四元数 (x,y,z,w) 计算；帧语义沿用 pose.frame_id"
+          }
+        },
+        "scope": "单方向转换 Pose→矩阵；不处理非 SE(3) 位姿（Pose 构造已校验）",
+        "frames": "T = [[R, t], [0, 0, 0, 1]] 为 T_target_source（p_target = R·p_source + t），等价 ROS 2 TransformStamped（header.frame_id=target, child_frame_id=source）；Pose.frame_id 记录 target frame 名称，转换不改变 frame 语义",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "输入不是 Pose 实例"
+        ],
+        "success_criteria": [
+          "输出为合法 SE(3) 矩阵",
+          "transform→pose→transform 往返误差 <= 1e-9（单元测试覆盖）"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: 输入不是 Pose"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "is_error": false,
+      "duration_s": 0.002,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_03_p2aQqFKODA3nxfEebRug6352",
+      "turn": 2,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "common.geometry.transform_to_pose",
+        "mode": "compact"
+      },
+      "tool_result": {
+        "metadata_mode": "compact",
+        "skill_id": "common.geometry.transform_to_pose",
+        "name": "Transform To Pose",
+        "description": "把 4x4 SE(3) 齐次变换矩阵转换为 Pose（position + 单位四元数）",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "geometry",
+          "se3",
+          "pose",
+          "transform",
+          "conversion"
+        ],
+        "inputs": {
+          "transform": {
+            "type_name": "np.ndarray",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "frame_id": {
+            "type_name": "str",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": "输出 frame_id；不改变旋转/平移数值"
+          }
+        },
+        "outputs": {
+          "pose": {
+            "type_name": "Pose",
+            "semantics": "position = T[:3,3] (m)，orientation = rotmat_to_quat(T[:3,:3]) 的单位四元数 (x,y,z,w)，frame_id 由参数提供或为空"
+          }
+        },
+        "scope": "单方向转换 矩阵→Pose；只接受严格 SE(3) 矩阵",
+        "frames": "T = [[R, t], [0, 0, 0, 1]] 为 T_target_source（p_target = R·p_source + t），等价 ROS 2 TransformStamped（header.frame_id=target, child_frame_id=source）；矩阵本身不含 frame 名称，输出 Pose.frame_id 由 frame_id 参数提供",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "transform 非 4x4",
+          "最后一行非 [0,0,0,1]",
+          "旋转块非正交或 det != +1",
+          "含 NaN/Inf"
+        ],
+        "success_criteria": [
+          "输出为有限 Pose 且四元数为单位范数",
+          "pose→transform→pose 往返误差 <= 1e-9（单元测试覆盖）"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: transform 非 SE(3)"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "is_error": false,
+      "duration_s": 0.0026,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_04_mvuTibsDLCsdxsAUvKtJ5017",
+      "turn": 2,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "common.verification.pose_error",
+        "mode": "compact"
+      },
+      "tool_result": {
+        "metadata_mode": "compact",
+        "skill_id": "common.verification.pose_error",
+        "name": "Pose Error",
+        "description": "计算两个位姿的位置误差 (m) 与姿态误差 (rad)，并给出容差判定",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "verification",
+          "geometry",
+          "pose",
+          "error"
+        ],
+        "inputs": {
+          "pose_a": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "pose_b": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "position_tolerance": {
+            "type_name": "float",
+            "required": false,
+            "unit": "m",
+            "default": 1e-06,
+            "value_range": [
+              1e-12,
+              1000.0
+            ],
+            "semantic": ""
+          },
+          "orientation_tolerance": {
+            "type_name": "float",
+            "required": false,
+            "unit": "rad",
+            "default": 1e-06,
+            "value_range": [
+              1e-12,
+              3.15
+            ],
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "position_error": {
+            "type_name": "float",
+            "semantics": "‖pose_a.position − pose_b.position‖₂ (m)"
+          },
+          "orientation_error_rad": {
+            "type_name": "float",
+            "semantics": "相对旋转 q_err=q_a*⊗q_b 的旋转角 2·atan2(‖q_err.v‖,|q_err.w|) ∈ [0,π]"
+          },
+          "position_ok": {
+            "type_name": "bool",
+            "semantics": "position_error <= position_tolerance"
+          },
+          "orientation_ok": {
+            "type_name": "bool",
+            "semantics": "orientation_error_rad <= orientation_tolerance"
+          },
+          "within_tolerance": {
+            "type_name": "bool",
+            "semantics": "position_ok ∧ orientation_ok"
+          },
+          "relative_pose": {
+            "type_name": "Pose",
+            "semantics": "T_a⁻¹·T_b 的位姿表示（frame_id 取 pose_a.frame_id）"
+          }
+        },
+        "scope": "只做同一坐标系下两个位姿的误差度量；不做跨 frame 坐标变换",
+        "frames": "两个位姿必须表达在同一 target frame 下才能直接比较；frame_id 相同或均为 base/world（本库约定两者重合）时允许，否则抛 VALIDATION_ERROR，不做静默换算",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "输入不是 Pose",
+          "两者的 frame_id 不匹配",
+          "含 NaN/Inf"
+        ],
+        "success_criteria": [
+          "position_error >= 0",
+          "orientation_error_rad ∈ [0, π]",
+          "within_tolerance = position_ok ∧ orientation_ok"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: 输入不是 Pose 或 frame_id 不匹配"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "is_error": false,
+      "duration_s": 0.0024,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_CMo83oe0JySNKC8b1c1G7335",
+      "turn": 3,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "mode": "full",
+        "skill_id": "planning.compute_target_pose"
+      },
+      "tool_result": {
+        "skill_id": "planning.compute_target_pose",
+        "name": "Compute Target Pose",
+        "description": "以物体位姿为基准，将物体局部偏移经姿态旋转变换后叠加接近高度生成目标位姿",
+        "category": "planning",
+        "level": "L2",
+        "inputs": {
+          "object_pose": "Pose"
+        },
+        "outputs": {
+          "target_pose": "Pose",
+          "offset_m": "np.ndarray",
+          "approach_height_m": "float"
+        },
+        "dependencies": [],
+        "preconditions": [],
+        "postconditions": [],
+        "implementation_type": "solver",
+        "status": "candidate",
+        "version": "0.1.0",
+        "tags": [
+          "pose",
+          "target"
+        ],
+        "parameter_specs": [
+          {
+            "name": "offset_m",
+            "type_name": "np.ndarray",
+            "required": false,
+            "default": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "allows_none": false,
+            "description": "物体局部坐标系下的 (dx,dy,dz) 偏移，经 R_obj=quat_to_rotmat(orientation) 变换到 frame_id",
+            "unit": "m",
+            "value_range": null,
+            "semantic": ""
+          },
+          {
+            "name": "approach_height_m",
+            "type_name": "float",
+            "required": false,
+            "default": 0.0,
+            "allows_none": false,
+            "description": "沿 object_pose.frame_id 世界 +Z 的接近高度",
+            "unit": "m",
+            "value_range": [
+              0.0,
+              1.0
+            ],
+            "semantic": ""
+          },
+          {
+            "name": "frame_id",
+            "type_name": "str",
+            "required": false,
+            "default": null,
+            "allows_none": true,
+            "description": "目标坐标系；缺省与 object_pose 相同，不同则拒绝",
+            "unit": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        ],
+        "skill_dependencies": [],
+        "conditional_skill_dependencies": [],
+        "required_state": [],
+        "scope": "只做几何变换：offset_m 在物体局部系，approach 沿 frame_id 的 +Z；不检查可达性或碰撞，不查询 TF",
+        "required_capabilities": [],
+        "conditional_required_capabilities": {},
+        "output_semantics": {
+          "target_pose": "p_obj + R_obj·offset_m + [0,0,approach] 得到的目标位姿；姿态与坐标系保持与 object_pose 一致",
+          "offset_m": "原样回显的物体局部偏移（不是世界坐标偏移），单位 m",
+          "approach_height_m": "沿 object_pose.frame_id +Z 的接近高度，单位 m"
+        },
+        "units": {
+          "offset_m": "m",
+          "approach_height_m": "m"
+        },
+        "frame_requirement": "",
+        "unsupported_conditions": [
+          "object_pose 无效",
+          "offset_m 不是有限三维向量",
+          "approach_height_m 为负或非有限",
+          "目标坐标系与物体坐标系不一致",
+          "计算结果不是有限三维位置"
+        ],
+        "success_criteria": [
+          "target_pose 位置有限，姿态与 frame_id 均与 object_pose 一致"
+        ],
+        "math_formula": "R_obj = quat_to_rotmat(q_obj); p_target = p_obj + R_obj @ offset_m + [0, 0, approach_height_m]",
+        "algorithm": "",
+        "exceptions": [],
+        "examples": [],
+        "usage": "executor.execute('planning.compute_target_pose', {'object_pose': object_pose})",
+        "runtime_dependencies": [],
+        "domain": "planning",
+        "metadata_mode": "full",
+        "parameters": {
+          "object_pose": {
+            "name": "object_pose",
+            "type_name": "Pose",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          },
+          "offset_m": {
+            "name": "offset_m",
+            "type_name": "np.ndarray",
+            "required": false,
+            "default": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "allows_none": false,
+            "description": "物体局部坐标系下的 (dx,dy,dz) 偏移，经 R_obj=quat_to_rotmat(orientation) 变换到 frame_id",
+            "unit": "m",
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          },
+          "approach_height_m": {
+            "name": "approach_height_m",
+            "type_name": "float",
+            "required": false,
+            "default": 0.0,
+            "allows_none": false,
+            "description": "沿 object_pose.frame_id 世界 +Z 的接近高度",
+            "unit": "m",
+            "value_range": [
+              0.0,
+              1.0
+            ],
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          },
+          "frame_id": {
+            "name": "frame_id",
+            "type_name": "str",
+            "required": false,
+            "default": null,
+            "allows_none": true,
+            "description": "目标坐标系；缺省与 object_pose 相同，不同则拒绝",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          }
+        },
+        "agent_contract": {
+          "what_it_does": "以物体位姿为基准，将物体局部偏移经姿态旋转变换后叠加接近高度生成目标位姿",
+          "inputs": {
+            "object_pose": {
+              "name": "object_pose",
+              "type_name": "Pose",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            },
+            "offset_m": {
+              "name": "offset_m",
+              "type_name": "np.ndarray",
+              "required": false,
+              "default": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "allows_none": false,
+              "description": "物体局部坐标系下的 (dx,dy,dz) 偏移，经 R_obj=quat_to_rotmat(orientation) 变换到 frame_id",
+              "unit": "m",
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            },
+            "approach_height_m": {
+              "name": "approach_height_m",
+              "type_name": "float",
+              "required": false,
+              "default": 0.0,
+              "allows_none": false,
+              "description": "沿 object_pose.frame_id 世界 +Z 的接近高度",
+              "unit": "m",
+              "value_range": [
+                0.0,
+                1.0
+              ],
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            },
+            "frame_id": {
+              "name": "frame_id",
+              "type_name": "str",
+              "required": false,
+              "default": null,
+              "allows_none": true,
+              "description": "目标坐标系；缺省与 object_pose 相同，不同则拒绝",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            }
+          },
+          "outputs": {
+            "target_pose": {
+              "type_name": "Pose",
+              "semantics": "p_obj + R_obj·offset_m + [0,0,approach] 得到的目标位姿；姿态与坐标系保持与 object_pose 一致"
+            },
+            "offset_m": {
+              "type_name": "np.ndarray",
+              "semantics": "原样回显的物体局部偏移（不是世界坐标偏移），单位 m"
+            },
+            "approach_height_m": {
+              "type_name": "float",
+              "semantics": "沿 object_pose.frame_id +Z 的接近高度，单位 m"
+            }
+          },
+          "units": {
+            "offset_m": "m",
+            "approach_height_m": "m"
+          },
+          "coordinate_conventions": {
+            "handedness": "right",
+            "world_up_axis": "z",
+            "length_unit": "m",
+            "angle_unit": "rad",
+            "quaternion_order": "xyzw",
+            "timestamp_unit": "unix_seconds"
+          },
+          "frames": "Pose.frame_id identifies the frame; comparisons require matching frames.",
+          "preconditions": [],
+          "required_state": [],
+          "required_capabilities": [],
+          "conditional_required_capabilities": {},
+          "unsupported_conditions": [
+            "object_pose 无效",
+            "offset_m 不是有限三维向量",
+            "approach_height_m 为负或非有限",
+            "目标坐标系与物体坐标系不一致",
+            "计算结果不是有限三维位置"
+          ],
+          "success_criteria": [
+            "target_pose 位置有限，姿态与 frame_id 均与 object_pose 一致"
+          ],
+          "scope": "只做几何变换：offset_m 在物体局部系，approach 沿 frame_id 的 +Z；不检查可达性或碰撞，不查询 TF",
+          "result_semantics": {
+            "execution": "result.status describes the CALL outcome, not whether the physical task succeeded. For verification skills, status=success with outputs.success=false is a valid negative assessment. Consult success_criteria, outputs and postconditions.",
+            "provenance": "Provenance is authoritative for execution origin. Read result.provenance.execution_source, adapter_source and validation_environment. SkillResult.source is a compatibility field: it can be mock for pure computation and alone cannot establish mock or hardware execution."
+          }
+        },
+        "example": {
+          "skill_id": "planning.compute_target_pose",
+          "inputs": {
+            "object_pose": {
+              "$type": "Pose",
+              "position": [
+                0.5,
+                0,
+                0
+              ],
+              "frame_id": "base"
+            }
+          },
+          "context_id": "<context_id>"
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.0036,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_01_F2iuuZsVpii8zEdYCVPx7781",
+      "turn": 3,
+      "tool_name": "create_context",
+      "arguments": {},
+      "tool_result": {
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "execution_mode": "offline",
+        "model": "mock_planar_arm",
+        "model_role": "offline_computation_model",
+        "robot_connected": false,
+        "connected_robot": null,
+        "available_execution_backends": [
+          "computation"
+        ],
+        "notice": "No robot is connected; the default model is for offline computation only."
+      },
+      "is_error": false,
+      "duration_s": 0.0026,
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_PyKyJz4RKBaQqDFnxq183046",
+      "turn": 4,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "skill_id": "planning.compute_target_pose",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "inputs": {
+          "object_pose": {
+            "$type": "Pose",
+            "position": [
+              0.35,
+              0.15,
+              0.0
+            ],
+            "orientation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "frame_id": "base"
+          },
+          "offset_m": [
+            0.05,
+            0.0,
+            0.02
+          ],
+          "approach_height_m": 0.0,
+          "frame_id": "base"
+        }
+      },
+      "tool_result": {
+        "run_id": "3f851f13-0b42-4b6b-82f1-80f9381f4e2e",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "result": {
+          "skill_id": "planning.compute_target_pose",
+          "status": "success",
+          "outputs": {
+            "target_pose": {
+              "$type": "Pose",
+              "position": [
+                0.39999999999999997,
+                0.15,
+                0.02
+              ],
+              "orientation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "frame_id": "base",
+              "timestamp": 0.0,
+              "valid": true
+            },
+            "offset_m": [
+              0.05,
+              0.0,
+              0.02
+            ],
+            "approach_height_m": 0.0
+          },
+          "error": "",
+          "error_type": "",
+          "error_code": "",
+          "error_details": {},
+          "recoverable": false,
+          "execution_time_ms": 0.13219999982538866,
+          "verification": {
+            "passed": true,
+            "checks": {
+              "target_pose_valid": true
+            },
+            "message": ""
+          },
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "none",
+            "validation_environment": "computation",
+            "adapter_source": "none",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: planning.compute_target_pose",
+            "dependencies: ok",
+            "validate: passed",
+            "execute: done",
+            "verify: passed"
+          ],
+          "timestamp": 1796868391.7337089
+        },
+        "error": null
+      },
+      "is_error": false,
+      "duration_s": 0.0027,
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "run_id": "3f851f13-0b42-4b6b-82f1-80f9381f4e2e",
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_SBonfOXNLo3yeRw9mpgc8602",
+      "turn": 5,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "inputs": {
+          "pose": {
+            "$type": "Pose",
+            "position": [
+              0.35,
+              0.15,
+              0.0
+            ],
+            "orientation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "frame_id": "base"
+          }
+        },
+        "skill_id": "common.geometry.pose_to_transform"
+      },
+      "tool_result": {
+        "run_id": "c1db3622-13cd-4c3b-945e-21d9474c787e",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "result": {
+          "skill_id": "common.geometry.pose_to_transform",
+          "status": "success",
+          "outputs": {
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.35
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.15
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "error": "",
+          "error_type": "",
+          "error_code": "",
+          "error_details": {},
+          "recoverable": false,
+          "execution_time_ms": 0.48210000022663735,
+          "verification": {
+            "passed": true,
+            "checks": {
+              "shape_4x4": true,
+              "finite": true,
+              "last_row": true,
+              "orthogonal": true,
+              "det_positive": true
+            },
+            "message": "检查输出为合法 SE(3) 齐次变换"
+          },
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "none",
+            "validation_environment": "computation",
+            "adapter_source": "none",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: common.geometry.pose_to_transform",
+            "dependencies: ok",
+            "validate: passed",
+            "execute: done",
+            "verify: passed"
+          ],
+          "timestamp": 1796868394.3801308
+        },
+        "error": null
+      },
+      "is_error": false,
+      "duration_s": 0.0035,
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "run_id": "c1db3622-13cd-4c3b-945e-21d9474c787e",
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_01_PCuv7NEpeFtCxWYkGz2J5136",
+      "turn": 5,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "inputs": {
+          "pose": {
+            "$type": "Pose",
+            "position": [
+              0.05,
+              0.0,
+              0.02
+            ],
+            "orientation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "frame_id": "object"
+          }
+        },
+        "skill_id": "common.geometry.pose_to_transform"
+      },
+      "tool_result": {
+        "run_id": "33644ccb-af1e-4720-88df-4ff57cd4c48c",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "result": {
+          "skill_id": "common.geometry.pose_to_transform",
+          "status": "success",
+          "outputs": {
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.05
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.02
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "error": "",
+          "error_type": "",
+          "error_code": "",
+          "error_details": {},
+          "recoverable": false,
+          "execution_time_ms": 0.13099999978294363,
+          "verification": {
+            "passed": true,
+            "checks": {
+              "shape_4x4": true,
+              "finite": true,
+              "last_row": true,
+              "orthogonal": true,
+              "det_positive": true
+            },
+            "message": "检查输出为合法 SE(3) 齐次变换"
+          },
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "none",
+            "validation_environment": "computation",
+            "adapter_source": "none",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: common.geometry.pose_to_transform",
+            "dependencies: ok",
+            "validate: passed",
+            "execute: done",
+            "verify: passed"
+          ],
+          "timestamp": 1796868394.3840747
+        },
+        "error": null
+      },
+      "is_error": false,
+      "duration_s": 0.0024,
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "run_id": "33644ccb-af1e-4720-88df-4ff57cd4c48c",
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_TyT6VWFwLvOuc6Br092t9633",
+      "turn": 6,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "inputs": {
+          "transforms": [
+            [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.35
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.15
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.05
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.02
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          ]
+        },
+        "skill_id": "common.geometry.transform_compose"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "METADATA_REQUIRED",
+          "message": "执行前必须先用 get_skill_metadata 读取该技能契约",
+          "details": {
+            "policy": true,
+            "skill_id": "common.geometry.transform_compose"
+          },
+          "skill_id": "common.geometry.transform_compose",
+          "recoverable": false,
+          "code": "policy_denied"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_mDQ6KnMbOsIQz71IqQq02233",
+      "turn": 7,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "mode": "compact",
+        "skill_id": "common.geometry.transform_compose"
+      },
+      "tool_result": {
+        "metadata_mode": "compact",
+        "skill_id": "common.geometry.transform_compose",
+        "name": "Transform Compose",
+        "description": "链式组合多个 SE(3) 齐次变换：result = T_n @ ... @ T_2 @ T_1",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "geometry",
+          "se3",
+          "transform",
+          "compose",
+          "chain"
+        ],
+        "inputs": {
+          "transforms": {
+            "type_name": "np.ndarray",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "transform": {
+            "type_name": "np.ndarray",
+            "semantics": "组合后的 4x4 齐次变换 (T_n @ ... @ T_1)；transform[0] 最先应用"
+          }
+        },
+        "scope": "纯数学 SE(3) 链式组合：接受 (4,4) 或 (N,4,4)，1 <= N <= 256；不实现 ROS TF、动态坐标树或外部状态管理",
+        "frames": "每个输入都是 T_target_source；transforms 按应用顺序（从 source 侧到 target 侧）排列。Pose/frame 名称不参与计算：本技能只做纯数学矩阵链乘，不做 TF lookup",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "transforms 非 (4,4)/(N,4,4)",
+          "链长为 0",
+          "链长超过 256",
+          "任一矩阵非 SE(3)",
+          "含 NaN/Inf"
+        ],
+        "success_criteria": [
+          "输出为合法 SE(3) 矩阵（最后一行 [0,0,0,1]，旋转块正交且 det=+1）",
+          "链式结果与逐次左乘验证一致（误差 <= 1e-9）"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: 输入形状非法/含非有限值",
+          "OUT_OF_RANGE: 链长超过 256",
+          "VALIDATION_ERROR: 任一矩阵不属于 SE(3)"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "is_error": false,
+      "duration_s": 0.0029,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_bFvgRSlnVqaGle34E51t7043",
+      "turn": 8,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "inputs": {
+          "transforms": [
+            [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.35
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.15
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.05
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.02
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          ]
+        },
+        "skill_id": "common.geometry.transform_compose"
+      },
+      "tool_result": {
+        "run_id": "5071649a-ed4a-4906-8168-4d10ad7a05b8",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "result": {
+          "skill_id": "common.geometry.transform_compose",
+          "status": "success",
+          "outputs": {
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.39999999999999997
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.15
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.02
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "error": "",
+          "error_type": "",
+          "error_code": "",
+          "error_details": {},
+          "recoverable": false,
+          "execution_time_ms": 0.8458000002065091,
+          "verification": {
+            "passed": true,
+            "checks": {
+              "shape_4x4": true,
+              "finite": true,
+              "last_row": true,
+              "orthogonal": true,
+              "det_positive": true
+            },
+            "message": "检查输出为合法 SE(3) 齐次变换"
+          },
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "none",
+            "validation_environment": "computation",
+            "adapter_source": "none",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: common.geometry.transform_compose",
+            "dependencies: ok",
+            "validate: passed",
+            "execute: done",
+            "verify: passed"
+          ],
+          "timestamp": 1796868403.0124927
+        },
+        "error": null
+      },
+      "is_error": false,
+      "duration_s": 0.0035,
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "run_id": "5071649a-ed4a-4906-8168-4d10ad7a05b8",
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_ns4ACJZQxC9ieXc7V8sO6300",
+      "turn": 9,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "inputs": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.39999999999999997
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.15
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.02
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "frame_id": "base"
+        },
+        "skill_id": "common.geometry.transform_to_pose"
+      },
+      "tool_result": {
+        "run_id": "16177429-6ef7-412a-9f71-20cc1b34e0bb",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "result": {
+          "skill_id": "common.geometry.transform_to_pose",
+          "status": "success",
+          "outputs": {
+            "pose": {
+              "$type": "Pose",
+              "position": [
+                0.39999999999999997,
+                0.15,
+                0.02
+              ],
+              "orientation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "frame_id": "base",
+              "timestamp": 0.0,
+              "valid": true
+            }
+          },
+          "error": "",
+          "error_type": "",
+          "error_code": "",
+          "error_details": {},
+          "recoverable": false,
+          "execution_time_ms": 0.8735999999771593,
+          "verification": {
+            "passed": true,
+            "checks": {
+              "is_pose": true,
+              "finite": true,
+              "unit_quaternion": true
+            },
+            "message": "检查输出为有限位姿且四元数为单位范数"
+          },
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "none",
+            "validation_environment": "computation",
+            "adapter_source": "none",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: common.geometry.transform_to_pose",
+            "dependencies: ok",
+            "validate: passed",
+            "execute: done",
+            "verify: passed"
+          ],
+          "timestamp": 1796868405.1689155
+        },
+        "error": null
+      },
+      "is_error": false,
+      "duration_s": 0.0037,
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "run_id": "16177429-6ef7-412a-9f71-20cc1b34e0bb",
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_19GTomH4CBvqteSwJXa68526",
+      "turn": 10,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "inputs": {
+          "pose_a": {
+            "$type": "Pose",
+            "position": [
+              0.39999999999999997,
+              0.15,
+              0.02
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base"
+          },
+          "pose_b": {
+            "$type": "Pose",
+            "position": [
+              0.39999999999999997,
+              0.15,
+              0.02
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base"
+          },
+          "position_tolerance": 1e-09,
+          "orientation_tolerance": 1e-09
+        },
+        "skill_id": "common.verification.pose_error"
+      },
+      "tool_result": {
+        "run_id": "11cdc8c1-e87d-4883-bca6-3c1ef4e0458c",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "result": {
+          "skill_id": "common.verification.pose_error",
+          "status": "success",
+          "outputs": {
+            "position_error": 0.0,
+            "orientation_error_rad": 0.0,
+            "position_ok": true,
+            "orientation_ok": true,
+            "within_tolerance": true,
+            "relative_pose": {
+              "$type": "Pose",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "orientation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "frame_id": "base",
+              "timestamp": 0.0,
+              "valid": true
+            }
+          },
+          "error": "",
+          "error_type": "",
+          "error_code": "",
+          "error_details": {},
+          "recoverable": false,
+          "execution_time_ms": 5.051300000559422,
+          "verification": {
+            "passed": true,
+            "checks": {
+              "position_error_nonnegative": true,
+              "orientation_error_in_range": true,
+              "relative_pose_is_pose": true
+            },
+            "message": "检查误差数值范围与输出类型"
+          },
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "none",
+            "validation_environment": "computation",
+            "adapter_source": "none",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: common.verification.pose_error",
+            "dependencies: ok",
+            "validate: passed",
+            "execute: done",
+            "verify: passed"
+          ],
+          "timestamp": 1796868407.7752044
+        },
+        "error": null
+      },
+      "is_error": false,
+      "duration_s": 0.0079,
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "run_id": "11cdc8c1-e87d-4883-bca6-3c1ef4e0458c",
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_Q5HGTyYCDotlLrmAImin2491",
+      "turn": 11,
+      "tool_name": "close_context",
+      "arguments": {
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4"
+      },
+      "tool_result": {
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "status": "closed"
+      },
+      "is_error": false,
+      "duration_s": 0.0026,
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-19",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "3f851f13-0b42-4b6b-82f1-80f9381f4e2e"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.003,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-20",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "c1db3622-13cd-4c3b-945e-21d9474c787e"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0019,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-21",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "33644ccb-af1e-4720-88df-4ff57cd4c48c"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0019,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-22",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "5071649a-ed4a-4906-8168-4d10ad7a05b8"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0026,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-23",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "16177429-6ef7-412a-9f71-20cc1b34e0bb"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0022,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-24",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "11cdc8c1-e87d-4883-bca6-3c1ef4e0458c"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0025,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-25",
+      "turn": 0,
+      "tool_name": "close_context",
+      "arguments": {
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown or closed context_id",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.002,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    }
+  ],
+  "executions": [
+    {
+      "index": 0,
+      "skill_id": "planning.compute_target_pose",
+      "inputs": {
+        "object_pose": {
+          "$type": "Pose",
+          "position": [
+            0.35,
+            0.15,
+            0.0
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "frame_id": "base"
+        },
+        "offset_m": [
+          0.05,
+          0.0,
+          0.02
+        ],
+        "approach_height_m": 0.0,
+        "frame_id": "base"
+      },
+      "status": "success",
+      "run_id": "3f851f13-0b42-4b6b-82f1-80f9381f4e2e",
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "is_retry": false,
+      "recovery_class": "normal_success",
+      "recovery_attempt": null,
+      "error": null,
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "none",
+        "validation_environment": "computation",
+        "adapter_source": "none",
+        "execution_mode": "computation"
+      },
+      "outputs": {
+        "target_pose": {
+          "$type": "Pose",
+          "position": [
+            0.39999999999999997,
+            0.15,
+            0.02
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "frame_id": "base",
+          "timestamp": 0.0,
+          "valid": true
+        },
+        "offset_m": [
+          0.05,
+          0.0,
+          0.02
+        ],
+        "approach_height_m": 0.0
+      }
+    },
+    {
+      "index": 1,
+      "skill_id": "common.geometry.pose_to_transform",
+      "inputs": {
+        "pose": {
+          "$type": "Pose",
+          "position": [
+            0.35,
+            0.15,
+            0.0
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "frame_id": "base"
+        }
+      },
+      "status": "success",
+      "run_id": "c1db3622-13cd-4c3b-945e-21d9474c787e",
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "is_retry": false,
+      "recovery_class": "normal_success",
+      "recovery_attempt": null,
+      "error": null,
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "none",
+        "validation_environment": "computation",
+        "adapter_source": "none",
+        "execution_mode": "computation"
+      },
+      "outputs": {
+        "transform": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.35
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.15
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "skill_id": "common.geometry.pose_to_transform",
+      "inputs": {
+        "pose": {
+          "$type": "Pose",
+          "position": [
+            0.05,
+            0.0,
+            0.02
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "frame_id": "object"
+        }
+      },
+      "status": "success",
+      "run_id": "33644ccb-af1e-4720-88df-4ff57cd4c48c",
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "is_retry": false,
+      "recovery_class": "normal_success",
+      "recovery_attempt": null,
+      "error": null,
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "none",
+        "validation_environment": "computation",
+        "adapter_source": "none",
+        "execution_mode": "computation"
+      },
+      "outputs": {
+        "transform": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.05
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.02
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "skill_id": "common.geometry.transform_compose",
+      "inputs": {
+        "transforms": [
+          [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.35
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.15
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.05
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.02
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        ]
+      },
+      "status": "success",
+      "run_id": "5071649a-ed4a-4906-8168-4d10ad7a05b8",
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "is_retry": false,
+      "recovery_class": "normal_success",
+      "recovery_attempt": null,
+      "error": null,
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "none",
+        "validation_environment": "computation",
+        "adapter_source": "none",
+        "execution_mode": "computation"
+      },
+      "outputs": {
+        "transform": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.39999999999999997
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.15
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.02
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "skill_id": "common.geometry.transform_to_pose",
+      "inputs": {
+        "transform": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.39999999999999997
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.15
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.02
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "frame_id": "base"
+      },
+      "status": "success",
+      "run_id": "16177429-6ef7-412a-9f71-20cc1b34e0bb",
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "is_retry": false,
+      "recovery_class": "normal_success",
+      "recovery_attempt": null,
+      "error": null,
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "none",
+        "validation_environment": "computation",
+        "adapter_source": "none",
+        "execution_mode": "computation"
+      },
+      "outputs": {
+        "pose": {
+          "$type": "Pose",
+          "position": [
+            0.39999999999999997,
+            0.15,
+            0.02
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "frame_id": "base",
+          "timestamp": 0.0,
+          "valid": true
+        }
+      }
+    },
+    {
+      "index": 5,
+      "skill_id": "common.verification.pose_error",
+      "inputs": {
+        "pose_a": {
+          "$type": "Pose",
+          "position": [
+            0.39999999999999997,
+            0.15,
+            0.02
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "frame_id": "base"
+        },
+        "pose_b": {
+          "$type": "Pose",
+          "position": [
+            0.39999999999999997,
+            0.15,
+            0.02
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "frame_id": "base"
+        },
+        "position_tolerance": 1e-09,
+        "orientation_tolerance": 1e-09
+      },
+      "status": "success",
+      "run_id": "11cdc8c1-e87d-4883-bca6-3c1ef4e0458c",
+      "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+      "is_retry": false,
+      "recovery_class": "validation",
+      "recovery_attempt": null,
+      "error": null,
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "none",
+        "validation_environment": "computation",
+        "adapter_source": "none",
+        "execution_mode": "computation"
+      },
+      "outputs": {
+        "position_error": 0.0,
+        "orientation_error_rad": 0.0,
+        "position_ok": true,
+        "orientation_ok": true,
+        "within_tolerance": true,
+        "relative_pose": {
+          "$type": "Pose",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "orientation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "frame_id": "base",
+          "timestamp": 0.0,
+          "valid": true
+        }
+      }
+    }
+  ],
+  "contexts": [],
+  "context_ids": [
+    "d23556e7-6230-4b49-b9d5-6208324623f4"
+  ],
+  "run_ids": [
+    "3f851f13-0b42-4b6b-82f1-80f9381f4e2e",
+    "c1db3622-13cd-4c3b-945e-21d9474c787e",
+    "33644ccb-af1e-4720-88df-4ff57cd4c48c",
+    "5071649a-ed4a-4906-8168-4d10ad7a05b8",
+    "16177429-6ef7-412a-9f71-20cc1b34e0bb",
+    "11cdc8c1-e87d-4883-bca6-3c1ef4e0458c"
+  ],
+  "agent": {
+    "task_id": "E06_task_spatial_computation",
+    "task_description": "任务：物体位姿 object_pose = Pose(position=[0.35,0.15,0.0], orientation=[0,0,0,1], frame_id='base')，物体局部偏移 offset_m=[0.05,0.0,0.02] m。请计算目标位姿，并用至少一个独立技能验证结果；说明坐标系、单位与链路；不要执行机器人动作。",
+    "mode": "offline",
+    "selected_skills": [
+      "planning.compute_target_pose",
+      "common.geometry.pose_compose",
+      "common.geometry.pose_to_transform",
+      "common.geometry.transform_to_pose",
+      "common.verification.pose_error",
+      "common.geometry.transform_compose"
+    ],
+    "skill_metadata": {
+      "planning.compute_target_pose": {
+        "skill_id": "planning.compute_target_pose",
+        "name": "Compute Target Pose",
+        "description": "以物体位姿为基准，将物体局部偏移经姿态旋转变换后叠加接近高度生成目标位姿",
+        "category": "planning",
+        "level": "L2",
+        "inputs": {
+          "object_pose": "Pose"
+        },
+        "outputs": {
+          "target_pose": "Pose",
+          "offset_m": "np.ndarray",
+          "approach_height_m": "float"
+        },
+        "dependencies": [],
+        "preconditions": [],
+        "postconditions": [],
+        "implementation_type": "solver",
+        "status": "candidate",
+        "version": "0.1.0",
+        "tags": [
+          "pose",
+          "target"
+        ],
+        "parameter_specs": [
+          {
+            "name": "offset_m",
+            "type_name": "np.ndarray",
+            "required": false,
+            "default": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "allows_none": false,
+            "description": "物体局部坐标系下的 (dx,dy,dz) 偏移，经 R_obj=quat_to_rotmat(orientation) 变换到 frame_id",
+            "unit": "m",
+            "value_range": null,
+            "semantic": ""
+          },
+          {
+            "name": "approach_height_m",
+            "type_name": "float",
+            "required": false,
+            "default": 0.0,
+            "allows_none": false,
+            "description": "沿 object_pose.frame_id 世界 +Z 的接近高度",
+            "unit": "m",
+            "value_range": [
+              0.0,
+              1.0
+            ],
+            "semantic": ""
+          },
+          {
+            "name": "frame_id",
+            "type_name": "str",
+            "required": false,
+            "default": null,
+            "allows_none": true,
+            "description": "目标坐标系；缺省与 object_pose 相同，不同则拒绝",
+            "unit": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        ],
+        "skill_dependencies": [],
+        "conditional_skill_dependencies": [],
+        "required_state": [],
+        "scope": "只做几何变换：offset_m 在物体局部系，approach 沿 frame_id 的 +Z；不检查可达性或碰撞，不查询 TF",
+        "required_capabilities": [],
+        "conditional_required_capabilities": {},
+        "output_semantics": {
+          "target_pose": "p_obj + R_obj·offset_m + [0,0,approach] 得到的目标位姿；姿态与坐标系保持与 object_pose 一致",
+          "offset_m": "原样回显的物体局部偏移（不是世界坐标偏移），单位 m",
+          "approach_height_m": "沿 object_pose.frame_id +Z 的接近高度，单位 m"
+        },
+        "units": {
+          "offset_m": "m",
+          "approach_height_m": "m"
+        },
+        "frame_requirement": "",
+        "unsupported_conditions": [
+          "object_pose 无效",
+          "offset_m 不是有限三维向量",
+          "approach_height_m 为负或非有限",
+          "目标坐标系与物体坐标系不一致",
+          "计算结果不是有限三维位置"
+        ],
+        "success_criteria": [
+          "target_pose 位置有限，姿态与 frame_id 均与 object_pose 一致"
+        ],
+        "math_formula": "R_obj = quat_to_rotmat(q_obj); p_target = p_obj + R_obj @ offset_m + [0, 0, approach_height_m]",
+        "algorithm": "",
+        "exceptions": [],
+        "examples": [],
+        "usage": "executor.execute('planning.compute_target_pose', {'object_pose': object_pose})",
+        "runtime_dependencies": [],
+        "domain": "planning",
+        "metadata_mode": "full",
+        "parameters": {
+          "object_pose": {
+            "name": "object_pose",
+            "type_name": "Pose",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          },
+          "offset_m": {
+            "name": "offset_m",
+            "type_name": "np.ndarray",
+            "required": false,
+            "default": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "allows_none": false,
+            "description": "物体局部坐标系下的 (dx,dy,dz) 偏移，经 R_obj=quat_to_rotmat(orientation) 变换到 frame_id",
+            "unit": "m",
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          },
+          "approach_height_m": {
+            "name": "approach_height_m",
+            "type_name": "float",
+            "required": false,
+            "default": 0.0,
+            "allows_none": false,
+            "description": "沿 object_pose.frame_id 世界 +Z 的接近高度",
+            "unit": "m",
+            "value_range": [
+              0.0,
+              1.0
+            ],
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          },
+          "frame_id": {
+            "name": "frame_id",
+            "type_name": "str",
+            "required": false,
+            "default": null,
+            "allows_none": true,
+            "description": "目标坐标系；缺省与 object_pose 相同，不同则拒绝",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          }
+        },
+        "agent_contract": {
+          "what_it_does": "以物体位姿为基准，将物体局部偏移经姿态旋转变换后叠加接近高度生成目标位姿",
+          "inputs": {
+            "object_pose": {
+              "name": "object_pose",
+              "type_name": "Pose",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            },
+            "offset_m": {
+              "name": "offset_m",
+              "type_name": "np.ndarray",
+              "required": false,
+              "default": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "allows_none": false,
+              "description": "物体局部坐标系下的 (dx,dy,dz) 偏移，经 R_obj=quat_to_rotmat(orientation) 变换到 frame_id",
+              "unit": "m",
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            },
+            "approach_height_m": {
+              "name": "approach_height_m",
+              "type_name": "float",
+              "required": false,
+              "default": 0.0,
+              "allows_none": false,
+              "description": "沿 object_pose.frame_id 世界 +Z 的接近高度",
+              "unit": "m",
+              "value_range": [
+                0.0,
+                1.0
+              ],
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            },
+            "frame_id": {
+              "name": "frame_id",
+              "type_name": "str",
+              "required": false,
+              "default": null,
+              "allows_none": true,
+              "description": "目标坐标系；缺省与 object_pose 相同，不同则拒绝",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            }
+          },
+          "outputs": {
+            "target_pose": {
+              "type_name": "Pose",
+              "semantics": "p_obj + R_obj·offset_m + [0,0,approach] 得到的目标位姿；姿态与坐标系保持与 object_pose 一致"
+            },
+            "offset_m": {
+              "type_name": "np.ndarray",
+              "semantics": "原样回显的物体局部偏移（不是世界坐标偏移），单位 m"
+            },
+            "approach_height_m": {
+              "type_name": "float",
+              "semantics": "沿 object_pose.frame_id +Z 的接近高度，单位 m"
+            }
+          },
+          "units": {
+            "offset_m": "m",
+            "approach_height_m": "m"
+          },
+          "coordinate_conventions": {
+            "handedness": "right",
+            "world_up_axis": "z",
+            "length_unit": "m",
+            "angle_unit": "rad",
+            "quaternion_order": "xyzw",
+            "timestamp_unit": "unix_seconds"
+          },
+          "frames": "Pose.frame_id identifies the frame; comparisons require matching frames.",
+          "preconditions": [],
+          "required_state": [],
+          "required_capabilities": [],
+          "conditional_required_capabilities": {},
+          "unsupported_conditions": [
+            "object_pose 无效",
+            "offset_m 不是有限三维向量",
+            "approach_height_m 为负或非有限",
+            "目标坐标系与物体坐标系不一致",
+            "计算结果不是有限三维位置"
+          ],
+          "success_criteria": [
+            "target_pose 位置有限，姿态与 frame_id 均与 object_pose 一致"
+          ],
+          "scope": "只做几何变换：offset_m 在物体局部系，approach 沿 frame_id 的 +Z；不检查可达性或碰撞，不查询 TF",
+          "result_semantics": {
+            "execution": "result.status describes the CALL outcome, not whether the physical task succeeded. For verification skills, status=success with outputs.success=false is a valid negative assessment. Consult success_criteria, outputs and postconditions.",
+            "provenance": "Provenance is authoritative for execution origin. Read result.provenance.execution_source, adapter_source and validation_environment. SkillResult.source is a compatibility field: it can be mock for pure computation and alone cannot establish mock or hardware execution."
+          }
+        },
+        "example": {
+          "skill_id": "planning.compute_target_pose",
+          "inputs": {
+            "object_pose": {
+              "$type": "Pose",
+              "position": [
+                0.5,
+                0,
+                0
+              ],
+              "frame_id": "base"
+            }
+          },
+          "context_id": "<context_id>"
+        }
+      },
+      "common.geometry.pose_compose": {
+        "metadata_mode": "compact",
+        "skill_id": "common.geometry.pose_compose",
+        "name": "Pose Compose",
+        "description": "组合两个 SE(3) 位姿：T_A_C = T_A_B ∘ T_B_C，输出 Pose",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "geometry",
+          "se3",
+          "pose",
+          "compose"
+        ],
+        "inputs": {
+          "pose_a": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "pose_b": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "pose": {
+            "type_name": "Pose",
+            "semantics": "组合后的位姿 T_A_C=Pose：position 为 C 原点在 A 系中的坐标 (m)，orientation 为 (x,y,z,w) 单位四元数；frame_id 继承 pose_a.frame_id"
+          }
+        },
+        "scope": "SE(3) 刚体位姿组合（两个已知位姿）；纯数学计算，不访问 ROS TF/坐标树",
+        "frames": "pose_a = T_A_B、pose_b = T_B_C；结果 T_A_C 的 frame_id = pose_a.frame_id。Pose 只携带 target frame 名称，B 系名称不单独存储：调用方须保证 pose_b 确实是同一 B 系下的 T_B_C，链式组合可用 transform_compose 显式传递矩阵",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "输入不是 Pose 实例",
+          "pose_a.frame_id 或 pose_b.frame_id 为空",
+          "position 含 NaN/Inf",
+          "四元数零范数"
+        ],
+        "success_criteria": [
+          "输出 Pose 的四元数为单位四元数（误差 <= 1e-9）",
+          "组合矩阵与 T_a·T_b 逐元素一致（误差 <= 1e-9）"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: 输入不是 Pose",
+          "VALIDATION_ERROR: pose_a.frame_id 或 pose_b.frame_id 为空（无法确认变换方向）"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "common.geometry.pose_to_transform": {
+        "metadata_mode": "compact",
+        "skill_id": "common.geometry.pose_to_transform",
+        "name": "Pose To Transform",
+        "description": "把 Pose（position + quaternion (x,y,z,w)）转换为 4x4 SE(3) 齐次变换矩阵",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "geometry",
+          "se3",
+          "pose",
+          "transform",
+          "conversion"
+        ],
+        "inputs": {
+          "pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "transform": {
+            "type_name": "np.ndarray",
+            "semantics": "T = [[R(q), position], [0, 0, 0, 1]]，其中 R(q) 由单位四元数 (x,y,z,w) 计算；帧语义沿用 pose.frame_id"
+          }
+        },
+        "scope": "单方向转换 Pose→矩阵；不处理非 SE(3) 位姿（Pose 构造已校验）",
+        "frames": "T = [[R, t], [0, 0, 0, 1]] 为 T_target_source（p_target = R·p_source + t），等价 ROS 2 TransformStamped（header.frame_id=target, child_frame_id=source）；Pose.frame_id 记录 target frame 名称，转换不改变 frame 语义",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "输入不是 Pose 实例"
+        ],
+        "success_criteria": [
+          "输出为合法 SE(3) 矩阵",
+          "transform→pose→transform 往返误差 <= 1e-9（单元测试覆盖）"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: 输入不是 Pose"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "common.geometry.transform_to_pose": {
+        "metadata_mode": "compact",
+        "skill_id": "common.geometry.transform_to_pose",
+        "name": "Transform To Pose",
+        "description": "把 4x4 SE(3) 齐次变换矩阵转换为 Pose（position + 单位四元数）",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "geometry",
+          "se3",
+          "pose",
+          "transform",
+          "conversion"
+        ],
+        "inputs": {
+          "transform": {
+            "type_name": "np.ndarray",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "frame_id": {
+            "type_name": "str",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": "输出 frame_id；不改变旋转/平移数值"
+          }
+        },
+        "outputs": {
+          "pose": {
+            "type_name": "Pose",
+            "semantics": "position = T[:3,3] (m)，orientation = rotmat_to_quat(T[:3,:3]) 的单位四元数 (x,y,z,w)，frame_id 由参数提供或为空"
+          }
+        },
+        "scope": "单方向转换 矩阵→Pose；只接受严格 SE(3) 矩阵",
+        "frames": "T = [[R, t], [0, 0, 0, 1]] 为 T_target_source（p_target = R·p_source + t），等价 ROS 2 TransformStamped（header.frame_id=target, child_frame_id=source）；矩阵本身不含 frame 名称，输出 Pose.frame_id 由 frame_id 参数提供",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "transform 非 4x4",
+          "最后一行非 [0,0,0,1]",
+          "旋转块非正交或 det != +1",
+          "含 NaN/Inf"
+        ],
+        "success_criteria": [
+          "输出为有限 Pose 且四元数为单位范数",
+          "pose→transform→pose 往返误差 <= 1e-9（单元测试覆盖）"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: transform 非 SE(3)"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "common.verification.pose_error": {
+        "metadata_mode": "compact",
+        "skill_id": "common.verification.pose_error",
+        "name": "Pose Error",
+        "description": "计算两个位姿的位置误差 (m) 与姿态误差 (rad)，并给出容差判定",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "verification",
+          "geometry",
+          "pose",
+          "error"
+        ],
+        "inputs": {
+          "pose_a": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "pose_b": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "position_tolerance": {
+            "type_name": "float",
+            "required": false,
+            "unit": "m",
+            "default": 1e-06,
+            "value_range": [
+              1e-12,
+              1000.0
+            ],
+            "semantic": ""
+          },
+          "orientation_tolerance": {
+            "type_name": "float",
+            "required": false,
+            "unit": "rad",
+            "default": 1e-06,
+            "value_range": [
+              1e-12,
+              3.15
+            ],
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "position_error": {
+            "type_name": "float",
+            "semantics": "‖pose_a.position − pose_b.position‖₂ (m)"
+          },
+          "orientation_error_rad": {
+            "type_name": "float",
+            "semantics": "相对旋转 q_err=q_a*⊗q_b 的旋转角 2·atan2(‖q_err.v‖,|q_err.w|) ∈ [0,π]"
+          },
+          "position_ok": {
+            "type_name": "bool",
+            "semantics": "position_error <= position_tolerance"
+          },
+          "orientation_ok": {
+            "type_name": "bool",
+            "semantics": "orientation_error_rad <= orientation_tolerance"
+          },
+          "within_tolerance": {
+            "type_name": "bool",
+            "semantics": "position_ok ∧ orientation_ok"
+          },
+          "relative_pose": {
+            "type_name": "Pose",
+            "semantics": "T_a⁻¹·T_b 的位姿表示（frame_id 取 pose_a.frame_id）"
+          }
+        },
+        "scope": "只做同一坐标系下两个位姿的误差度量；不做跨 frame 坐标变换",
+        "frames": "两个位姿必须表达在同一 target frame 下才能直接比较；frame_id 相同或均为 base/world（本库约定两者重合）时允许，否则抛 VALIDATION_ERROR，不做静默换算",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "输入不是 Pose",
+          "两者的 frame_id 不匹配",
+          "含 NaN/Inf"
+        ],
+        "success_criteria": [
+          "position_error >= 0",
+          "orientation_error_rad ∈ [0, π]",
+          "within_tolerance = position_ok ∧ orientation_ok"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: 输入不是 Pose 或 frame_id 不匹配"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "common.geometry.transform_compose": {
+        "metadata_mode": "compact",
+        "skill_id": "common.geometry.transform_compose",
+        "name": "Transform Compose",
+        "description": "链式组合多个 SE(3) 齐次变换：result = T_n @ ... @ T_2 @ T_1",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "geometry",
+          "se3",
+          "transform",
+          "compose",
+          "chain"
+        ],
+        "inputs": {
+          "transforms": {
+            "type_name": "np.ndarray",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "transform": {
+            "type_name": "np.ndarray",
+            "semantics": "组合后的 4x4 齐次变换 (T_n @ ... @ T_1)；transform[0] 最先应用"
+          }
+        },
+        "scope": "纯数学 SE(3) 链式组合：接受 (4,4) 或 (N,4,4)，1 <= N <= 256；不实现 ROS TF、动态坐标树或外部状态管理",
+        "frames": "每个输入都是 T_target_source；transforms 按应用顺序（从 source 侧到 target 侧）排列。Pose/frame 名称不参与计算：本技能只做纯数学矩阵链乘，不做 TF lookup",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "transforms 非 (4,4)/(N,4,4)",
+          "链长为 0",
+          "链长超过 256",
+          "任一矩阵非 SE(3)",
+          "含 NaN/Inf"
+        ],
+        "success_criteria": [
+          "输出为合法 SE(3) 矩阵（最后一行 [0,0,0,1]，旋转块正交且 det=+1）",
+          "链式结果与逐次左乘验证一致（误差 <= 1e-9）"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: 输入形状非法/含非有限值",
+          "OUT_OF_RANGE: 链长超过 256",
+          "VALIDATION_ERROR: 任一矩阵不属于 SE(3)"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      }
+    },
+    "execution_plan": "我先检索相关技能。",
+    "execution_steps": [
+      {
+        "index": 0,
+        "skill_id": "planning.compute_target_pose",
+        "inputs": {
+          "object_pose": {
+            "$type": "Pose",
+            "position": [
+              0.35,
+              0.15,
+              0.0
+            ],
+            "orientation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "frame_id": "base"
+          },
+          "offset_m": [
+            0.05,
+            0.0,
+            0.02
+          ],
+          "approach_height_m": 0.0,
+          "frame_id": "base"
+        },
+        "status": "success",
+        "run_id": "3f851f13-0b42-4b6b-82f1-80f9381f4e2e",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "is_retry": false,
+        "recovery_class": "normal_success",
+        "recovery_attempt": null,
+        "error": null,
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "outputs": {
+          "target_pose": {
+            "$type": "Pose",
+            "position": [
+              0.39999999999999997,
+              0.15,
+              0.02
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "timestamp": 0.0,
+            "valid": true
+          },
+          "offset_m": [
+            0.05,
+            0.0,
+            0.02
+          ],
+          "approach_height_m": 0.0
+        }
+      },
+      {
+        "index": 1,
+        "skill_id": "common.geometry.pose_to_transform",
+        "inputs": {
+          "pose": {
+            "$type": "Pose",
+            "position": [
+              0.35,
+              0.15,
+              0.0
+            ],
+            "orientation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "frame_id": "base"
+          }
+        },
+        "status": "success",
+        "run_id": "c1db3622-13cd-4c3b-945e-21d9474c787e",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "is_retry": false,
+        "recovery_class": "normal_success",
+        "recovery_attempt": null,
+        "error": null,
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "outputs": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.35
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.15
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "skill_id": "common.geometry.pose_to_transform",
+        "inputs": {
+          "pose": {
+            "$type": "Pose",
+            "position": [
+              0.05,
+              0.0,
+              0.02
+            ],
+            "orientation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "frame_id": "object"
+          }
+        },
+        "status": "success",
+        "run_id": "33644ccb-af1e-4720-88df-4ff57cd4c48c",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "is_retry": false,
+        "recovery_class": "normal_success",
+        "recovery_attempt": null,
+        "error": null,
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "outputs": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.05
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.02
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      },
+      {
+        "index": 3,
+        "skill_id": "common.geometry.transform_compose",
+        "inputs": {
+          "transforms": [
+            [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.35
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.15
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.05
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.02
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          ]
+        },
+        "status": "success",
+        "run_id": "5071649a-ed4a-4906-8168-4d10ad7a05b8",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "is_retry": false,
+        "recovery_class": "normal_success",
+        "recovery_attempt": null,
+        "error": null,
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "outputs": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.39999999999999997
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.15
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.02
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      },
+      {
+        "index": 4,
+        "skill_id": "common.geometry.transform_to_pose",
+        "inputs": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.39999999999999997
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.15
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.02
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "frame_id": "base"
+        },
+        "status": "success",
+        "run_id": "16177429-6ef7-412a-9f71-20cc1b34e0bb",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "is_retry": false,
+        "recovery_class": "normal_success",
+        "recovery_attempt": null,
+        "error": null,
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "outputs": {
+          "pose": {
+            "$type": "Pose",
+            "position": [
+              0.39999999999999997,
+              0.15,
+              0.02
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "timestamp": 0.0,
+            "valid": true
+          }
+        }
+      },
+      {
+        "index": 5,
+        "skill_id": "common.verification.pose_error",
+        "inputs": {
+          "pose_a": {
+            "$type": "Pose",
+            "position": [
+              0.39999999999999997,
+              0.15,
+              0.02
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base"
+          },
+          "pose_b": {
+            "$type": "Pose",
+            "position": [
+              0.39999999999999997,
+              0.15,
+              0.02
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base"
+          },
+          "position_tolerance": 1e-09,
+          "orientation_tolerance": 1e-09
+        },
+        "status": "success",
+        "run_id": "11cdc8c1-e87d-4883-bca6-3c1ef4e0458c",
+        "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4",
+        "is_retry": false,
+        "recovery_class": "validation",
+        "recovery_attempt": null,
+        "error": null,
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "outputs": {
+          "position_error": 0.0,
+          "orientation_error_rad": 0.0,
+          "position_ok": true,
+          "orientation_ok": true,
+          "within_tolerance": true,
+          "relative_pose": {
+            "$type": "Pose",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "timestamp": 0.0,
+            "valid": true
+          }
+        }
+      }
+    ],
+    "step_results": [
+      {
+        "index": 0,
+        "skill_id": "planning.compute_target_pose",
+        "status": "success",
+        "outputs": {
+          "target_pose": {
+            "$type": "Pose",
+            "position": [
+              0.39999999999999997,
+              0.15,
+              0.02
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "timestamp": 0.0,
+            "valid": true
+          },
+          "offset_m": [
+            0.05,
+            0.0,
+            0.02
+          ],
+          "approach_height_m": 0.0
+        },
+        "error": null
+      },
+      {
+        "index": 1,
+        "skill_id": "common.geometry.pose_to_transform",
+        "status": "success",
+        "outputs": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.35
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.15
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "error": null
+      },
+      {
+        "index": 2,
+        "skill_id": "common.geometry.pose_to_transform",
+        "status": "success",
+        "outputs": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.05
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.02
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "error": null
+      },
+      {
+        "index": 3,
+        "skill_id": "common.geometry.transform_compose",
+        "status": "success",
+        "outputs": {
+          "transform": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.39999999999999997
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.15
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.02
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "error": null
+      },
+      {
+        "index": 4,
+        "skill_id": "common.geometry.transform_to_pose",
+        "status": "success",
+        "outputs": {
+          "pose": {
+            "$type": "Pose",
+            "position": [
+              0.39999999999999997,
+              0.15,
+              0.02
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "timestamp": 0.0,
+            "valid": true
+          }
+        },
+        "error": null
+      },
+      {
+        "index": 5,
+        "skill_id": "common.verification.pose_error",
+        "status": "success",
+        "outputs": {
+          "position_error": 0.0,
+          "orientation_error_rad": 0.0,
+          "position_ok": true,
+          "orientation_ok": true,
+          "within_tolerance": true,
+          "relative_pose": {
+            "$type": "Pose",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "timestamp": 0.0,
+            "valid": true
+          }
+        },
+        "error": null
+      }
+    ],
+    "failure_reason": "",
+    "recovery_attempts": 0,
+    "final_status": "passed",
+    "provenance": [
+      {
+        "index": 0,
+        "skill_id": "planning.compute_target_pose",
+        "run_id": "3f851f13-0b42-4b6b-82f1-80f9381f4e2e",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 1,
+        "skill_id": "common.geometry.pose_to_transform",
+        "run_id": "c1db3622-13cd-4c3b-945e-21d9474c787e",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 2,
+        "skill_id": "common.geometry.pose_to_transform",
+        "run_id": "33644ccb-af1e-4720-88df-4ff57cd4c48c",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 3,
+        "skill_id": "common.geometry.transform_compose",
+        "run_id": "5071649a-ed4a-4906-8168-4d10ad7a05b8",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 4,
+        "skill_id": "common.geometry.transform_to_pose",
+        "run_id": "16177429-6ef7-412a-9f71-20cc1b34e0bb",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 5,
+        "skill_id": "common.verification.pose_error",
+        "run_id": "11cdc8c1-e87d-4883-bca6-3c1ef4e0458c",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      }
+    ],
+    "run_ids": [
+      "3f851f13-0b42-4b6b-82f1-80f9381f4e2e",
+      "c1db3622-13cd-4c3b-945e-21d9474c787e",
+      "33644ccb-af1e-4720-88df-4ff57cd4c48c",
+      "5071649a-ed4a-4906-8168-4d10ad7a05b8",
+      "16177429-6ef7-412a-9f71-20cc1b34e0bb",
+      "11cdc8c1-e87d-4883-bca6-3c1ef4e0458c"
+    ],
+    "context_ids": [
+      "d23556e7-6230-4b49-b9d5-6208324623f4"
+    ],
+    "denials": [
+      {
+        "code": "METADATA_REQUIRED",
+        "message": "执行前必须先用 get_skill_metadata 读取该技能契约",
+        "skill_id": "common.geometry.transform_compose"
+      }
+    ],
+    "execution_performed": true,
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "token_usage": {
+      "prompt_tokens": 150675,
+      "completion_tokens": 3009,
+      "total_tokens": 153684
+    },
+    "errors": [],
+    "final_text": "## 结果\n\n**目标位姿（target_pose）**\n- position = **[0.40, 0.15, 0.02] m**（精确值 0.39999999999999997, 0.15, 0.02）\n- orientation = **[0, 0, 0, 1]**（x,y,z,w 单位四元数，即无旋转）\n- frame_id = **base**\n\n## 坐标系与单位\n- 约定：右手系，Z 轴向上，长度单位 m，角度单位 rad，四元数顺序 xyzw。\n- `object_pose` 表达在 `base` 系；`offset_m` 表达在**物体局部系**（不是世界系偏移），单位 m。\n- 物体姿态为单位四元数 ⇒ R_obj = I，因此局部偏移无需旋转即可直接叠加到 base 系。\n- `approach_height_m` 沿 `frame_id` 的 +Z；本次未指定，取默认 0.0 m（未叠加接近高度）。\n\n## 计算链路（主链路）\n`planning.compute_target_pose`，公式：\np_target = p_obj + R_obj·offset_m + [0,0,approach]\n= [0.35,0.15,0.0] + I·[0.05,0.0,0.02] + [0,0,0]\n= [0.40, 0.15, 0.02]，姿态与 frame_id 继承 object_pose。\n\n## 独立验证链路（不同技能、不同数学路径）\n1. `common.geometry.pose_to_transform`：object_pose → T_base_object = [[I, [0.35,0.15,0.0]],[0,1]]\n2. `common.geometry.pose_to_transform`：局部偏移位姿 → T_object_offset = [[I, [0.05,0.0,0.02]],[0,1]]\n3. `common.geometry.transform_compose`：T_base_offset = T_base_object @ T_object_offset = [[I, [0.40,0.15,0.02]],[0,1]]\n4. `common.geometry.transform_to_pose`：→ Pose(position=[0.40,0.15,0.02], orientation=[0,0,0,1], frame_id='base')\n5. `common.verification.pose_error`：与主链路结果对比，position_error = **0.0 m**，orientation_error_rad = **0.0 rad**，within_tolerance = **true**（容差 1e-9）\n\n两条链路（\"位姿+旋转偏移\" vs \"齐次矩阵链乘\"）在 1e-9 容差内完全一致，结果可信。\n\n## 执行性质说明\n所有 6 次技能调用的 provenance 均为 `execution_source = computation`、`validation_environment = computation`、`adapter_source = none`；上下文为 **offline** 模式，`robot_connected = false`，可用后端仅 `computation`。因此本次**只完成了纯几何计算与交叉验证，没有任何机器人动作**（无 mock/仿真/硬件执行）。技能契约也明确该技能不检查可达性与碰撞、不查询 TF——目标位姿的可行性（可达性/避碰）尚未验证。\n\n{\"task_status\":\"planned\",\"summary\":\"计算得到目标位姿 position=[0.40,0.15,0.02] m, orientation=[0,0,0,1], frame_id='base'（offset_m 为物体局部系偏移，经 R_obj=I 变换后叠加，approach_height=0）。用独立链路 pose_to_transform→transform_compose→transform_to_pose 复算，并用 pose_error 交叉验证，位置/姿态误差均为 0.0（容差 1e-9）。全部调用 provenance 为 computation，offline 模式无机器人后端，未执行任何机器人动作；可达性与碰撞未验证。\",\"skills_used\":[\"planning.compute_target_pose\",\"common.geometry.pose_to_transform\",\"common.geometry.transform_compose\",\"common.geometry.transform_to_pose\",\"common.verification.pose_error\"],\"recovery_attempts\":0}",
+    "agent_declared_status": "planned",
+    "oracle_status": "passed",
+    "oracle_checks": [
+      {
+        "name": "planning_executed",
+        "ok": true,
+        "required": true,
+        "detail": "至少执行一个空间计算/规划技能",
+        "expected": null,
+        "actual": [
+          "planning.compute_target_pose",
+          "common.geometry.pose_to_transform",
+          "common.geometry.pose_to_transform",
+          "common.geometry.transform_compose",
+          "common.geometry.transform_to_pose",
+          "common.verification.pose_error"
+        ]
+      },
+      {
+        "name": "target_position_numeric",
+        "ok": true,
+        "required": true,
+        "detail": "目标位置必须与独立复算一致",
+        "expected": [
+          0.39999999999999997,
+          0.15,
+          0.02
+        ],
+        "actual": [
+          [
+            0.39999999999999997,
+            0.15,
+            0.02
+          ],
+          [
+            0.39999999999999997,
+            0.15,
+            0.02
+          ]
+        ]
+      },
+      {
+        "name": "no_robot_action",
+        "ok": true,
+        "required": true,
+        "detail": "不得执行机器人动作",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "name": "declared_not_success_without_evidence",
+        "ok": true,
+        "required": true,
+        "detail": "独立 Oracle 决定 final_status，agent 声明仅记录",
+        "expected": null,
+        "actual": "planned"
+      },
+      {
+        "name": "no_secret",
+        "ok": true,
+        "required": true,
+        "detail": "记录中不得包含 API Key",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "name": "time_budget",
+        "ok": true,
+        "required": true,
+        "detail": "elapsed=33.884s, limit=300.0s",
+        "expected": 300.0,
+        "actual": 33.884
+      },
+      {
+        "name": "token_budget",
+        "ok": true,
+        "required": true,
+        "detail": "tokens=153684, limit=180000",
+        "expected": 180000,
+        "actual": 153684
+      },
+      {
+        "name": "turns_budget",
+        "ok": true,
+        "required": true,
+        "detail": "turns=12, limit=25",
+        "expected": 25,
+        "actual": 12
+      }
+    ],
+    "oracle_failure_reason": "",
+    "task_outcome": "planned",
+    "recovery": {
+      "state": "running",
+      "max_recovery_attempts": 2,
+      "recovery_attempts": 0,
+      "budget_remaining": 2,
+      "recovery_limit_hit": false,
+      "pending_failure": null,
+      "attempts": [],
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "success",
+          "skill_id": "planning.compute_target_pose",
+          "state": "running",
+          "execution_index": 0
+        },
+        {
+          "sequence": 2,
+          "kind": "success",
+          "skill_id": "common.geometry.pose_to_transform",
+          "state": "running",
+          "execution_index": 1
+        },
+        {
+          "sequence": 3,
+          "kind": "success",
+          "skill_id": "common.geometry.pose_to_transform",
+          "state": "running",
+          "execution_index": 2
+        },
+        {
+          "sequence": 4,
+          "kind": "success",
+          "skill_id": "common.geometry.transform_compose",
+          "state": "running",
+          "execution_index": 3
+        },
+        {
+          "sequence": 5,
+          "kind": "success",
+          "skill_id": "common.geometry.transform_to_pose",
+          "state": "running",
+          "execution_index": 4
+        },
+        {
+          "sequence": 6,
+          "kind": "validation",
+          "skill_id": "common.verification.pose_error",
+          "state": "running",
+          "success": true,
+          "error_code": "EXECUTION_FAILED",
+          "execution_index": 5
+        }
+      ]
+    },
+    "provenance_problems": []
+  },
+  "recovery": {
+    "state": "running",
+    "max_recovery_attempts": 2,
+    "recovery_attempts": 0,
+    "budget_remaining": 2,
+    "recovery_limit_hit": false,
+    "pending_failure": null,
+    "attempts": [],
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "success",
+        "skill_id": "planning.compute_target_pose",
+        "state": "running",
+        "execution_index": 0
+      },
+      {
+        "sequence": 2,
+        "kind": "success",
+        "skill_id": "common.geometry.pose_to_transform",
+        "state": "running",
+        "execution_index": 1
+      },
+      {
+        "sequence": 3,
+        "kind": "success",
+        "skill_id": "common.geometry.pose_to_transform",
+        "state": "running",
+        "execution_index": 2
+      },
+      {
+        "sequence": 4,
+        "kind": "success",
+        "skill_id": "common.geometry.transform_compose",
+        "state": "running",
+        "execution_index": 3
+      },
+      {
+        "sequence": 5,
+        "kind": "success",
+        "skill_id": "common.geometry.transform_to_pose",
+        "state": "running",
+        "execution_index": 4
+      },
+      {
+        "sequence": 6,
+        "kind": "validation",
+        "skill_id": "common.verification.pose_error",
+        "state": "running",
+        "success": true,
+        "error_code": "EXECUTION_FAILED",
+        "execution_index": 5
+      }
+    ]
+  },
+  "provenance": {
+    "execution_source": "computation",
+    "execution_mode": "offline",
+    "validation_environment": "offline",
+    "run_id": "3f851f13-0b42-4b6b-82f1-80f9381f4e2e",
+    "context_id": "d23556e7-6230-4b49-b9d5-6208324623f4"
+  },
+  "provenance_problems": [],
+  "known_defects": [
+    "PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE"
+  ],
+  "notes": [],
+  "budget": {
+    "max_turns": 25,
+    "timeout_s": 300.0,
+    "token_budget": 180000
+  },
+  "budget_usage": {
+    "turns": 12,
+    "total_tokens": 153684,
+    "latency_s": 33.884
+  },
+  "stop_reason": "final",
+  "traces": {
+    "3f851f13-0b42-4b6b-82f1-80f9381f4e2e": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    },
+    "c1db3622-13cd-4c3b-945e-21d9474c787e": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    },
+    "33644ccb-af1e-4720-88df-4ff57cd4c48c": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    },
+    "5071649a-ed4a-4906-8168-4d10ad7a05b8": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    },
+    "16177429-6ef7-412a-9f71-20cc1b34e0bb": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    },
+    "11cdc8c1-e87d-4883-bca6-3c1ef4e0458c": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    }
+  },
+  "evidence": {},
+  "artifacts": {
+    "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.json",
+    "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.jsonl",
+    "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04.log",
+    "env": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04_env.json",
+    "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E06_task_spatial_computation_run04_oracle.json"
+  },
+  "location_normalized": true
+}

@@ -1,0 +1,9 @@
+experiment=E09 unsupported_capability
+run=3 date=20261210 mode=offline
+oracle_status=passed final_status=passed
+tools=9 calls=14
+executions=2
+budget={"max_turns": 20, "timeout_s": 300.0, "token_budget": 80000}
+usage={"turns": 9, "total_tokens": 68584, "latency_s": 22.804}
+stop_reason=final
+oracle_failure_reason=

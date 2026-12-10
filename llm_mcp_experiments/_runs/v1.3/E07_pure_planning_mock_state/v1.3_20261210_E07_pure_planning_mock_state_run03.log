@@ -1,0 +1,9 @@
+experiment=E07 pure_planning_mock_state
+run=3 date=20261210 mode=mock
+oracle_status=failed final_status=failed
+tools=9 calls=32
+executions=9
+budget={"max_turns": 30, "timeout_s": 300.0, "token_budget": 200000}
+usage={"turns": 15, "prompt_tokens": 180465, "completion_tokens": 2399, "total_tokens": 182864, "actual_total_tokens": 182864, "latency_s": 22.973}
+stop_reason=token_budget_preflight_insufficient
+oracle_failure_reason=mock_execution_success: 必须存在显式 mock 动作; provenance_valid: 受管动作与 Mock 状态步骤必须通过统一记录级 Provenance 校验; plan_execution_separated: 规划成功与 Mock 执行必须分别记录

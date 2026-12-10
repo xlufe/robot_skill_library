@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-12-10 12:48:35",
+  "modules": [
+    "tests.unit.test_core",
+    "llm_mcp_experiments.test_v13_oracle",
+    "llm_mcp_experiments.test_v13_provenance",
+    "llm_mcp_experiments.test_v13_budget",
+    "llm_mcp_experiments.test_v13_manifest",
+    "llm_mcp_experiments.test_v13_audit",
+    "llm_mcp_experiments.test_v13_recovery",
+    "llm_mcp_experiments.test_v13_mcp_integration",
+    "llm_mcp_experiments.test_v13_naming_schema",
+    "llm_mcp_experiments.test_v13_runner_deterministic"
+  ],
+  "tests_run": 132,
+  "failures": 3,
+  "errors": 0,
+  "skipped": 0,
+  "overall": "FAIL",
+  "exit_code": 1,
+  "note": "Independent acceptance suite after E07 run03; failures are manifest tests still expecting 32/all-passed archive state."
+}

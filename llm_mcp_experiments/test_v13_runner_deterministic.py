@@ -7,13 +7,16 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import jsonschema
 
-from llm_mcp_experiments.v13.runner import ExperimentRunner
+from llm_mcp_experiments.v13.experiments import get_experiment
+from llm_mcp_experiments.v13.runner import ExperimentRunner, _environment
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = json.loads((PROJECT_ROOT / "llm_mcp_experiments" / "v13" / "schema" /
@@ -116,6 +119,28 @@ class DeterministicRunnerTests(unittest.TestCase):
         self.assertTrue(e08["unrelated_success_does_not_clear_failure"])
         self.assertTrue(e08["post_recovery_oracle_validation"])
         self.assertFalse(e08["false_success"])
+
+    def test_environment_records_credential_status_without_secret(self):
+        for payload in self.payloads.values():
+            environment = payload["environment"]
+            self.assertIn("live_llm_enabled", environment)
+            self.assertIn("credential_loaded", environment)
+            self.assertIn("credential_source", environment)
+            self.assertNotIn("api_key_present", environment)
+            self.assertNotIn("sk-", json.dumps(payload, ensure_ascii=False))
+
+    def test_credential_source_is_recorded_without_secret(self):
+        spec = get_experiment("E04")
+        bridge = SimpleNamespace(server_info={})
+        os.environ["DEEPSEEK_API_KEY"] = "sk-test-secret-value"
+        try:
+            environment = _environment(spec, bridge, credential_loaded=True)
+        finally:
+            os.environ.pop("DEEPSEEK_API_KEY", None)
+        self.assertTrue(environment["credential_loaded"])
+        self.assertEqual(environment["credential_source"], "environment")
+        self.assertNotIn("sk-test-secret-value",
+                         json.dumps(environment, ensure_ascii=False))
 
     def test_traces_are_saved(self):
         for payload in self.payloads.values():

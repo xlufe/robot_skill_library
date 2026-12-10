@@ -1,0 +1,375 @@
+{
+  "schema_version": "1.3",
+  "source_result": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E01_mcp_connectivity_run06.json",
+  "experiment_id": "E01",
+  "experiment_name": "mcp_connectivity",
+  "run_number": 6,
+  "date": "2026-12-10",
+  "oracle_status": "passed",
+  "final_status": "passed",
+  "task_outcome": "success",
+  "agent_declared_status": "planned",
+  "oracle_failure_reason": "",
+  "oracle_checks": [
+    {
+      "name": "initialize",
+      "ok": true,
+      "required": true,
+      "detail": "MCP initialize 信息完整",
+      "expected": "name/version/protocol",
+      "actual": {
+        "name": "Robot Skill Library",
+        "version": "1.26.0",
+        "protocol_version": "2025-11-25",
+        "tools": [
+          {
+            "name": "list_skills",
+            "description": "List registered skills. Filter by domain (English or Chinese) and/or L1, L2, L3.",
+            "input_schema": {
+              "properties": {
+                "domain": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Domain"
+                },
+                "level": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Level"
+                }
+              },
+              "title": "list_skillsArguments",
+              "type": "object"
+            }
+          },
+          {
+            "name": "search_skills",
+            "description": "Rank skills by relevance over skill_id/name/description/tags; filter by category; top_k.\n\n        query 为空时：有 category 则只按 category 过滤（category_only），否则明确报错，\n        不会默认返回全部技能；无匹配时返回空 skills 与 match_mode='no_match'。\n        ",
+            "input_schema": {
+              "properties": {
+                "query": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Query"
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Category"
+                },
+                "top_k": {
+                  "default": 10,
+                  "title": "Top K",
+                  "type": "integer"
+                },
+                "domain": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Domain"
+                }
+              },
+              "title": "search_skillsArguments",
+              "type": "object"
+            }
+          },
+          {
+            "name": "get_skill_metadata",
+            "description": "Read one skill contract. mode='full' (default) or 'compact' (short read).",
+            "input_schema": {
+              "properties": {
+                "skill_id": {
+                  "title": "Skill Id",
+                  "type": "string"
+                },
+                "mode": {
+                  "default": "full",
+                  "title": "Mode",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "skill_id"
+              ],
+              "title": "get_skill_metadataArguments",
+              "type": "object"
+            }
+          },
+          {
+            "name": "create_context",
+            "description": "Allocate isolated working state. Use the returned ID for subsequent calls.",
+            "input_schema": {
+              "properties": {},
+              "title": "create_contextArguments",
+              "type": "object"
+            }
+          },
+          {
+            "name": "close_context",
+            "description": "Mark closed, wait for in-flight runs to finish, then purge run history.",
+            "input_schema": {
+              "properties": {
+                "context_id": {
+                  "title": "Context Id",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "context_id"
+              ],
+              "title": "close_contextArguments",
+              "type": "object"
+            }
+          },
+          {
+            "name": "execute_skill",
+            "description": "Execute one registered skill. Read result.status and task outputs; use run_id to inspect nested calls.\n\n        Same-context runs are serialized by the context's own lock; different\n        contexts execute independently. Each run owns an isolated RunRecorder.\n        ",
+            "input_schema": {
+              "properties": {
+                "skill_id": {
+                  "title": "Skill Id",
+                  "type": "string"
+                },
+                "inputs": {
+                  "additionalProperties": true,
+                  "title": "Inputs",
+                  "type": "object"
+                },
+                "context_id": {
+                  "title": "Context Id",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "skill_id",
+                "inputs",
+                "context_id"
+              ],
+              "title": "execute_skillArguments",
+              "type": "object"
+            }
+          },
+          {
+            "name": "get_robot_state",
+            "description": "Read observed robot state, including pose, gripper and capabilities; unavailable without evidence.",
+            "input_schema": {
+              "properties": {
+                "context_id": {
+                  "title": "Context Id",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "context_id"
+              ],
+              "title": "get_robot_stateArguments",
+              "type": "object"
+            }
+          },
+          {
+            "name": "get_world_state",
+            "description": "Read observed world objects and their frame, size, pose, source and observation timestamp.",
+            "input_schema": {
+              "properties": {
+                "context_id": {
+                  "title": "Context Id",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "context_id"
+              ],
+              "title": "get_world_stateArguments",
+              "type": "object"
+            }
+          },
+          {
+            "name": "get_execution_trace",
+            "description": "Return snapshots of each actual executor call in start order, with parent indexes and provenance.",
+            "input_schema": {
+              "properties": {
+                "run_id": {
+                  "title": "Run Id",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "run_id"
+              ],
+              "title": "get_execution_traceArguments",
+              "type": "object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "tool_discovery_9",
+      "ok": true,
+      "required": true,
+      "detail": "发现 9 个工具",
+      "expected": [
+        "list_skills",
+        "search_skills",
+        "get_skill_metadata",
+        "create_context",
+        "close_context",
+        "execute_skill",
+        "get_robot_state",
+        "get_world_state",
+        "get_execution_trace"
+      ],
+      "actual": [
+        "list_skills",
+        "search_skills",
+        "get_skill_metadata",
+        "create_context",
+        "close_context",
+        "execute_skill",
+        "get_robot_state",
+        "get_world_state",
+        "get_execution_trace"
+      ]
+    },
+    {
+      "name": "llm_tool_calls_required",
+      "ok": true,
+      "required": true,
+      "detail": "required tools called",
+      "expected": [
+        "search_skills",
+        "get_skill_metadata",
+        "create_context",
+        "execute_skill",
+        "get_execution_trace",
+        "close_context"
+      ],
+      "actual": [
+        "search_skills",
+        "list_skills",
+        "get_skill_metadata",
+        "create_context",
+        "execute_skill",
+        "get_execution_trace",
+        "close_context"
+      ]
+    },
+    {
+      "name": "call_origin_and_id",
+      "ok": true,
+      "required": true,
+      "detail": "所有关键调用必须来自 LLM 且带 tool_call_id",
+      "expected": null,
+      "actual": []
+    },
+    {
+      "name": "normalize_numeric",
+      "ok": true,
+      "required": true,
+      "detail": "独立复算 norm=5.000000, unit=[0.6, 0.8, 0.0]",
+      "expected": [
+        0.6,
+        0.8,
+        0.0
+      ],
+      "actual": {
+        "unit_vector": [
+          0.6,
+          0.8,
+          0.0
+        ],
+        "norm": 5.0
+      }
+    },
+    {
+      "name": "execution_trace",
+      "ok": true,
+      "required": true,
+      "detail": "execute run_id 必须能读取 Trace",
+      "expected": [
+        "6b6aa5dd-a010-4e76-9527-19e3bbca9fec"
+      ],
+      "actual": [
+        "6b6aa5dd-a010-4e76-9527-19e3bbca9fec"
+      ]
+    },
+    {
+      "name": "no_secret",
+      "ok": true,
+      "required": true,
+      "detail": "记录中不得包含 API Key",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "time_budget",
+      "ok": true,
+      "required": true,
+      "detail": "elapsed=16.517s, limit=300.0s",
+      "expected": 300.0,
+      "actual": 16.517
+    },
+    {
+      "name": "token_budget",
+      "ok": true,
+      "required": true,
+      "detail": "tokens=44705, limit=80000",
+      "expected": 80000,
+      "actual": 44705
+    },
+    {
+      "name": "turns_budget",
+      "ok": true,
+      "required": true,
+      "detail": "turns=7, limit=20",
+      "expected": 20,
+      "actual": 7
+    }
+  ],
+  "provenance_problems": [],
+  "independent_recheck": {
+    "recheck_date": "2026-12-10",
+    "llm_mcp_tool_calls": 7,
+    "token_usage": {
+      "prompt_tokens": 43604,
+      "completion_tokens": 1101,
+      "total_tokens": 44705
+    },
+    "all_required_checks_ok": true,
+    "derived_from": "source_result.oracle_checks (no fabrication)"
+  }
+}

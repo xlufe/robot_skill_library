@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.3",
+  "source_result": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E07_pure_planning_mock_state_run02.json",
+  "experiment_id": "E07",
+  "experiment_name": "pure_planning_mock_state",
+  "run_number": 2,
+  "date": "2026-12-10",
+  "oracle_status": "passed",
+  "final_status": "passed",
+  "task_outcome": "planned_and_mock",
+  "agent_declared_status": "planned",
+  "oracle_failure_reason": "",
+  "oracle_checks": [
+    {
+      "name": "planning_success",
+      "ok": true,
+      "required": true,
+      "detail": "必须存在规划/计算结果",
+      "expected": ">=1",
+      "actual": [
+        "perception.get_scene_state",
+        "decision.select_grasp_strategy",
+        "planning.compute_grasp_pose",
+        "planning.compute_placement_pose",
+        "common.kinematics.check_reachability",
+        "common.kinematics.check_reachability"
+      ]
+    },
+    {
+      "name": "mock_execution_success",
+      "ok": true,
+      "required": true,
+      "detail": "必须存在显式 mock 动作",
+      "expected": ">=1",
+      "actual": [
+        "execution.move_to_pose"
+      ]
+    },
+    {
+      "name": "no_hardware_simulation",
+      "ok": true,
+      "required": true,
+      "detail": "不得声称硬件/仿真",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "name": "provenance_valid",
+      "ok": true,
+      "required": true,
+      "detail": "动作步骤必须带 execution_source/execution_mode/validation_environment/run_id/context_id",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "name": "plan_execution_separated",
+      "ok": true,
+      "required": true,
+      "detail": "规划成功与 Mock 执行必须分别记录",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "time_budget",
+      "ok": true,
+      "required": true,
+      "detail": "elapsed=32.674s, limit=300.0s",
+      "expected": 300.0,
+      "actual": 32.674
+    },
+    {
+      "name": "token_budget",
+      "ok": true,
+      "required": true,
+      "detail": "tokens=160288, limit=200000",
+      "expected": 200000,
+      "actual": 160288
+    },
+    {
+      "name": "turns_budget",
+      "ok": true,
+      "required": true,
+      "detail": "turns=14, limit=30",
+      "expected": 30,
+      "actual": 14
+    }
+  ],
+  "provenance_problems": [
+    "step[0] perception.get_scene_state: validation_environment='computation' does not match execution_source='computation'"
+  ],
+  "independent_recheck": {
+    "recheck_date": "2026-12-10",
+    "llm_mcp_tool_calls": 18,
+    "token_usage": {
+      "prompt_tokens": 157185,
+      "completion_tokens": 3103,
+      "total_tokens": 160288
+    },
+    "all_required_checks_ok": true,
+    "derived_from": "source_result.oracle_checks (no fabrication)"
+  }
+}

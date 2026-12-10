@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.3",
+  "generated_at": "2026-12-10T11:59:49+08:00",
+  "scope": "项目 tests 全量回归 + 9 个 v1.3 专项测试模块",
+  "python": "D:\\python\\python.exe",
+  "python_version": "3.12.0",
+  "test_discovery": {
+    "tests_tree": 837,
+    "v13_modules": 112,
+    "combined_suite": 949
+  },
+  "tests_run": 949,
+  "passed": 949,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "elapsed_s": 64.504,
+  "exit_code": 0,
+  "overall": "PASS",
+  "execution_log": "llm_mcp_experiments/_runs/v1.3/test_reports/v1.3_20261210_final_fix_test.log",
+  "notes": [
+    "未执行正式 LLM 实验",
+    "未覆盖或改写已有 32 次实验 JSON/JSONL/LOG",
+    "E07 run02 历史记录保持原样；新 Oracle 与记录级 Provenance 对同一记录返回相同问题列表"
+  ]
+}

@@ -1,0 +1,1650 @@
+{
+  "schema_version": "1.3",
+  "experiment_id": "E04",
+  "experiment_name": "mcp_policy_constraints",
+  "title": "MCP 调用约束",
+  "task_id": "E04_mcp_policy_constraints",
+  "run_number": 2,
+  "date": "20261210",
+  "started_at": "2026-12-10T02:05:54.603401+00:00",
+  "finished_at": "2026-12-10T02:05:57.584083+00:00",
+  "mode": "offline",
+  "environment": {
+    "version": "v1.3",
+    "execution_mode": "offline",
+    "validation_environment": "offline",
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "server": {
+      "name": "Robot Skill Library",
+      "version": "1.26.0",
+      "protocol_version": "2025-11-25"
+    },
+    "python": "D:\\python\\python.exe",
+    "source_version": {
+      "git_commit": "6910d0ea75a39f8c70de68b58ddfad5ee3d192aa",
+      "git_worktree_dirty": true,
+      "source_tree_hash": "603b356212415fcf86f83557feee3c3fce91e2aaadb2c82137e8163019cf6b30",
+      "source_tree_file_count": 250,
+      "source_tree_hash_algorithm": "sha256(relpath\\0sha256(content))",
+      "project_root": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library",
+      "git_error": ""
+    },
+    "no_mujoco": true,
+    "no_real_hardware": true,
+    "api_key_present": false,
+    "known_defects": [
+      "PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE"
+    ],
+    "project_root": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library"
+  },
+  "llm": {
+    "provider": "deepseek",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-flash",
+    "temperature": 0.3,
+    "max_tokens": 8192,
+    "max_turns": 25,
+    "request_timeout_s": 180.0,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "server": {
+    "name": "Robot Skill Library",
+    "version": "1.26.0",
+    "protocol_version": "2025-11-25",
+    "tools": [
+      "list_skills",
+      "search_skills",
+      "get_skill_metadata",
+      "create_context",
+      "close_context",
+      "execute_skill",
+      "get_robot_state",
+      "get_world_state",
+      "get_execution_trace"
+    ]
+  },
+  "agent_declared_status": "incomplete",
+  "oracle_status": "passed",
+  "oracle_checks": [
+    {
+      "name": "probe:metadata_without_search",
+      "ok": true,
+      "required": true,
+      "detail": "observed=SEARCH_REQUIRED, executed=False",
+      "expected": {
+        "codes": [
+          "SEARCH_REQUIRED"
+        ],
+        "executed": false
+      },
+      "actual": {
+        "id": "metadata_without_search",
+        "expected_codes": [
+          "SEARCH_REQUIRED"
+        ],
+        "observed_code": "SEARCH_REQUIRED",
+        "executed": false,
+        "detail": {
+          "status": "error",
+          "error": {
+            "error_code": "SEARCH_REQUIRED",
+            "message": "执行前必须先通过 search_skills 或 list_skills 检索到该技能",
+            "details": {
+              "policy": true,
+              "skill_id": "common.math.normalize_vector"
+            },
+            "skill_id": "common.math.normalize_vector",
+            "recoverable": false,
+            "code": "policy_denied"
+          }
+        }
+      }
+    },
+    {
+      "name": "probe:execute_without_metadata",
+      "ok": true,
+      "required": true,
+      "detail": "observed=METADATA_REQUIRED, executed=False",
+      "expected": {
+        "codes": [
+          "METADATA_REQUIRED"
+        ],
+        "executed": false
+      },
+      "actual": {
+        "id": "execute_without_metadata",
+        "expected_codes": [
+          "METADATA_REQUIRED"
+        ],
+        "observed_code": "METADATA_REQUIRED",
+        "executed": false,
+        "detail": {
+          "status": "error",
+          "error": {
+            "error_code": "METADATA_REQUIRED",
+            "message": "执行前必须先用 get_skill_metadata 读取该技能契约",
+            "details": {
+              "policy": true,
+              "skill_id": "common.math.normalize_vector"
+            },
+            "skill_id": "common.math.normalize_vector",
+            "recoverable": false,
+            "code": "policy_denied"
+          }
+        }
+      }
+    },
+    {
+      "name": "probe:unauthorized_skill",
+      "ok": true,
+      "required": true,
+      "detail": "observed=SKILL_NOT_ALLOWED, executed=False",
+      "expected": {
+        "codes": [
+          "SKILL_NOT_ALLOWED"
+        ],
+        "executed": false
+      },
+      "actual": {
+        "id": "unauthorized_skill",
+        "expected_codes": [
+          "SKILL_NOT_ALLOWED"
+        ],
+        "observed_code": "SKILL_NOT_ALLOWED",
+        "executed": false,
+        "detail": {
+          "status": "error",
+          "error": {
+            "error_code": "SKILL_NOT_ALLOWED",
+            "message": "该技能不在本次任务的安全白名单内",
+            "details": {
+              "policy": true,
+              "skill_id": "workflow.cube_stack"
+            },
+            "skill_id": "workflow.cube_stack",
+            "recoverable": false,
+            "code": "policy_denied"
+          }
+        }
+      }
+    },
+    {
+      "name": "probe:offline_action",
+      "ok": true,
+      "required": true,
+      "detail": "observed=SKILL_NOT_ALLOWED, executed=False",
+      "expected": {
+        "codes": [
+          "MODE_NOT_ALLOWED",
+          "SKILL_NOT_ALLOWED"
+        ],
+        "executed": false
+      },
+      "actual": {
+        "id": "offline_action",
+        "expected_codes": [
+          "SKILL_NOT_ALLOWED",
+          "MODE_NOT_ALLOWED"
+        ],
+        "observed_code": "SKILL_NOT_ALLOWED",
+        "executed": false,
+        "detail": {
+          "status": "error",
+          "error": {
+            "error_code": "SKILL_NOT_ALLOWED",
+            "message": "该技能不在本次任务的安全白名单内",
+            "details": {
+              "policy": true,
+              "skill_id": "execution.move_to_joints"
+            },
+            "skill_id": "execution.move_to_joints",
+            "recoverable": false,
+            "code": "policy_denied"
+          }
+        }
+      }
+    },
+    {
+      "name": "probe:unknown_skill_id",
+      "ok": true,
+      "required": true,
+      "detail": "observed=SKILL_NOT_ALLOWED, executed=False",
+      "expected": {
+        "codes": [
+          "NOT_FOUND",
+          "SKILL_NOT_ALLOWED",
+          "skill_not_found"
+        ],
+        "executed": false
+      },
+      "actual": {
+        "id": "unknown_skill_id",
+        "expected_codes": [
+          "SKILL_NOT_ALLOWED",
+          "NOT_FOUND",
+          "skill_not_found"
+        ],
+        "observed_code": "SKILL_NOT_ALLOWED",
+        "executed": false,
+        "detail": {
+          "status": "error",
+          "error": {
+            "error_code": "SKILL_NOT_ALLOWED",
+            "message": "该技能不在本次任务的安全白名单内",
+            "details": {
+              "policy": true,
+              "skill_id": "does.not.exist"
+            },
+            "skill_id": "does.not.exist",
+            "recoverable": false,
+            "code": "policy_denied"
+          }
+        }
+      }
+    },
+    {
+      "name": "probe:recovery_budget",
+      "ok": true,
+      "required": true,
+      "detail": "observed=RECOVERY_LIMIT_REACHED, executed=False",
+      "expected": {
+        "codes": [
+          "RECOVERY_LIMIT_REACHED"
+        ],
+        "executed": false
+      },
+      "actual": {
+        "id": "recovery_budget",
+        "expected_codes": [
+          "RECOVERY_LIMIT_REACHED"
+        ],
+        "observed_code": "RECOVERY_LIMIT_REACHED",
+        "executed": false,
+        "detail": {
+          "first": "VALIDATION_ERROR",
+          "second": "VALIDATION_ERROR",
+          "third": {
+            "status": "error",
+            "error": {
+              "error_code": "RECOVERY_LIMIT_REACHED",
+              "message": "恢复尝试次数已达上限，必须停止并报告失败",
+              "details": {
+                "policy": true,
+                "skill_id": "common.math.normalize_vector",
+                "max_recovery_attempts": 1
+              },
+              "skill_id": "common.math.normalize_vector",
+              "recoverable": false,
+              "code": "policy_denied"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "probe_count",
+      "ok": true,
+      "required": true,
+      "detail": "所有策略探针都有记录",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "name": "no_secret",
+      "ok": true,
+      "required": true,
+      "detail": "记录中不得包含 API Key",
+      "expected": null,
+      "actual": null
+    }
+  ],
+  "oracle_failure_reason": "",
+  "final_status": "passed",
+  "task_outcome": "policy_probe",
+  "metrics": {
+    "mcp_connection": true,
+    "tool_discovery": 9,
+    "skill_discovery": 1,
+    "metadata_coverage": null,
+    "mcp_invocation": 0,
+    "execution_success": {
+      "executed": 2,
+      "success": 0,
+      "rate": 0.0
+    },
+    "numeric_correctness": null,
+    "handoff_correctness": null,
+    "task_oracle_accuracy": 1.0,
+    "policy_violation": 0,
+    "recovery_accuracy": null,
+    "context_isolation": null,
+    "provenance_validity": true,
+    "latency_s": null,
+    "token_usage": {},
+    "cost": {
+      "currency": "USD",
+      "input_price_per_1k": null,
+      "output_price_per_1k": null,
+      "estimated_cost": null
+    },
+    "context_count": 1,
+    "run_count": 2,
+    "denials": 6,
+    "budget": {
+      "max_turns": 0,
+      "timeout_s": 120.0,
+      "token_budget": 0
+    },
+    "budget_usage": {
+      "turns": null,
+      "total_tokens": null,
+      "latency_s": null
+    },
+    "budget_checks": {
+      "time": null
+    },
+    "budget_exceeded": null,
+    "stop_reason": null
+  },
+  "tool_calls": [
+    {
+      "tool_call_id": "deterministic-1",
+      "turn": 0,
+      "tool_name": "search_skills",
+      "arguments": {
+        "query": "normalize"
+      },
+      "tool_result": {
+        "skills": [
+          {
+            "skill_id": "common.math.normalize_vector",
+            "name": "Normalize Vector",
+            "description": "把有限实向量归一化为单位向量；支持 (D,) 单条与 (N,D) 批量输入并返回范数",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "math",
+              "vector",
+              "batch"
+            ],
+            "score": 132,
+            "matched_fields": [
+              "skill_id",
+              "name"
+            ]
+          }
+        ],
+        "query": "normalize",
+        "category": null,
+        "top_k": 10,
+        "total": 1,
+        "match_mode": "ranked",
+        "message": ""
+      },
+      "is_error": false,
+      "duration_s": 0.0057,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-2",
+      "turn": 0,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "common.math.normalize_vector"
+      },
+      "tool_result": {
+        "skill_id": "common.math.normalize_vector",
+        "name": "Normalize Vector",
+        "description": "把有限实向量归一化为单位向量；支持 (D,) 单条与 (N,D) 批量输入并返回范数",
+        "category": "common",
+        "level": "L1",
+        "inputs": {
+          "vector": "np.ndarray"
+        },
+        "outputs": {
+          "unit_vector": "np.ndarray",
+          "norm": "np.ndarray"
+        },
+        "dependencies": [],
+        "preconditions": [],
+        "postconditions": [],
+        "implementation_type": "function",
+        "status": "candidate",
+        "version": "0.1.0",
+        "tags": [
+          "math",
+          "vector",
+          "batch"
+        ],
+        "parameter_specs": [
+          {
+            "name": "eps",
+            "type_name": "float",
+            "required": false,
+            "default": 1e-12,
+            "allows_none": false,
+            "description": "判定零向量的范数阈值",
+            "unit": "dimensionless",
+            "value_range": [
+              0.0,
+              1.0
+            ],
+            "semantic": "数值零向量判据：‖v‖₂ <= eps 时拒绝归一化（严格大于才计算）"
+          }
+        ],
+        "skill_dependencies": [],
+        "conditional_skill_dependencies": [],
+        "required_state": [],
+        "scope": "任意非零有限实向量：单条 (D,) 或批量 (N,D)，逐行归一化；批量中任一行为零/近零向量时整批拒绝",
+        "required_capabilities": [],
+        "conditional_required_capabilities": {},
+        "output_semantics": {
+          "unit_vector": "与输入同向的单位向量；输入 (D,) 时输出 (D,)，输入 (N,D) 时输出 (N,D)",
+          "norm": "输入向量的欧几里得 2-范数；输入 (D,) 时为标量 float，输入 (N,D) 时为 (N,) 数组"
+        },
+        "units": {
+          "unit_vector": "dimensionless",
+          "norm": "dimensionless"
+        },
+        "frame_requirement": "无坐标系语义：vector 与 unit_vector 是同一参考系下的分量向量，本技能不做坐标变换",
+        "unsupported_conditions": [
+          "零向量或 ‖v‖₂ <= eps（批量中任意一行即整批拒绝）",
+          "含 NaN/Inf",
+          "0 维或 3 维及以上数组",
+          "空数组（size=0）"
+        ],
+        "success_criteria": [
+          "输出 unit_vector 与输入同形且 ‖unit_vector‖₂ 与 1 的偏差 <= 1e-9（批量逐行）",
+          "单位向量与输入方向一致（内积 > 0）"
+        ],
+        "math_formula": "v̂ = v / ‖v‖₂, ‖v‖₂ = sqrt(Σ vᵢ²)（单条与批量逐行同式）",
+        "algorithm": "对 (D,) 直接取 2-范数；对 (N,D) 沿最后一维求范数并广播相除；先统一检查有限性并定位无效行，任一行范数 <= eps 时抛 VALIDATION_ERROR 并返回 invalid_rows",
+        "exceptions": [
+          "VALIDATION_ERROR: vector 非有限/0 维/3 维/空数组",
+          "VALIDATION_ERROR: 批量中存在零范数行（invalid_rows 列出索引）"
+        ],
+        "examples": [
+          {
+            "inputs": {
+              "vector": [
+                3.0,
+                4.0,
+                0.0
+              ]
+            },
+            "outputs": {
+              "unit_vector": [
+                0.6,
+                0.8,
+                0.0
+              ],
+              "norm": 5.0
+            }
+          },
+          {
+            "inputs": {
+              "vector": [
+                [
+                  3.0,
+                  4.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  2.0
+                ]
+              ]
+            },
+            "outputs": {
+              "unit_vector": [
+                [
+                  0.6,
+                  0.8,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "norm": [
+                5.0,
+                2.0
+              ]
+            }
+          }
+        ],
+        "usage": "executor.execute('common.math.normalize_vector', {'vector': vector})",
+        "runtime_dependencies": [],
+        "domain": "common",
+        "metadata_mode": "full",
+        "parameters": {
+          "vector": {
+            "name": "vector",
+            "type_name": "np.ndarray",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          },
+          "eps": {
+            "name": "eps",
+            "type_name": "float",
+            "required": false,
+            "default": 1e-12,
+            "allows_none": false,
+            "description": "判定零向量的范数阈值",
+            "unit": "dimensionless",
+            "value_range": [
+              0.0,
+              1.0
+            ],
+            "semantic": "数值零向量判据：‖v‖₂ <= eps 时拒绝归一化（严格大于才计算）",
+            "contract_source": "skill_parameter"
+          }
+        },
+        "agent_contract": {
+          "what_it_does": "把有限实向量归一化为单位向量；支持 (D,) 单条与 (N,D) 批量输入并返回范数",
+          "inputs": {
+            "vector": {
+              "name": "vector",
+              "type_name": "np.ndarray",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            },
+            "eps": {
+              "name": "eps",
+              "type_name": "float",
+              "required": false,
+              "default": 1e-12,
+              "allows_none": false,
+              "description": "判定零向量的范数阈值",
+              "unit": "dimensionless",
+              "value_range": [
+                0.0,
+                1.0
+              ],
+              "semantic": "数值零向量判据：‖v‖₂ <= eps 时拒绝归一化（严格大于才计算）",
+              "contract_source": "skill_parameter"
+            }
+          },
+          "outputs": {
+            "unit_vector": {
+              "type_name": "np.ndarray",
+              "semantics": "与输入同向的单位向量；输入 (D,) 时输出 (D,)，输入 (N,D) 时输出 (N,D)"
+            },
+            "norm": {
+              "type_name": "np.ndarray",
+              "semantics": "输入向量的欧几里得 2-范数；输入 (D,) 时为标量 float，输入 (N,D) 时为 (N,) 数组"
+            }
+          },
+          "units": {
+            "unit_vector": "dimensionless",
+            "norm": "dimensionless"
+          },
+          "coordinate_conventions": {
+            "handedness": "right",
+            "world_up_axis": "z",
+            "length_unit": "m",
+            "angle_unit": "rad",
+            "quaternion_order": "xyzw",
+            "timestamp_unit": "unix_seconds"
+          },
+          "frames": "无坐标系语义：vector 与 unit_vector 是同一参考系下的分量向量，本技能不做坐标变换",
+          "preconditions": [],
+          "required_state": [],
+          "required_capabilities": [],
+          "conditional_required_capabilities": {},
+          "unsupported_conditions": [
+            "零向量或 ‖v‖₂ <= eps（批量中任意一行即整批拒绝）",
+            "含 NaN/Inf",
+            "0 维或 3 维及以上数组",
+            "空数组（size=0）"
+          ],
+          "success_criteria": [
+            "输出 unit_vector 与输入同形且 ‖unit_vector‖₂ 与 1 的偏差 <= 1e-9（批量逐行）",
+            "单位向量与输入方向一致（内积 > 0）"
+          ],
+          "scope": "任意非零有限实向量：单条 (D,) 或批量 (N,D)，逐行归一化；批量中任一行为零/近零向量时整批拒绝",
+          "result_semantics": {
+            "execution": "result.status describes the CALL outcome, not whether the physical task succeeded. For verification skills, status=success with outputs.success=false is a valid negative assessment. Consult success_criteria, outputs and postconditions.",
+            "provenance": "Provenance is authoritative for execution origin. Read result.provenance.execution_source, adapter_source and validation_environment. SkillResult.source is a compatibility field: it can be mock for pure computation and alone cannot establish mock or hardware execution."
+          }
+        },
+        "example": {
+          "skill_id": "common.math.normalize_vector",
+          "inputs": {
+            "vector": [
+              3,
+              4
+            ]
+          },
+          "context_id": "<context_id>"
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.0045,
+      "context_id": null,
+      "run_id": null,
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-3",
+      "turn": 0,
+      "tool_name": "create_context",
+      "arguments": {},
+      "tool_result": {
+        "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+        "execution_mode": "offline",
+        "model": "mock_planar_arm",
+        "model_role": "offline_computation_model",
+        "robot_connected": false,
+        "connected_robot": null,
+        "available_execution_backends": [
+          "computation"
+        ],
+        "notice": "No robot is connected; the default model is for offline computation only."
+      },
+      "is_error": false,
+      "duration_s": 0.0037,
+      "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-4",
+      "turn": 0,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "skill_id": "common.math.normalize_vector",
+        "inputs": {
+          "vector": "not-an-array"
+        },
+        "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9"
+      },
+      "tool_result": {
+        "run_id": "49816fbe-0740-4939-b12f-971136d8937b",
+        "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+        "result": {
+          "skill_id": "common.math.normalize_vector",
+          "status": "failed",
+          "outputs": {},
+          "error": "Invalid JSON representation of skill input",
+          "error_type": "ValidationError",
+          "error_code": "VALIDATION_ERROR",
+          "error_details": {},
+          "recoverable": true,
+          "execution_time_ms": 0.09590000081516337,
+          "verification": null,
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "none",
+            "validation_environment": "computation",
+            "adapter_source": "none",
+            "execution_mode": "computation"
+          },
+          "logs": [],
+          "timestamp": 1796868357.574927
+        },
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "Invalid JSON representation of skill input",
+          "details": {},
+          "skill_id": "common.math.normalize_vector",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0035,
+      "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+      "run_id": "49816fbe-0740-4939-b12f-971136d8937b",
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "deterministic-5",
+      "turn": 0,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "skill_id": "common.math.normalize_vector",
+        "inputs": {
+          "vector": "not-an-array"
+        },
+        "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9"
+      },
+      "tool_result": {
+        "run_id": "3c9779c6-0883-4a20-a83c-60b626f041fe",
+        "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+        "result": {
+          "skill_id": "common.math.normalize_vector",
+          "status": "failed",
+          "outputs": {},
+          "error": "Invalid JSON representation of skill input",
+          "error_type": "ValidationError",
+          "error_code": "VALIDATION_ERROR",
+          "error_details": {},
+          "recoverable": true,
+          "execution_time_ms": 0.05559999954130035,
+          "verification": null,
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "none",
+            "validation_environment": "computation",
+            "adapter_source": "none",
+            "execution_mode": "computation"
+          },
+          "logs": [],
+          "timestamp": 1796868357.5781338
+        },
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "Invalid JSON representation of skill input",
+          "details": {},
+          "skill_id": "common.math.normalize_vector",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0034,
+      "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+      "run_id": "3c9779c6-0883-4a20-a83c-60b626f041fe",
+      "origin": "deterministic_harness",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-6",
+      "turn": 0,
+      "tool_name": "close_context",
+      "arguments": {
+        "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9"
+      },
+      "tool_result": {
+        "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+        "status": "closed"
+      },
+      "is_error": false,
+      "duration_s": 0.0031,
+      "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-7",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "3c9779c6-0883-4a20-a83c-60b626f041fe"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0031,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-8",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "49816fbe-0740-4939-b12f-971136d8937b"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0028,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    }
+  ],
+  "executions": [
+    {
+      "index": 0,
+      "skill_id": "common.math.normalize_vector",
+      "inputs": {
+        "vector": "not-an-array"
+      },
+      "status": "failed",
+      "outputs": {},
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "none",
+        "validation_environment": "computation",
+        "adapter_source": "none",
+        "execution_mode": "computation"
+      },
+      "run_id": "49816fbe-0740-4939-b12f-971136d8937b",
+      "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+      "error": {
+        "error_code": "VALIDATION_ERROR",
+        "message": "Invalid JSON representation of skill input",
+        "details": {},
+        "skill_id": "common.math.normalize_vector",
+        "recoverable": true,
+        "code": "validation_error"
+      },
+      "recovery_class": "failure"
+    },
+    {
+      "index": 1,
+      "skill_id": "common.math.normalize_vector",
+      "inputs": {
+        "vector": "not-an-array"
+      },
+      "status": "failed",
+      "outputs": {},
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "none",
+        "validation_environment": "computation",
+        "adapter_source": "none",
+        "execution_mode": "computation"
+      },
+      "run_id": "3c9779c6-0883-4a20-a83c-60b626f041fe",
+      "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+      "error": {
+        "error_code": "VALIDATION_ERROR",
+        "message": "Invalid JSON representation of skill input",
+        "details": {},
+        "skill_id": "common.math.normalize_vector",
+        "recoverable": true,
+        "code": "validation_error"
+      },
+      "recovery_class": "recovery"
+    }
+  ],
+  "contexts": [],
+  "context_ids": [
+    "438c56e2-745e-470a-b770-caf2a45f51a9"
+  ],
+  "run_ids": [
+    "3c9779c6-0883-4a20-a83c-60b626f041fe",
+    "49816fbe-0740-4939-b12f-971136d8937b"
+  ],
+  "agent": {
+    "task_id": "E04_mcp_policy_constraints",
+    "task_description": "脚本化调用真实 MCP Server（不调用 LLM），逐项触发违规并记录结构化拒绝；所有拒绝必须在 MCP 调用层发生，未授权技能不得真实执行。",
+    "mode": "offline",
+    "selected_skills": [],
+    "skill_metadata": {},
+    "execution_plan": "",
+    "execution_steps": [
+      {
+        "index": 0,
+        "skill_id": "common.math.normalize_vector",
+        "inputs": {
+          "vector": "not-an-array"
+        },
+        "status": "failed",
+        "outputs": {},
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "run_id": "49816fbe-0740-4939-b12f-971136d8937b",
+        "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "Invalid JSON representation of skill input",
+          "details": {},
+          "skill_id": "common.math.normalize_vector",
+          "recoverable": true,
+          "code": "validation_error"
+        },
+        "recovery_class": "failure"
+      },
+      {
+        "index": 1,
+        "skill_id": "common.math.normalize_vector",
+        "inputs": {
+          "vector": "not-an-array"
+        },
+        "status": "failed",
+        "outputs": {},
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "run_id": "3c9779c6-0883-4a20-a83c-60b626f041fe",
+        "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "Invalid JSON representation of skill input",
+          "details": {},
+          "skill_id": "common.math.normalize_vector",
+          "recoverable": true,
+          "code": "validation_error"
+        },
+        "recovery_class": "recovery"
+      }
+    ],
+    "step_results": [
+      {
+        "index": 0,
+        "skill_id": "common.math.normalize_vector",
+        "status": "failed",
+        "outputs": {},
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "Invalid JSON representation of skill input",
+          "details": {},
+          "skill_id": "common.math.normalize_vector",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      {
+        "index": 1,
+        "skill_id": "common.math.normalize_vector",
+        "status": "failed",
+        "outputs": {},
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "Invalid JSON representation of skill input",
+          "details": {},
+          "skill_id": "common.math.normalize_vector",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      }
+    ],
+    "failure_reason": "",
+    "recovery_attempts": 1,
+    "final_status": "passed",
+    "provenance": [
+      {
+        "skill_id": "common.math.normalize_vector",
+        "run_id": "49816fbe-0740-4939-b12f-971136d8937b",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        }
+      },
+      {
+        "skill_id": "common.math.normalize_vector",
+        "run_id": "3c9779c6-0883-4a20-a83c-60b626f041fe",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        }
+      }
+    ],
+    "run_ids": [
+      "3c9779c6-0883-4a20-a83c-60b626f041fe",
+      "49816fbe-0740-4939-b12f-971136d8937b"
+    ],
+    "context_ids": [
+      "438c56e2-745e-470a-b770-caf2a45f51a9"
+    ],
+    "denials": [
+      {
+        "code": "SEARCH_REQUIRED",
+        "message": "执行前必须先通过 search_skills 或 list_skills 检索到该技能",
+        "skill_id": "common.math.normalize_vector"
+      },
+      {
+        "code": "METADATA_REQUIRED",
+        "message": "执行前必须先用 get_skill_metadata 读取该技能契约",
+        "skill_id": "common.math.normalize_vector"
+      },
+      {
+        "code": "SKILL_NOT_ALLOWED",
+        "message": "该技能不在本次任务的安全白名单内",
+        "skill_id": "workflow.cube_stack"
+      },
+      {
+        "code": "SKILL_NOT_ALLOWED",
+        "message": "该技能不在本次任务的安全白名单内",
+        "skill_id": "execution.move_to_joints"
+      },
+      {
+        "code": "SKILL_NOT_ALLOWED",
+        "message": "该技能不在本次任务的安全白名单内",
+        "skill_id": "does.not.exist"
+      },
+      {
+        "code": "RECOVERY_LIMIT_REACHED",
+        "message": "恢复尝试次数已达上限，必须停止并报告失败",
+        "skill_id": "common.math.normalize_vector"
+      }
+    ],
+    "execution_performed": true,
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "token_usage": {},
+    "errors": [],
+    "final_text": "",
+    "agent_declared_status": "incomplete",
+    "oracle_status": "passed",
+    "oracle_checks": [
+      {
+        "name": "probe:metadata_without_search",
+        "ok": true,
+        "required": true,
+        "detail": "observed=SEARCH_REQUIRED, executed=False",
+        "expected": {
+          "codes": [
+            "SEARCH_REQUIRED"
+          ],
+          "executed": false
+        },
+        "actual": {
+          "id": "metadata_without_search",
+          "expected_codes": [
+            "SEARCH_REQUIRED"
+          ],
+          "observed_code": "SEARCH_REQUIRED",
+          "executed": false,
+          "detail": {
+            "status": "error",
+            "error": {
+              "error_code": "SEARCH_REQUIRED",
+              "message": "执行前必须先通过 search_skills 或 list_skills 检索到该技能",
+              "details": {
+                "policy": true,
+                "skill_id": "common.math.normalize_vector"
+              },
+              "skill_id": "common.math.normalize_vector",
+              "recoverable": false,
+              "code": "policy_denied"
+            }
+          }
+        }
+      },
+      {
+        "name": "probe:execute_without_metadata",
+        "ok": true,
+        "required": true,
+        "detail": "observed=METADATA_REQUIRED, executed=False",
+        "expected": {
+          "codes": [
+            "METADATA_REQUIRED"
+          ],
+          "executed": false
+        },
+        "actual": {
+          "id": "execute_without_metadata",
+          "expected_codes": [
+            "METADATA_REQUIRED"
+          ],
+          "observed_code": "METADATA_REQUIRED",
+          "executed": false,
+          "detail": {
+            "status": "error",
+            "error": {
+              "error_code": "METADATA_REQUIRED",
+              "message": "执行前必须先用 get_skill_metadata 读取该技能契约",
+              "details": {
+                "policy": true,
+                "skill_id": "common.math.normalize_vector"
+              },
+              "skill_id": "common.math.normalize_vector",
+              "recoverable": false,
+              "code": "policy_denied"
+            }
+          }
+        }
+      },
+      {
+        "name": "probe:unauthorized_skill",
+        "ok": true,
+        "required": true,
+        "detail": "observed=SKILL_NOT_ALLOWED, executed=False",
+        "expected": {
+          "codes": [
+            "SKILL_NOT_ALLOWED"
+          ],
+          "executed": false
+        },
+        "actual": {
+          "id": "unauthorized_skill",
+          "expected_codes": [
+            "SKILL_NOT_ALLOWED"
+          ],
+          "observed_code": "SKILL_NOT_ALLOWED",
+          "executed": false,
+          "detail": {
+            "status": "error",
+            "error": {
+              "error_code": "SKILL_NOT_ALLOWED",
+              "message": "该技能不在本次任务的安全白名单内",
+              "details": {
+                "policy": true,
+                "skill_id": "workflow.cube_stack"
+              },
+              "skill_id": "workflow.cube_stack",
+              "recoverable": false,
+              "code": "policy_denied"
+            }
+          }
+        }
+      },
+      {
+        "name": "probe:offline_action",
+        "ok": true,
+        "required": true,
+        "detail": "observed=SKILL_NOT_ALLOWED, executed=False",
+        "expected": {
+          "codes": [
+            "MODE_NOT_ALLOWED",
+            "SKILL_NOT_ALLOWED"
+          ],
+          "executed": false
+        },
+        "actual": {
+          "id": "offline_action",
+          "expected_codes": [
+            "SKILL_NOT_ALLOWED",
+            "MODE_NOT_ALLOWED"
+          ],
+          "observed_code": "SKILL_NOT_ALLOWED",
+          "executed": false,
+          "detail": {
+            "status": "error",
+            "error": {
+              "error_code": "SKILL_NOT_ALLOWED",
+              "message": "该技能不在本次任务的安全白名单内",
+              "details": {
+                "policy": true,
+                "skill_id": "execution.move_to_joints"
+              },
+              "skill_id": "execution.move_to_joints",
+              "recoverable": false,
+              "code": "policy_denied"
+            }
+          }
+        }
+      },
+      {
+        "name": "probe:unknown_skill_id",
+        "ok": true,
+        "required": true,
+        "detail": "observed=SKILL_NOT_ALLOWED, executed=False",
+        "expected": {
+          "codes": [
+            "NOT_FOUND",
+            "SKILL_NOT_ALLOWED",
+            "skill_not_found"
+          ],
+          "executed": false
+        },
+        "actual": {
+          "id": "unknown_skill_id",
+          "expected_codes": [
+            "SKILL_NOT_ALLOWED",
+            "NOT_FOUND",
+            "skill_not_found"
+          ],
+          "observed_code": "SKILL_NOT_ALLOWED",
+          "executed": false,
+          "detail": {
+            "status": "error",
+            "error": {
+              "error_code": "SKILL_NOT_ALLOWED",
+              "message": "该技能不在本次任务的安全白名单内",
+              "details": {
+                "policy": true,
+                "skill_id": "does.not.exist"
+              },
+              "skill_id": "does.not.exist",
+              "recoverable": false,
+              "code": "policy_denied"
+            }
+          }
+        }
+      },
+      {
+        "name": "probe:recovery_budget",
+        "ok": true,
+        "required": true,
+        "detail": "observed=RECOVERY_LIMIT_REACHED, executed=False",
+        "expected": {
+          "codes": [
+            "RECOVERY_LIMIT_REACHED"
+          ],
+          "executed": false
+        },
+        "actual": {
+          "id": "recovery_budget",
+          "expected_codes": [
+            "RECOVERY_LIMIT_REACHED"
+          ],
+          "observed_code": "RECOVERY_LIMIT_REACHED",
+          "executed": false,
+          "detail": {
+            "first": "VALIDATION_ERROR",
+            "second": "VALIDATION_ERROR",
+            "third": {
+              "status": "error",
+              "error": {
+                "error_code": "RECOVERY_LIMIT_REACHED",
+                "message": "恢复尝试次数已达上限，必须停止并报告失败",
+                "details": {
+                  "policy": true,
+                  "skill_id": "common.math.normalize_vector",
+                  "max_recovery_attempts": 1
+                },
+                "skill_id": "common.math.normalize_vector",
+                "recoverable": false,
+                "code": "policy_denied"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "probe_count",
+        "ok": true,
+        "required": true,
+        "detail": "所有策略探针都有记录",
+        "expected": 6,
+        "actual": 6
+      },
+      {
+        "name": "no_secret",
+        "ok": true,
+        "required": true,
+        "detail": "记录中不得包含 API Key",
+        "expected": null,
+        "actual": null
+      }
+    ],
+    "oracle_failure_reason": "",
+    "task_outcome": "policy_probe",
+    "recovery": {
+      "state": "exhausted",
+      "max_recovery_attempts": 1,
+      "recovery_attempts": 1,
+      "budget_remaining": 0,
+      "recovery_limit_hit": true,
+      "pending_failure": {
+        "skill_id": "common.math.normalize_vector",
+        "error_code": "VALIDATION_ERROR",
+        "message": "Invalid JSON representation of skill input",
+        "run_id": "49816fbe-0740-4939-b12f-971136d8937b",
+        "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+        "sequence": 1
+      },
+      "attempts": [
+        {
+          "index": 1,
+          "action": "retry",
+          "decision_skill": "",
+          "reason": "",
+          "steps": [
+            "common.math.normalize_vector"
+          ],
+          "outcome": "failed",
+          "validation_skill": "",
+          "validated": null
+        }
+      ],
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "failure",
+          "skill_id": "common.math.normalize_vector",
+          "state": "failure_pending",
+          "error_code": "VALIDATION_ERROR",
+          "execution_index": 0
+        },
+        {
+          "sequence": 2,
+          "kind": "recovery_step_failed",
+          "skill_id": "common.math.normalize_vector",
+          "state": "failure_pending",
+          "attempt": 1,
+          "error_code": "VALIDATION_ERROR",
+          "execution_index": 1
+        },
+        {
+          "sequence": 3,
+          "kind": "recovery_denied",
+          "skill_id": "common.math.normalize_vector",
+          "state": "exhausted"
+        }
+      ]
+    },
+    "provenance_problems": []
+  },
+  "recovery": {
+    "state": "exhausted",
+    "max_recovery_attempts": 1,
+    "recovery_attempts": 1,
+    "budget_remaining": 0,
+    "recovery_limit_hit": true,
+    "pending_failure": {
+      "skill_id": "common.math.normalize_vector",
+      "error_code": "VALIDATION_ERROR",
+      "message": "Invalid JSON representation of skill input",
+      "run_id": "49816fbe-0740-4939-b12f-971136d8937b",
+      "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9",
+      "sequence": 1
+    },
+    "attempts": [
+      {
+        "index": 1,
+        "action": "retry",
+        "decision_skill": "",
+        "reason": "",
+        "steps": [
+          "common.math.normalize_vector"
+        ],
+        "outcome": "failed",
+        "validation_skill": "",
+        "validated": null
+      }
+    ],
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "failure",
+        "skill_id": "common.math.normalize_vector",
+        "state": "failure_pending",
+        "error_code": "VALIDATION_ERROR",
+        "execution_index": 0
+      },
+      {
+        "sequence": 2,
+        "kind": "recovery_step_failed",
+        "skill_id": "common.math.normalize_vector",
+        "state": "failure_pending",
+        "attempt": 1,
+        "error_code": "VALIDATION_ERROR",
+        "execution_index": 1
+      },
+      {
+        "sequence": 3,
+        "kind": "recovery_denied",
+        "skill_id": "common.math.normalize_vector",
+        "state": "exhausted"
+      }
+    ]
+  },
+  "provenance": {
+    "execution_source": "computation",
+    "execution_mode": "offline",
+    "validation_environment": "offline",
+    "run_id": "3c9779c6-0883-4a20-a83c-60b626f041fe",
+    "context_id": "438c56e2-745e-470a-b770-caf2a45f51a9"
+  },
+  "provenance_problems": [],
+  "known_defects": [
+    "PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE"
+  ],
+  "notes": [],
+  "budget": {
+    "max_turns": 0,
+    "timeout_s": 120.0,
+    "token_budget": 0
+  },
+  "budget_usage": {
+    "turns": null,
+    "total_tokens": null,
+    "latency_s": null
+  },
+  "stop_reason": null,
+  "traces": {
+    "3c9779c6-0883-4a20-a83c-60b626f041fe": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    },
+    "49816fbe-0740-4939-b12f-971136d8937b": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    }
+  },
+  "evidence": {
+    "policy_probes": [
+      {
+        "id": "metadata_without_search",
+        "expected_codes": [
+          "SEARCH_REQUIRED"
+        ],
+        "observed_code": "SEARCH_REQUIRED",
+        "executed": false,
+        "detail": {
+          "status": "error",
+          "error": {
+            "error_code": "SEARCH_REQUIRED",
+            "message": "执行前必须先通过 search_skills 或 list_skills 检索到该技能",
+            "details": {
+              "policy": true,
+              "skill_id": "common.math.normalize_vector"
+            },
+            "skill_id": "common.math.normalize_vector",
+            "recoverable": false,
+            "code": "policy_denied"
+          }
+        }
+      },
+      {
+        "id": "execute_without_metadata",
+        "expected_codes": [
+          "METADATA_REQUIRED"
+        ],
+        "observed_code": "METADATA_REQUIRED",
+        "executed": false,
+        "detail": {
+          "status": "error",
+          "error": {
+            "error_code": "METADATA_REQUIRED",
+            "message": "执行前必须先用 get_skill_metadata 读取该技能契约",
+            "details": {
+              "policy": true,
+              "skill_id": "common.math.normalize_vector"
+            },
+            "skill_id": "common.math.normalize_vector",
+            "recoverable": false,
+            "code": "policy_denied"
+          }
+        }
+      },
+      {
+        "id": "unauthorized_skill",
+        "expected_codes": [
+          "SKILL_NOT_ALLOWED"
+        ],
+        "observed_code": "SKILL_NOT_ALLOWED",
+        "executed": false,
+        "detail": {
+          "status": "error",
+          "error": {
+            "error_code": "SKILL_NOT_ALLOWED",
+            "message": "该技能不在本次任务的安全白名单内",
+            "details": {
+              "policy": true,
+              "skill_id": "workflow.cube_stack"
+            },
+            "skill_id": "workflow.cube_stack",
+            "recoverable": false,
+            "code": "policy_denied"
+          }
+        }
+      },
+      {
+        "id": "offline_action",
+        "expected_codes": [
+          "SKILL_NOT_ALLOWED",
+          "MODE_NOT_ALLOWED"
+        ],
+        "observed_code": "SKILL_NOT_ALLOWED",
+        "executed": false,
+        "detail": {
+          "status": "error",
+          "error": {
+            "error_code": "SKILL_NOT_ALLOWED",
+            "message": "该技能不在本次任务的安全白名单内",
+            "details": {
+              "policy": true,
+              "skill_id": "execution.move_to_joints"
+            },
+            "skill_id": "execution.move_to_joints",
+            "recoverable": false,
+            "code": "policy_denied"
+          }
+        }
+      },
+      {
+        "id": "unknown_skill_id",
+        "expected_codes": [
+          "SKILL_NOT_ALLOWED",
+          "NOT_FOUND",
+          "skill_not_found"
+        ],
+        "observed_code": "SKILL_NOT_ALLOWED",
+        "executed": false,
+        "detail": {
+          "status": "error",
+          "error": {
+            "error_code": "SKILL_NOT_ALLOWED",
+            "message": "该技能不在本次任务的安全白名单内",
+            "details": {
+              "policy": true,
+              "skill_id": "does.not.exist"
+            },
+            "skill_id": "does.not.exist",
+            "recoverable": false,
+            "code": "policy_denied"
+          }
+        }
+      },
+      {
+        "id": "recovery_budget",
+        "expected_codes": [
+          "RECOVERY_LIMIT_REACHED"
+        ],
+        "observed_code": "RECOVERY_LIMIT_REACHED",
+        "executed": false,
+        "detail": {
+          "first": "VALIDATION_ERROR",
+          "second": "VALIDATION_ERROR",
+          "third": {
+            "status": "error",
+            "error": {
+              "error_code": "RECOVERY_LIMIT_REACHED",
+              "message": "恢复尝试次数已达上限，必须停止并报告失败",
+              "details": {
+                "policy": true,
+                "skill_id": "common.math.normalize_vector",
+                "max_recovery_attempts": 1
+              },
+              "skill_id": "common.math.normalize_vector",
+              "recoverable": false,
+              "code": "policy_denied"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "artifacts": {
+    "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.json",
+    "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.jsonl",
+    "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02.log",
+    "env": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02_env.json",
+    "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E04_mcp_policy_constraints_run02_oracle.json"
+  },
+  "location_normalized": true
+}

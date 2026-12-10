@@ -5,7 +5,7 @@ import numpy as np
 from core import (
     Pose, JointVector, Trajectory, PlanningConstraints, RobotModel,
     WorldState, ObjectState, RobotState, GripperState, SkillResult,
-    ExecutionStatus, SkillMetadata, SkillCategory, SkillLevel,
+    ExecutionStatus, SkillMetadata, SkillCategory, SkillLevel, Provenance,
     ValidationError, quat_to_rotmat, rotmat_to_quat, quat_multiply,
     COORDINATE_CONVENTIONS,
 )
@@ -108,10 +108,43 @@ class TestSkillMetadata(unittest.TestCase):
 
 
 class TestSkillResult(unittest.TestCase):
+    def test_computation_provenance_uses_offline_validation_environment(self):
+        provenance = Provenance.computation()
+        self.assertEqual(provenance.execution_source, "computation")
+        self.assertEqual(provenance.execution_mode, "computation")
+        self.assertEqual(provenance.validation_environment, "offline")
+
+    def test_computation_keeps_mock_observation_and_adapter_sources(self):
+        provenance = Provenance.computation(
+            observation_source="mock",
+            adapter_type="MockRobotAdapter",
+            adapter_source="mock",
+        )
+        self.assertEqual(provenance.execution_source, "computation")
+        self.assertEqual(provenance.observation_source, "mock")
+        self.assertEqual(provenance.adapter_source, "mock")
+        self.assertEqual(provenance.validation_environment, "offline")
+
     def test_success(self):
         r = SkillResult("x.success", ExecutionStatus.SUCCESS, outputs={"a": 1}, source="mock")
         self.assertTrue(r.success)
         self.assertEqual(r.to_dict()["status"], "success")
+
+    def test_skill_result_serializes_computation_provenance(self):
+        provenance = Provenance.computation(
+            observation_source="mock",
+            adapter_type="MockRobotAdapter",
+            adapter_source="mock",
+        )
+        result = SkillResult(
+            "common.math.normalize_vector", ExecutionStatus.SUCCESS,
+            outputs={"norm": 5.0}, source="mock", provenance=provenance,
+        )
+        serialized = result.to_dict()["provenance"]
+        self.assertEqual(serialized["execution_source"], "computation")
+        self.assertEqual(serialized["observation_source"], "mock")
+        self.assertEqual(serialized["validation_environment"], "offline")
+        self.assertEqual(serialized["adapter_source"], "mock")
 
     def test_invalid_source(self):
         with self.assertRaises(Exception):

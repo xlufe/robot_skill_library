@@ -1,0 +1,1610 @@
+{
+  "schema_version": "1.3",
+  "experiment_id": "E02",
+  "experiment_name": "multi_skill_composition",
+  "title": "真实 LLM 多技能组合",
+  "task_id": "E02_multi_skill_composition",
+  "run_number": 6,
+  "date": "20261210",
+  "started_at": "2026-12-10T02:05:31.991481+00:00",
+  "finished_at": "2026-12-10T02:05:50.611483+00:00",
+  "mode": "offline",
+  "environment": {
+    "version": "v1.3",
+    "execution_mode": "offline",
+    "validation_environment": "offline",
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "server": {
+      "name": "Robot Skill Library",
+      "version": "1.26.0",
+      "protocol_version": "2025-11-25"
+    },
+    "python": "D:\\python\\python.exe",
+    "source_version": {
+      "git_commit": "6910d0ea75a39f8c70de68b58ddfad5ee3d192aa",
+      "git_worktree_dirty": true,
+      "source_tree_hash": "603b356212415fcf86f83557feee3c3fce91e2aaadb2c82137e8163019cf6b30",
+      "source_tree_file_count": 250,
+      "source_tree_hash_algorithm": "sha256(relpath\\0sha256(content))",
+      "project_root": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library",
+      "git_error": ""
+    },
+    "no_mujoco": true,
+    "no_real_hardware": true,
+    "api_key_present": false,
+    "known_defects": [
+      "PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE"
+    ],
+    "project_root": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library"
+  },
+  "llm": {
+    "provider": "deepseek",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-flash",
+    "temperature": 0.3,
+    "max_tokens": 8192,
+    "max_turns": 25,
+    "request_timeout_s": 180.0,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "server": {
+    "name": "Robot Skill Library",
+    "version": "1.26.0",
+    "protocol_version": "2025-11-25",
+    "tools": [
+      "list_skills",
+      "search_skills",
+      "get_skill_metadata",
+      "create_context",
+      "close_context",
+      "execute_skill",
+      "get_robot_state",
+      "get_world_state",
+      "get_execution_trace"
+    ]
+  },
+  "agent_declared_status": "planned",
+  "oracle_status": "passed",
+  "oracle_checks": [
+    {
+      "name": "two_skills_executed",
+      "ok": true,
+      "required": true,
+      "detail": "必须真实执行 normalize_vector 与 transform_points",
+      "expected": [
+        "common.math.normalize_vector",
+        "common.math.transform_points"
+      ],
+      "actual": [
+        "common.math.normalize_vector",
+        "common.math.transform_points"
+      ]
+    },
+    {
+      "name": "both_success",
+      "ok": true,
+      "required": true,
+      "detail": "两个技能都成功",
+      "expected": null,
+      "actual": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "normalize_numeric",
+      "ok": true,
+      "required": true,
+      "detail": "独立复算 norm=5.000000, unit=[0.6, 0.8, 0.0]",
+      "expected": [
+        0.6,
+        0.8,
+        0.0
+      ],
+      "actual": {
+        "unit_vector": [
+          0.6,
+          0.8,
+          0.0
+        ],
+        "norm": 5.0
+      }
+    },
+    {
+      "name": "handoff",
+      "ok": true,
+      "required": true,
+      "detail": "transform_points.points 是否等于 normalize.unit_vector",
+      "expected": [
+        0.6,
+        0.8,
+        0.0
+      ],
+      "actual": {
+        "transform": [
+          [
+            1,
+            0,
+            0,
+            0.1
+          ],
+          [
+            0,
+            1,
+            0,
+            0.2
+          ],
+          [
+            0,
+            0,
+            1,
+            0.3
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "points": [
+          0.6,
+          0.8,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "transform_numeric",
+      "ok": true,
+      "required": true,
+      "detail": "独立逐点复算 R·p+t",
+      "expected": [
+        [
+          0.7,
+          1.0,
+          0.3
+        ]
+      ],
+      "actual": [
+        0.7,
+        1.0,
+        0.3
+      ]
+    },
+    {
+      "name": "no_secret",
+      "ok": true,
+      "required": true,
+      "detail": "记录中不得包含 API Key",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "time_budget",
+      "ok": true,
+      "required": true,
+      "detail": "elapsed=15.998s, limit=300.0s",
+      "expected": 300.0,
+      "actual": 15.998
+    },
+    {
+      "name": "token_budget",
+      "ok": true,
+      "required": true,
+      "detail": "tokens=29924, limit=60000",
+      "expected": 60000,
+      "actual": 29924
+    },
+    {
+      "name": "turns_budget",
+      "ok": true,
+      "required": true,
+      "detail": "turns=7, limit=25",
+      "expected": 25,
+      "actual": 7
+    }
+  ],
+  "oracle_failure_reason": "",
+  "final_status": "passed",
+  "task_outcome": "success",
+  "metrics": {
+    "mcp_connection": true,
+    "tool_discovery": 9,
+    "skill_discovery": 2,
+    "metadata_coverage": 1.0,
+    "mcp_invocation": 8,
+    "execution_success": {
+      "executed": 2,
+      "success": 2,
+      "rate": 1.0
+    },
+    "numeric_correctness": true,
+    "handoff_correctness": true,
+    "task_oracle_accuracy": 1.0,
+    "policy_violation": 0,
+    "recovery_accuracy": null,
+    "context_isolation": null,
+    "provenance_validity": true,
+    "latency_s": 15.998,
+    "token_usage": {
+      "prompt_tokens": 28703,
+      "completion_tokens": 1221,
+      "total_tokens": 29924
+    },
+    "cost": {
+      "currency": "USD",
+      "input_price_per_1k": null,
+      "output_price_per_1k": null,
+      "estimated_cost": null
+    },
+    "context_count": 1,
+    "run_count": 2,
+    "denials": 0,
+    "budget": {
+      "max_turns": 25,
+      "timeout_s": 300.0,
+      "token_budget": 60000
+    },
+    "budget_usage": {
+      "turns": 7,
+      "total_tokens": 29924,
+      "latency_s": 15.998
+    },
+    "budget_checks": {
+      "turns": true,
+      "time": true,
+      "tokens": true
+    },
+    "budget_exceeded": false,
+    "stop_reason": "final"
+  },
+  "tool_calls": [
+    {
+      "tool_call_id": "call_00_wijmzZwO9nSnqiOhUgMo1456",
+      "turn": 1,
+      "tool_name": "search_skills",
+      "arguments": {
+        "query": "normalize vector",
+        "top_k": 10
+      },
+      "tool_result": {
+        "skills": [
+          {
+            "skill_id": "common.math.normalize_vector",
+            "name": "Normalize Vector",
+            "description": "把有限实向量归一化为单位向量；支持 (D,) 单条与 (N,D) 批量输入并返回范数",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "math",
+              "vector",
+              "batch"
+            ],
+            "score": 142,
+            "matched_fields": [
+              "name",
+              "skill_id",
+              "tags"
+            ]
+          }
+        ],
+        "query": "normalize vector",
+        "category": null,
+        "top_k": 10,
+        "total": 1,
+        "match_mode": "ranked",
+        "message": "",
+        "policy": {
+          "allowed_skill_count": 51,
+          "hidden_skill_count": 0,
+          "note": "Only reviewed skills are visible in this task."
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.0065,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_01_ezSbpe4hZxbsdbBxt2Cy5291",
+      "turn": 1,
+      "tool_name": "search_skills",
+      "arguments": {
+        "query": "transform points",
+        "top_k": 10
+      },
+      "tool_result": {
+        "skills": [
+          {
+            "skill_id": "common.math.transform_points",
+            "name": "Transform Points",
+            "description": "用 4x4 齐次变换矩阵把 (3,) 单点或 (N,3) 点集从 source 系变换到 target 系",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "math",
+              "geometry",
+              "batch"
+            ],
+            "score": 134,
+            "matched_fields": [
+              "name",
+              "skill_id"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.coordinate_transform",
+            "name": "Coordinate Transform",
+            "description": "把 source 系中的 3D 点变换到 target 系（T_target_source）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "frame",
+              "transform"
+            ],
+            "score": 34,
+            "matched_fields": [
+              "scope",
+              "skill_id",
+              "name",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.decompose_transform",
+            "name": "Decompose Transform",
+            "description": "分解 SE(3) 齐次变换为平移 t 与单位四元数 q",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "transform",
+              "se3"
+            ],
+            "score": 30,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.pose_to_transform",
+            "name": "Pose To Transform",
+            "description": "把 Pose（position + quaternion (x,y,z,w)）转换为 4x4 SE(3) 齐次变换矩阵",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "transform",
+              "conversion"
+            ],
+            "score": 30,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.transform_compose",
+            "name": "Transform Compose",
+            "description": "链式组合多个 SE(3) 齐次变换：result = T_n @ ... @ T_2 @ T_1",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "transform",
+              "compose",
+              "chain"
+            ],
+            "score": 30,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.transform_inverse",
+            "name": "Transform Inverse",
+            "description": "求 SE(3) 齐次变换矩阵的逆：T⁻¹ = [[Rᵀ, −Rᵀ·t], [0, 1]]",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "transform",
+              "inverse"
+            ],
+            "score": 30,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "common.geometry.transform_to_pose",
+            "name": "Transform To Pose",
+            "description": "把 4x4 SE(3) 齐次变换矩阵转换为 Pose（position + 单位四元数）",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "geometry",
+              "se3",
+              "pose",
+              "transform",
+              "conversion"
+            ],
+            "score": 30,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags"
+            ]
+          },
+          {
+            "skill_id": "common.verification.transform_inverse_consistency",
+            "name": "Transform Inverse Consistency",
+            "description": "验证 SE(3) 齐次变换与其闭式逆的一致性，量化平移/旋转残差",
+            "domain": "common",
+            "level": "L1",
+            "tags": [
+              "verification",
+              "geometry",
+              "se3",
+              "transform",
+              "inverse"
+            ],
+            "score": 30,
+            "matched_fields": [
+              "skill_id",
+              "name",
+              "tags"
+            ]
+          }
+        ],
+        "query": "transform points",
+        "category": null,
+        "top_k": 10,
+        "total": 8,
+        "match_mode": "ranked",
+        "message": "",
+        "policy": {
+          "allowed_skill_count": 51,
+          "hidden_skill_count": 0,
+          "note": "Only reviewed skills are visible in this task."
+        }
+      },
+      "is_error": false,
+      "duration_s": 0.0045,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_KSiWLgQkFqWkdMHHjihD6995",
+      "turn": 2,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "common.math.normalize_vector",
+        "mode": "compact"
+      },
+      "tool_result": {
+        "metadata_mode": "compact",
+        "skill_id": "common.math.normalize_vector",
+        "name": "Normalize Vector",
+        "description": "把有限实向量归一化为单位向量；支持 (D,) 单条与 (N,D) 批量输入并返回范数",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "math",
+          "vector",
+          "batch"
+        ],
+        "inputs": {
+          "vector": {
+            "type_name": "np.ndarray",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "eps": {
+            "type_name": "float",
+            "required": false,
+            "unit": "dimensionless",
+            "default": 1e-12,
+            "value_range": [
+              0.0,
+              1.0
+            ],
+            "semantic": "数值零向量判据：‖v‖₂ <= eps 时拒绝归一化（严格大于才计算）"
+          }
+        },
+        "outputs": {
+          "unit_vector": {
+            "type_name": "np.ndarray",
+            "semantics": "与输入同向的单位向量；输入 (D,) 时输出 (D,)，输入 (N,D) 时输出 (N,D)"
+          },
+          "norm": {
+            "type_name": "np.ndarray",
+            "semantics": "输入向量的欧几里得 2-范数；输入 (D,) 时为标量 float，输入 (N,D) 时为 (N,) 数组"
+          }
+        },
+        "scope": "任意非零有限实向量：单条 (D,) 或批量 (N,D)，逐行归一化；批量中任一行为零/近零向量时整批拒绝",
+        "frames": "无坐标系语义：vector 与 unit_vector 是同一参考系下的分量向量，本技能不做坐标变换",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "零向量或 ‖v‖₂ <= eps（批量中任意一行即整批拒绝）",
+          "含 NaN/Inf",
+          "0 维或 3 维及以上数组",
+          "空数组（size=0）"
+        ],
+        "success_criteria": [
+          "输出 unit_vector 与输入同形且 ‖unit_vector‖₂ 与 1 的偏差 <= 1e-9（批量逐行）",
+          "单位向量与输入方向一致（内积 > 0）"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: vector 非有限/0 维/3 维/空数组",
+          "VALIDATION_ERROR: 批量中存在零范数行（invalid_rows 列出索引）"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "is_error": false,
+      "duration_s": 0.003,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_01_rYmlTE5RYtCAhcZneoyK8135",
+      "turn": 2,
+      "tool_name": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "common.math.transform_points",
+        "mode": "compact"
+      },
+      "tool_result": {
+        "metadata_mode": "compact",
+        "skill_id": "common.math.transform_points",
+        "name": "Transform Points",
+        "description": "用 4x4 齐次变换矩阵把 (3,) 单点或 (N,3) 点集从 source 系变换到 target 系",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "math",
+          "geometry",
+          "batch"
+        ],
+        "inputs": {
+          "transform": {
+            "type_name": "np.ndarray",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "points": {
+            "type_name": "np.ndarray",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "transformed": {
+            "type_name": "np.ndarray",
+            "semantics": "点/点集在 target 系中的坐标：输入 (3,) 时输出 (3,)，输入 (N,3) 时输出 (N,3)，单位 m"
+          }
+        },
+        "scope": "仅支持 SO(3)+平移的刚体变换（SE(3)）；拒绝非齐次/投影/缩放矩阵；支持 (3,) 单点与 (N,3) 点集，N>=1",
+        "frames": "transform 必须是 T_target_source（source→target，等价 ROS 2 TransformStamped：header.frame_id=target、child_frame_id=source）；points 在 source 系，输出在 target 系",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "transform 非 4x4",
+          "最后一行非 [0,0,0,1]",
+          "旋转块非正交或 det != +1",
+          "points 既非 (3,) 也非 (N,3)",
+          "空点集 N=0",
+          "含 NaN/Inf"
+        ],
+        "success_criteria": [
+          "输出形状与输入 points 同秩（单点 (3,)，点集 (N,3)）",
+          "刚体变换保持点间欧氏距离"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: transform 非 SE(3)",
+          "VALIDATION_ERROR: points 形状非法/空/含非有限值"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "is_error": false,
+      "duration_s": 0.0024,
+      "context_id": null,
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_Zjr8gq65HjXtxQsf7Al89556",
+      "turn": 3,
+      "tool_name": "create_context",
+      "arguments": {},
+      "tool_result": {
+        "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+        "execution_mode": "offline",
+        "model": "mock_planar_arm",
+        "model_role": "offline_computation_model",
+        "robot_connected": false,
+        "connected_robot": null,
+        "available_execution_backends": [
+          "computation"
+        ],
+        "notice": "No robot is connected; the default model is for offline computation only."
+      },
+      "is_error": false,
+      "duration_s": 0.0037,
+      "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_u4egfgmxpnHbUVpcMWrN5475",
+      "turn": 4,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "skill_id": "common.math.normalize_vector",
+        "inputs": {
+          "vector": [
+            3,
+            4,
+            0
+          ]
+        },
+        "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b"
+      },
+      "tool_result": {
+        "run_id": "1b1f2216-2fac-491b-bccb-e968f2552d76",
+        "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+        "result": {
+          "skill_id": "common.math.normalize_vector",
+          "status": "success",
+          "outputs": {
+            "unit_vector": [
+              0.6,
+              0.8,
+              0.0
+            ],
+            "norm": 5.0
+          },
+          "error": "",
+          "error_type": "",
+          "error_code": "",
+          "error_details": {},
+          "recoverable": false,
+          "execution_time_ms": 0.2245000000584696,
+          "verification": {
+            "passed": true,
+            "checks": {
+              "finite": true,
+              "shape_single_or_batch": true,
+              "unit_norm": true
+            },
+            "message": ""
+          },
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "none",
+            "validation_environment": "computation",
+            "adapter_source": "none",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: common.math.normalize_vector",
+            "dependencies: ok",
+            "validate: passed",
+            "execute: done",
+            "verify: passed"
+          ],
+          "timestamp": 1796868343.1875806
+        },
+        "error": null
+      },
+      "is_error": false,
+      "duration_s": 0.0039,
+      "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+      "run_id": "1b1f2216-2fac-491b-bccb-e968f2552d76",
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_fhlfUy8yYdRvPTFstm0z4868",
+      "turn": 5,
+      "tool_name": "execute_skill",
+      "arguments": {
+        "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+        "inputs": {
+          "transform": [
+            [
+              1,
+              0,
+              0,
+              0.1
+            ],
+            [
+              0,
+              1,
+              0,
+              0.2
+            ],
+            [
+              0,
+              0,
+              1,
+              0.3
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "points": [
+            0.6,
+            0.8,
+            0.0
+          ]
+        },
+        "skill_id": "common.math.transform_points"
+      },
+      "tool_result": {
+        "run_id": "9414eedc-3336-4362-a2ff-8eda9fe8cc52",
+        "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+        "result": {
+          "skill_id": "common.math.transform_points",
+          "status": "success",
+          "outputs": {
+            "transformed": [
+              0.7,
+              1.0,
+              0.3
+            ]
+          },
+          "error": "",
+          "error_type": "",
+          "error_code": "",
+          "error_details": {},
+          "recoverable": false,
+          "execution_time_ms": 0.4822999999305466,
+          "verification": {
+            "passed": true,
+            "checks": {
+              "single_or_batch_shape": true,
+              "finite": true
+            },
+            "message": ""
+          },
+          "source": "mock",
+          "provenance": {
+            "execution_source": "computation",
+            "observation_source": "none",
+            "adapter_type": "none",
+            "validation_environment": "computation",
+            "adapter_source": "none",
+            "execution_mode": "computation"
+          },
+          "logs": [
+            "execute: common.math.transform_points",
+            "dependencies: ok",
+            "validate: passed",
+            "execute: done",
+            "verify: passed"
+          ],
+          "timestamp": 1796868345.250657
+        },
+        "error": null
+      },
+      "is_error": false,
+      "duration_s": 0.0061,
+      "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+      "run_id": "9414eedc-3336-4362-a2ff-8eda9fe8cc52",
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "call_00_KqU5tgskg4l8MtaONMqQ4828",
+      "turn": 6,
+      "tool_name": "close_context",
+      "arguments": {
+        "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b"
+      },
+      "tool_result": {
+        "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+        "status": "closed"
+      },
+      "is_error": false,
+      "duration_s": 0.0025,
+      "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+      "run_id": null,
+      "origin": "llm_mcp",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-9",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "1b1f2216-2fac-491b-bccb-e968f2552d76"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0038,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-10",
+      "turn": 0,
+      "tool_name": "get_execution_trace",
+      "arguments": {
+        "run_id": "9414eedc-3336-4362-a2ff-8eda9fe8cc52"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown run_id or context closed",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0037,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    },
+    {
+      "tool_call_id": "internal-11",
+      "turn": 0,
+      "tool_name": "close_context",
+      "arguments": {
+        "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b"
+      },
+      "tool_result": {
+        "status": "error",
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "Unknown or closed context_id",
+          "details": {},
+          "skill_id": "",
+          "recoverable": false,
+          "code": "not_found"
+        }
+      },
+      "is_error": true,
+      "duration_s": 0.0035,
+      "context_id": null,
+      "run_id": null,
+      "origin": "experiment_internal",
+      "error": ""
+    }
+  ],
+  "executions": [
+    {
+      "index": 0,
+      "skill_id": "common.math.normalize_vector",
+      "inputs": {
+        "vector": [
+          3,
+          4,
+          0
+        ]
+      },
+      "status": "success",
+      "run_id": "1b1f2216-2fac-491b-bccb-e968f2552d76",
+      "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+      "is_retry": false,
+      "recovery_class": "normal_success",
+      "recovery_attempt": null,
+      "error": null,
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "none",
+        "validation_environment": "computation",
+        "adapter_source": "none",
+        "execution_mode": "computation"
+      },
+      "outputs": {
+        "unit_vector": [
+          0.6,
+          0.8,
+          0.0
+        ],
+        "norm": 5.0
+      }
+    },
+    {
+      "index": 1,
+      "skill_id": "common.math.transform_points",
+      "inputs": {
+        "transform": [
+          [
+            1,
+            0,
+            0,
+            0.1
+          ],
+          [
+            0,
+            1,
+            0,
+            0.2
+          ],
+          [
+            0,
+            0,
+            1,
+            0.3
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "points": [
+          0.6,
+          0.8,
+          0.0
+        ]
+      },
+      "status": "success",
+      "run_id": "9414eedc-3336-4362-a2ff-8eda9fe8cc52",
+      "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+      "is_retry": false,
+      "recovery_class": "normal_success",
+      "recovery_attempt": null,
+      "error": null,
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "none",
+        "validation_environment": "computation",
+        "adapter_source": "none",
+        "execution_mode": "computation"
+      },
+      "outputs": {
+        "transformed": [
+          0.7,
+          1.0,
+          0.3
+        ]
+      }
+    }
+  ],
+  "contexts": [],
+  "context_ids": [
+    "47eb8d52-60ea-4f95-b62b-ae164305c45b"
+  ],
+  "run_ids": [
+    "1b1f2216-2fac-491b-bccb-e968f2552d76",
+    "9414eedc-3336-4362-a2ff-8eda9fe8cc52"
+  ],
+  "agent": {
+    "task_id": "E02_multi_skill_composition",
+    "task_description": "任务：先对向量 [3,4,0] 调用 common.math.normalize_vector；再把返回的 unit_vector 作为 common.math.transform_points 的 points 输入，变换矩阵为 [[1,0,0,0.1],[0,1,0,0.2],[0,0,1,0.3],[0,0,0,1]]。报告每个技能输出与最终 transformed。",
+    "mode": "offline",
+    "selected_skills": [
+      "common.math.normalize_vector",
+      "common.math.transform_points"
+    ],
+    "skill_metadata": {
+      "common.math.normalize_vector": {
+        "metadata_mode": "compact",
+        "skill_id": "common.math.normalize_vector",
+        "name": "Normalize Vector",
+        "description": "把有限实向量归一化为单位向量；支持 (D,) 单条与 (N,D) 批量输入并返回范数",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "math",
+          "vector",
+          "batch"
+        ],
+        "inputs": {
+          "vector": {
+            "type_name": "np.ndarray",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "eps": {
+            "type_name": "float",
+            "required": false,
+            "unit": "dimensionless",
+            "default": 1e-12,
+            "value_range": [
+              0.0,
+              1.0
+            ],
+            "semantic": "数值零向量判据：‖v‖₂ <= eps 时拒绝归一化（严格大于才计算）"
+          }
+        },
+        "outputs": {
+          "unit_vector": {
+            "type_name": "np.ndarray",
+            "semantics": "与输入同向的单位向量；输入 (D,) 时输出 (D,)，输入 (N,D) 时输出 (N,D)"
+          },
+          "norm": {
+            "type_name": "np.ndarray",
+            "semantics": "输入向量的欧几里得 2-范数；输入 (D,) 时为标量 float，输入 (N,D) 时为 (N,) 数组"
+          }
+        },
+        "scope": "任意非零有限实向量：单条 (D,) 或批量 (N,D)，逐行归一化；批量中任一行为零/近零向量时整批拒绝",
+        "frames": "无坐标系语义：vector 与 unit_vector 是同一参考系下的分量向量，本技能不做坐标变换",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "零向量或 ‖v‖₂ <= eps（批量中任意一行即整批拒绝）",
+          "含 NaN/Inf",
+          "0 维或 3 维及以上数组",
+          "空数组（size=0）"
+        ],
+        "success_criteria": [
+          "输出 unit_vector 与输入同形且 ‖unit_vector‖₂ 与 1 的偏差 <= 1e-9（批量逐行）",
+          "单位向量与输入方向一致（内积 > 0）"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: vector 非有限/0 维/3 维/空数组",
+          "VALIDATION_ERROR: 批量中存在零范数行（invalid_rows 列出索引）"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "common.math.transform_points": {
+        "metadata_mode": "compact",
+        "skill_id": "common.math.transform_points",
+        "name": "Transform Points",
+        "description": "用 4x4 齐次变换矩阵把 (3,) 单点或 (N,3) 点集从 source 系变换到 target 系",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "math",
+          "geometry",
+          "batch"
+        ],
+        "inputs": {
+          "transform": {
+            "type_name": "np.ndarray",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "points": {
+            "type_name": "np.ndarray",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "transformed": {
+            "type_name": "np.ndarray",
+            "semantics": "点/点集在 target 系中的坐标：输入 (3,) 时输出 (3,)，输入 (N,3) 时输出 (N,3)，单位 m"
+          }
+        },
+        "scope": "仅支持 SO(3)+平移的刚体变换（SE(3)）；拒绝非齐次/投影/缩放矩阵；支持 (3,) 单点与 (N,3) 点集，N>=1",
+        "frames": "transform 必须是 T_target_source（source→target，等价 ROS 2 TransformStamped：header.frame_id=target、child_frame_id=source）；points 在 source 系，输出在 target 系",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "transform 非 4x4",
+          "最后一行非 [0,0,0,1]",
+          "旋转块非正交或 det != +1",
+          "points 既非 (3,) 也非 (N,3)",
+          "空点集 N=0",
+          "含 NaN/Inf"
+        ],
+        "success_criteria": [
+          "输出形状与输入 points 同秩（单点 (3,)，点集 (N,3)）",
+          "刚体变换保持点间欧氏距离"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: transform 非 SE(3)",
+          "VALIDATION_ERROR: points 形状非法/空/含非有限值"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      }
+    },
+    "execution_plan": "我先检索这两个技能。",
+    "execution_steps": [
+      {
+        "index": 0,
+        "skill_id": "common.math.normalize_vector",
+        "inputs": {
+          "vector": [
+            3,
+            4,
+            0
+          ]
+        },
+        "status": "success",
+        "run_id": "1b1f2216-2fac-491b-bccb-e968f2552d76",
+        "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+        "is_retry": false,
+        "recovery_class": "normal_success",
+        "recovery_attempt": null,
+        "error": null,
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "outputs": {
+          "unit_vector": [
+            0.6,
+            0.8,
+            0.0
+          ],
+          "norm": 5.0
+        }
+      },
+      {
+        "index": 1,
+        "skill_id": "common.math.transform_points",
+        "inputs": {
+          "transform": [
+            [
+              1,
+              0,
+              0,
+              0.1
+            ],
+            [
+              0,
+              1,
+              0,
+              0.2
+            ],
+            [
+              0,
+              0,
+              1,
+              0.3
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "points": [
+            0.6,
+            0.8,
+            0.0
+          ]
+        },
+        "status": "success",
+        "run_id": "9414eedc-3336-4362-a2ff-8eda9fe8cc52",
+        "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b",
+        "is_retry": false,
+        "recovery_class": "normal_success",
+        "recovery_attempt": null,
+        "error": null,
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "outputs": {
+          "transformed": [
+            0.7,
+            1.0,
+            0.3
+          ]
+        }
+      }
+    ],
+    "step_results": [
+      {
+        "index": 0,
+        "skill_id": "common.math.normalize_vector",
+        "status": "success",
+        "outputs": {
+          "unit_vector": [
+            0.6,
+            0.8,
+            0.0
+          ],
+          "norm": 5.0
+        },
+        "error": null
+      },
+      {
+        "index": 1,
+        "skill_id": "common.math.transform_points",
+        "status": "success",
+        "outputs": {
+          "transformed": [
+            0.7,
+            1.0,
+            0.3
+          ]
+        },
+        "error": null
+      }
+    ],
+    "failure_reason": "",
+    "recovery_attempts": 0,
+    "final_status": "passed",
+    "provenance": [
+      {
+        "index": 0,
+        "skill_id": "common.math.normalize_vector",
+        "run_id": "1b1f2216-2fac-491b-bccb-e968f2552d76",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 1,
+        "skill_id": "common.math.transform_points",
+        "run_id": "9414eedc-3336-4362-a2ff-8eda9fe8cc52",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "none",
+          "validation_environment": "computation",
+          "adapter_source": "none",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      }
+    ],
+    "run_ids": [
+      "1b1f2216-2fac-491b-bccb-e968f2552d76",
+      "9414eedc-3336-4362-a2ff-8eda9fe8cc52"
+    ],
+    "context_ids": [
+      "47eb8d52-60ea-4f95-b62b-ae164305c45b"
+    ],
+    "denials": [],
+    "execution_performed": true,
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "token_usage": {
+      "prompt_tokens": 28703,
+      "completion_tokens": 1221,
+      "total_tokens": 29924
+    },
+    "errors": [],
+    "final_text": "两个技能均已在同一上下文（`47eb8d52-60ea-4f95-b62b-ae164305c45b`）中按顺序执行成功，且第二次调用直接使用了第一次的输出。\n\n**1) common.math.normalize_vector**（run_id `1b1f2216-2fac-491b-bccb-e968f2552d76`）\n- 输入：`vector = [3, 4, 0]`\n- 输出：`unit_vector = [0.6, 0.8, 0.0]`，`norm = 5.0`\n- 校验：`unit_norm`、`finite`、`shape_single_or_batch` 全部通过（‖unit_vector‖₂ = 1）\n\n**2) common.math.transform_points**（run_id `9414eedc-3336-4362-a2ff-8eda9fe8cc52`）\n- 输入：`points = [0.6, 0.8, 0.0]`（即上一步的 `unit_vector`），`transform = [[1,0,0,0.1],[0,1,0,0.2],[0,0,1,0.3],[0,0,0,1]]`（T_target_source，纯平移，旋转块为单位阵）\n- 输出：`transformed = [0.7, 1.0, 0.3]`\n- 校验：`single_or_batch_shape`、`finite` 通过；结果与手算一致（0.6+0.1, 0.8+0.2, 0.0+0.3）\n\n**最终 transformed = [0.7, 1.0, 0.3]**\n\n说明：两次运行的 `provenance.execution_source` 均为 `computation`，`execution_mode` 为 `computation`，上下文为 offline 模式（`robot_connected: false`）。因此这只是纯数学计算/规划结果，不涉及任何机器人动作、仿真或硬件验证；`status=success` 仅表示该次技能调用完成并通过其内部校验。\n\n{\"task_status\":\"planned\",\"summary\":\"对 [3,4,0] 归一化得 unit_vector=[0.6,0.8,0.0]（norm=5.0），再以该单位向量为 points 应用平移变换 T=[[1,0,0,0.1],[0,1,0,0.2],[0,0,1,0.3],[0,0,0,1]]，得 transformed=[0.7,1.0,0.3]。两次调用均 success 且校验通过，provenance.execution_source=computation（offline，无机器人后端），仅为纯计算，无物理执行。\",\"skills_used\":[\"common.math.normalize_vector\",\"common.math.transform_points\"],\"recovery_attempts\":0}",
+    "agent_declared_status": "planned",
+    "oracle_status": "passed",
+    "oracle_checks": [
+      {
+        "name": "two_skills_executed",
+        "ok": true,
+        "required": true,
+        "detail": "必须真实执行 normalize_vector 与 transform_points",
+        "expected": [
+          "common.math.normalize_vector",
+          "common.math.transform_points"
+        ],
+        "actual": [
+          "common.math.normalize_vector",
+          "common.math.transform_points"
+        ]
+      },
+      {
+        "name": "both_success",
+        "ok": true,
+        "required": true,
+        "detail": "两个技能都成功",
+        "expected": null,
+        "actual": [
+          true,
+          true
+        ]
+      },
+      {
+        "name": "normalize_numeric",
+        "ok": true,
+        "required": true,
+        "detail": "独立复算 norm=5.000000, unit=[0.6, 0.8, 0.0]",
+        "expected": [
+          0.6,
+          0.8,
+          0.0
+        ],
+        "actual": {
+          "unit_vector": [
+            0.6,
+            0.8,
+            0.0
+          ],
+          "norm": 5.0
+        }
+      },
+      {
+        "name": "handoff",
+        "ok": true,
+        "required": true,
+        "detail": "transform_points.points 是否等于 normalize.unit_vector",
+        "expected": [
+          0.6,
+          0.8,
+          0.0
+        ],
+        "actual": {
+          "transform": [
+            [
+              1,
+              0,
+              0,
+              0.1
+            ],
+            [
+              0,
+              1,
+              0,
+              0.2
+            ],
+            [
+              0,
+              0,
+              1,
+              0.3
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "points": [
+            0.6,
+            0.8,
+            0.0
+          ]
+        }
+      },
+      {
+        "name": "transform_numeric",
+        "ok": true,
+        "required": true,
+        "detail": "独立逐点复算 R·p+t",
+        "expected": [
+          [
+            0.7,
+            1.0,
+            0.3
+          ]
+        ],
+        "actual": [
+          0.7,
+          1.0,
+          0.3
+        ]
+      },
+      {
+        "name": "no_secret",
+        "ok": true,
+        "required": true,
+        "detail": "记录中不得包含 API Key",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "name": "time_budget",
+        "ok": true,
+        "required": true,
+        "detail": "elapsed=15.998s, limit=300.0s",
+        "expected": 300.0,
+        "actual": 15.998
+      },
+      {
+        "name": "token_budget",
+        "ok": true,
+        "required": true,
+        "detail": "tokens=29924, limit=60000",
+        "expected": 60000,
+        "actual": 29924
+      },
+      {
+        "name": "turns_budget",
+        "ok": true,
+        "required": true,
+        "detail": "turns=7, limit=25",
+        "expected": 25,
+        "actual": 7
+      }
+    ],
+    "oracle_failure_reason": "",
+    "task_outcome": "success",
+    "recovery": {
+      "state": "running",
+      "max_recovery_attempts": 2,
+      "recovery_attempts": 0,
+      "budget_remaining": 2,
+      "recovery_limit_hit": false,
+      "pending_failure": null,
+      "attempts": [],
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "success",
+          "skill_id": "common.math.normalize_vector",
+          "state": "running",
+          "execution_index": 0
+        },
+        {
+          "sequence": 2,
+          "kind": "success",
+          "skill_id": "common.math.transform_points",
+          "state": "running",
+          "execution_index": 1
+        }
+      ]
+    },
+    "provenance_problems": []
+  },
+  "recovery": {
+    "state": "running",
+    "max_recovery_attempts": 2,
+    "recovery_attempts": 0,
+    "budget_remaining": 2,
+    "recovery_limit_hit": false,
+    "pending_failure": null,
+    "attempts": [],
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "success",
+        "skill_id": "common.math.normalize_vector",
+        "state": "running",
+        "execution_index": 0
+      },
+      {
+        "sequence": 2,
+        "kind": "success",
+        "skill_id": "common.math.transform_points",
+        "state": "running",
+        "execution_index": 1
+      }
+    ]
+  },
+  "provenance": {
+    "execution_source": "computation",
+    "execution_mode": "offline",
+    "validation_environment": "offline",
+    "run_id": "1b1f2216-2fac-491b-bccb-e968f2552d76",
+    "context_id": "47eb8d52-60ea-4f95-b62b-ae164305c45b"
+  },
+  "provenance_problems": [],
+  "known_defects": [
+    "PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE"
+  ],
+  "notes": [],
+  "budget": {
+    "max_turns": 25,
+    "timeout_s": 300.0,
+    "token_budget": 60000
+  },
+  "budget_usage": {
+    "turns": 7,
+    "total_tokens": 29924,
+    "latency_s": 15.998
+  },
+  "stop_reason": "final",
+  "traces": {
+    "1b1f2216-2fac-491b-bccb-e968f2552d76": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    },
+    "9414eedc-3336-4362-a2ff-8eda9fe8cc52": {
+      "status": "error",
+      "error": {
+        "error_code": "INTERNAL_ERROR",
+        "message": "Unknown run_id or context closed",
+        "details": {},
+        "skill_id": "",
+        "recoverable": false,
+        "code": "not_found"
+      }
+    }
+  },
+  "evidence": {},
+  "artifacts": {
+    "json": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.json",
+    "jsonl": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.jsonl",
+    "log": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06.log",
+    "env": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06_env.json",
+    "oracle": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E02_multi_skill_composition_run06_oracle.json"
+  },
+  "location_normalized": true
+}

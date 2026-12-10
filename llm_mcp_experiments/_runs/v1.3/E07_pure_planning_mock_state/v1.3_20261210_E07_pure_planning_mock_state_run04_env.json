@@ -1,0 +1,41 @@
+{
+  "version": "v1.3",
+  "execution_mode": "mock",
+  "validation_environment": "mock_scene",
+  "llm": {
+    "provider": "deepseek",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-flash",
+    "temperature": 0.3,
+    "max_tokens": 8192,
+    "max_turns": 25,
+    "request_timeout_s": 180.0,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "server": {
+    "name": "Robot Skill Library",
+    "version": "1.26.0",
+    "protocol_version": "2025-11-25"
+  },
+  "python": "D:\\python\\python.exe",
+  "source_version": {
+    "git_commit": "6910d0ea75a39f8c70de68b58ddfad5ee3d192aa",
+    "git_worktree_dirty": true,
+    "source_tree_hash": "11e1b645c65187a2e2e1c9541a3fa9e0984a3cf329272c4a8acabec05efcc0c5",
+    "source_tree_file_count": 252,
+    "source_tree_hash_algorithm": "sha256(relpath\\0sha256(content))",
+    "project_root": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library",
+    "git_error": ""
+  },
+  "no_mujoco": true,
+  "no_real_hardware": true,
+  "live_llm_enabled": true,
+  "credential_loaded": true,
+  "credential_source": "credentials_file",
+  "known_defects": [
+    "PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE"
+  ],
+  "project_root": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library"
+}

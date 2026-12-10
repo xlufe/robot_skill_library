@@ -58,7 +58,7 @@ class TestSourceConsistency(SourceContextTestBase):
                 self.assertEqual(result.source, "mock")
                 self.assertEqual(result.provenance.execution_source, "computation")
                 self.assertEqual(result.provenance.adapter_source, "none")
-                self.assertEqual(result.provenance.validation_environment, "computation")
+                self.assertEqual(result.provenance.validation_environment, "offline")
 
     def test_observations_and_adapter_do_not_promote_calculation(self):
         for source in ("hardware", "simulation"):

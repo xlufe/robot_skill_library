@@ -78,20 +78,33 @@ class SkillContext:
         if observation != "none" and observation != ("mock" if task_simulated else self.source):
             raise ConfigurationError("技能观察来源与上下文不一致", observation_source=observation,
                                      context_source=self.source)
-        source, environment, mode = "computation", "computation", "computation"
         if task_simulated:
             if self.task_simulator is None:
                 raise ConfigurationError("任务级模拟需要 TaskStateSimulator")
-            source, environment, mode = "mock", "task_state_simulation", "task_state_simulation"
-            observation = "mock"
-        elif metadata is not None and adapter is not None and metadata.implementation_type == "controller":
-            source = adapter_source
-            mode = "adapter"
-            environment = {"mock": "mock_scene", "simulation": "simulation", "hardware": "hardware"}[source]
-        return Provenance(
-            execution_source=source, execution_mode=mode, observation_source=observation,
+            return Provenance(
+                execution_source="mock", execution_mode="task_state_simulation",
+                observation_source="mock",
+                adapter_type=type(adapter).__name__ if adapter is not None else "none",
+                adapter_source=adapter_source,
+                validation_environment="task_state_simulation",
+            )
+        if (metadata is not None and adapter is not None
+                and metadata.implementation_type == "controller"):
+            environment = {"mock": "mock_scene", "simulation": "simulation",
+                           "hardware": "hardware"}[adapter_source]
+            return Provenance(
+                execution_source=adapter_source, execution_mode="adapter",
+                observation_source=observation,
+                adapter_type=type(adapter).__name__,
+                adapter_source=adapter_source,
+                validation_environment=environment,
+            )
+        # 计算类技能统一使用 Provenance.computation()：执行来源是 computation，
+        # 验证环境必须是 offline；Mock 只作为 observation/adapter 来源保留。
+        return Provenance.computation(
+            observation_source=observation,
             adapter_type=type(adapter).__name__ if adapter is not None else "none",
-            adapter_source=adapter_source, validation_environment=environment,
+            adapter_source=adapter_source,
         )
 
     def bind_executor(self, executor: Any) -> None:

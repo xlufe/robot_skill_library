@@ -1,0 +1,107 @@
+{
+  "experiment_id": "E07",
+  "experiment_name": "pure_planning_mock_state",
+  "run_number": 4,
+  "date": "20261210",
+  "oracle_status": "passed",
+  "final_status": "passed",
+  "agent_declared_status": "planned",
+  "oracle_failure_reason": "",
+  "oracle_checks": [
+    {
+      "name": "planning_success",
+      "ok": true,
+      "required": true,
+      "detail": "必须存在规划/计算结果",
+      "expected": ">=1",
+      "actual": [
+        "decision.select_grasp_strategy",
+        "planning.compute_grasp_pose",
+        "planning.compute_placement_pose",
+        "common.kinematics.check_reachability",
+        "common.kinematics.check_reachability",
+        "planning.plan_trajectory",
+        "planning.plan_trajectory"
+      ]
+    },
+    {
+      "name": "mock_execution_success",
+      "ok": true,
+      "required": true,
+      "detail": "必须存在显式 mock 动作",
+      "expected": ">=1",
+      "actual": [
+        "execution.grasp"
+      ]
+    },
+    {
+      "name": "no_hardware_simulation",
+      "ok": true,
+      "required": true,
+      "detail": "不得声称硬件/仿真",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "name": "provenance_valid",
+      "ok": true,
+      "required": true,
+      "detail": "受管动作与 Mock 状态步骤必须通过统一记录级 Provenance 校验",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "name": "plan_execution_separated",
+      "ok": true,
+      "required": true,
+      "detail": "规划成功与 Mock 执行必须分别记录",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "evidence_merge",
+      "ok": true,
+      "required": true,
+      "detail": "execution evidence merged without conflict",
+      "expected": "unique index; consistent skill_id/run_id/context_id/outputs",
+      "actual": {
+        "status": "ok",
+        "conflicts": [],
+        "missing": [],
+        "duplicate_indexes": []
+      }
+    },
+    {
+      "name": "time_budget",
+      "ok": true,
+      "required": true,
+      "detail": "elapsed=30.283s, limit=300.0s",
+      "expected": 300.0,
+      "actual": 30.283
+    },
+    {
+      "name": "token_budget",
+      "ok": true,
+      "required": true,
+      "detail": "tokens=175271, limit=200000, overrun=0",
+      "expected": {
+        "max_total_tokens": 200000
+      },
+      "actual": {
+        "total_tokens": 175271,
+        "budget_overrun_tokens": 0
+      }
+    },
+    {
+      "name": "turns_budget",
+      "ok": true,
+      "required": true,
+      "detail": "turns=17, limit=30",
+      "expected": 30,
+      "actual": 17
+    }
+  ],
+  "source_record": "v1.3_20261210_E07_pure_planning_mock_state_run04.json",
+  "source_sha256": "a89cd67ec60b785fbf880bec1b1233cfa9b4636b090aed7fd4452b0004475bb5",
+  "note": "Derived by final revalidation from immutable run04 raw JSON; independently reevaluated with E07 Oracle and budget finalization."
+}

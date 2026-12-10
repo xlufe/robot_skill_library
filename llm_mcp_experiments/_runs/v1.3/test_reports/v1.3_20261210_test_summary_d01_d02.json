@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-10 11:11:28",
+  "scope": "D-01/D-02 final validation (Oracle merge, token budget, manifest, deterministic runner)",
+  "suites": [
+    "llm_mcp_experiments.test_v13_oracle",
+    "llm_mcp_experiments.test_v13_budget",
+    "llm_mcp_experiments.test_v13_manifest",
+    "llm_mcp_experiments.test_v13_runner_deterministic"
+  ],
+  "tests_run": 65,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "overall": "PASS",
+  "note": "Unit/offline tests only; no real LLM API calls, no experiment records created."
+}

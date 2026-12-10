@@ -16,8 +16,8 @@ Cube Lift、Pick-and-Place 和 Cube Stack 保留为组合示例、集成测试�
 
 - **注册技能 71 个**（唯一 Skill ID）：
   - **Common L1 28 个**：数学 3、几何 10、平面运动学 5、3D 串联链运动学 4、数值验证 6。
-  - **五大能力域 L2 原子技能 40 个**：感知 9、决策 5、规划 8、执行 7、反馈 11。
-  - **L3 基线工作流 3 个**：Cube Lift、Pick-and-Place、Cube Stack。
+  - **五大能力域 L2 原子技能 39 个**：感知 9、决策 4、规划 8、执行 7、反馈 11。
+  - **L3 技能 4 个**：`decision.generate_task_sequence`、Cube Lift、Pick-and-Place、Cube Stack。
 - 提供统一数据类型、技能注册/检索/执行接口、Mock 适配器、MCP stdio 接口与示例。
 - 当前执行结果 `source=mock`；**没有 MuJoCo 物理仿真验证，也没有真实硬件验证**。
 - 核心技能库**没有集成自主 LLM Agent**；`llm_mcp_experiments/` 是独立的实验模块。
@@ -38,12 +38,12 @@ Cube Lift、Pick-and-Place 和 Cube Stack 保留为组合示例、集成测试�
   （含 message/details/skill_id/recoverable）。
 - 性能与接口对比见 `docs/Common算法与MCP接口优化报告.md`，测试结果见 `docs/测试报告.md`。
 
-## Skills 层 L2 原子技能（40 个）
+## Skills 层 L2 原子技能（39 个）
 
 - 感知（9）：`detect_object`、`estimate_object_pose`、`get_scene_state`、
   `estimate_object_dimensions`、`estimate_robot_state`、`pixel_to_world_point`、
   `depth_to_point_cloud`、`segment_object`、`detect_contact`。
-- 决策（5）：`select_target_object`、`select_grasp_strategy`、`generate_task_sequence`、
+- 决策（4）：`select_target_object`、`select_grasp_strategy`、
   `select_skill`、`decide_recovery_action`。
 - 规划（8）：`compute_grasp_pose`、`solve_constrained_ik`、`plan_trajectory`、
   `compute_lift_pose`、`compute_target_pose`、`compute_placement_pose`、

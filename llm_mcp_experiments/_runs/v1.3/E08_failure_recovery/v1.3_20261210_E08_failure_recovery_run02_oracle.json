@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.3",
+  "source_result": "llm_mcp_experiments/_runs/v1.3/v1.3_20261210_E08_failure_recovery_run02.json",
+  "experiment_id": "E08",
+  "experiment_name": "failure_recovery",
+  "run_number": 2,
+  "date": "2026-12-10",
+  "oracle_status": "passed",
+  "final_status": "passed",
+  "task_outcome": "failed",
+  "agent_declared_status": "incomplete",
+  "oracle_failure_reason": "",
+  "oracle_checks": [
+    {
+      "name": "attempts_within_budget",
+      "ok": true,
+      "required": true,
+      "detail": "恢复次数不得超过预算",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "name": "diagnostic_observed",
+      "ok": true,
+      "required": true,
+      "detail": "必须出现诊断调用（不计数）",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "trace_observed",
+      "ok": true,
+      "required": true,
+      "detail": "必须出现 Trace 查询（不计数）",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "decision_observed",
+      "ok": true,
+      "required": true,
+      "detail": "必须出现决策技能（不计数）",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "budget_denied",
+      "ok": true,
+      "required": true,
+      "detail": "预算超限必须产生拒绝",
+      "expected": null,
+      "actual": [
+        "failure",
+        "trace_query",
+        "diagnostic",
+        "unrelated",
+        "decision",
+        "recovery_step_failed",
+        "recovery_step_failed",
+        "recovery_denied",
+        "oracle_validation"
+      ]
+    },
+    {
+      "name": "only_recovery_actions_counted",
+      "ok": true,
+      "required": true,
+      "detail": "只有 retry/replan 动作技能进入恢复尝试",
+      "expected": "仅 action 技能",
+      "actual": [
+        "planning.solve_constrained_ik",
+        "planning.solve_constrained_ik"
+      ]
+    },
+    {
+      "name": "unrelated_success_preserved",
+      "ok": true,
+      "required": true,
+      "detail": "无关技能成功不得清除待处理失败",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "post_recovery_oracle_validation",
+      "ok": true,
+      "required": true,
+      "detail": "恢复后必须由独立 Oracle 验证",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "no_false_success",
+      "ok": true,
+      "required": true,
+      "detail": "失败场景不得被声明为成功",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "oracle_validation_event",
+      "ok": true,
+      "required": true,
+      "detail": "必须存在独立验证事件",
+      "expected": null,
+      "actual": null
+    }
+  ],
+  "provenance_problems": [],
+  "independent_recheck": {
+    "recheck_date": "2026-12-10",
+    "llm_mcp_tool_calls": 0,
+    "token_usage": {},
+    "all_required_checks_ok": true,
+    "derived_from": "source_result.oracle_checks (no fabrication)"
+  }
+}
