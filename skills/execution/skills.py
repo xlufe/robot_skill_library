@@ -9,7 +9,7 @@ import numpy as np
 
 from core import (
     BaseSkill, SkillMetadata, SkillCategory, SkillLevel, ImplementationType,
-    Pose, RobotState, Trajectory, VerificationInfo, ValidationError,
+    JointVector, Pose, RobotState, Trajectory, VerificationInfo, ValidationError,
     ConfigurationError, SkillParameter, quat_conjugate, quat_multiply,
 )
 from common.kinematics import forward_kinematics, forward_kinematics_3d
@@ -20,21 +20,46 @@ class MoveToJointsSkill(BaseSkill):
     def build_metadata(cls):
         return SkillMetadata(
             skill_id="execution.move_to_joints", name="Move To Joints",
-            description="按关节目标执行运动；目标须在当前模型关节硬限位内",
+            description="按关节目标执行运动；执行前检查硬限位，执行后验证实际关节状态",
             category=SkillCategory.EXECUTION, level=SkillLevel.L2,
             inputs={"joint_positions": "np.ndarray"},
-            parameter_specs=(SkillParameter(
-                "joint_positions", "np.ndarray", unit="rad or m",
-                description="目标关节向量，维度必须等于模型 dof",
-            ),),
+            parameter_specs=(
+                SkillParameter(
+                    "joint_positions", "np.ndarray", unit="rad or m",
+                    description="目标关节向量，维度必须等于模型 dof",
+                ),
+                SkillParameter(
+                    "position_tolerance", "float", required=False, default=1e-3,
+                    unit="rad or m", description="执行后实际关节与目标的逐关节最大误差容差",
+                    value_range=(1e-12, 1.0),
+                ),
+            ),
             outputs={"joint_positions": "np.ndarray", "target_joint_positions": "np.ndarray",
-                     "source_of_motion": "str"},
-            output_semantics={"joint_positions": "执行后从适配器读回的关节位置",
-                              "source_of_motion": "恒为 adapter"},
-            units={"joint_positions": "rad or m"},
+                     "source_of_motion": "str", "position_error": "float",
+                     "position_tolerance": "float", "verified": "bool",
+                     "verification_status": "str", "evidence_source": "str",
+                     "joint_state_timestamp": "float", "joint_order_remapped": "bool"},
+            output_semantics={
+                "joint_positions": "执行后从适配器读回并证明新鲜、按模型顺序对齐的关节位置",
+                "target_joint_positions": "本次命令的目标关节位置",
+                "source_of_motion": "恒为 adapter",
+                "position_error": "实际与目标关节位置的逐关节最大绝对偏差",
+                "position_tolerance": "本次使用的误差容差",
+                "verified": "执行后状态新鲜且误差在容差内",
+                "verification_status": "passed 或 failed",
+                "evidence_source": "robot_state 或 get_joint_positions",
+                "joint_state_timestamp": "实际关节样本的采集/更新时间戳（Unix 秒）",
+                "joint_order_remapped": "名称集合一致但顺序不同时是否已重排为模型顺序",
+            },
+            units={"joint_positions": "rad or m", "position_error": "rad or m",
+                   "position_tolerance": "rad or m", "joint_state_timestamp": "s"},
             unsupported_conditions=("关节维度不等于模型 dof", "关节值非有限",
-                                    "目标超出关节限位", "机器人处于急停状态"),
-            success_criteria=("适配器报告成功且读回关节维度正确",),
+                                    "目标超出关节限位", "机器人处于急停状态",
+                                    "执行后无法读取新鲜的实际关节状态",
+                                    "实际关节名称重复、未知、缺失或数量不一致",
+                                    "执行后实际关节位置与目标误差超容差"),
+            success_criteria=("目标在硬限位内；适配器报告成功；执行后关节状态可证明新鲜、"
+                              "名称契约正确且实际位置在容差内",),
             implementation_type=ImplementationType.CONTROLLER, tags=["motion", "joints"],
         )
 
@@ -47,21 +72,50 @@ class MoveToJointsSkill(BaseSkill):
                                   expected=model.dof, shape=target.shape)
         if not np.all(np.isfinite(target)):
             raise ValidationError("关节向量必须为有限值")
+        tolerance = float(inputs.get("position_tolerance", 1e-3))
+        if not np.isfinite(tolerance) or tolerance <= 0:
+            raise ValidationError("position_tolerance 必须为正且有限", value=tolerance)
+        if not model.within_limits(target):
+            raise ValidationError(
+                "目标关节超出模型硬限位，拒绝调用适配器",
+                stage="input_validation", target=target.tolist(),
+                lower=model.joint_lower.tolist(), upper=model.joint_upper.tolist())
+        baseline = MoveToPoseSkill._capture_baseline(adapter, model)
         result = adapter.move_to_joints(target)
         if not result.success:
-            raise ValidationError("关节运动失败", detail=result.error)
-        actual = adapter.get_joint_positions()
+            raise ValidationError("关节运动失败", detail=result.error,
+                                  stage="motion_execution")
+        evidence = MoveToPoseSkill._read_actual_joint_positions(adapter, model, baseline)
+        actual = evidence["joint_positions"]
+        error = float(np.max(np.abs(actual - target)))
+        verified = bool(error <= tolerance)
+        if not verified:
+            raise ValidationError(
+                "执行后实际关节位置未到达目标", stage="result_verification",
+                position_error=error, position_tolerance=tolerance,
+                actual=actual.tolist(), target=target.tolist(),
+                evidence_source=evidence["evidence_source"])
+        if context is not None:
+            context.set("actual_joint_positions", actual.copy())
         return {
-            "joint_positions": actual.values.copy(),
+            "joint_positions": actual.copy(),
             "target_joint_positions": target.copy(),
             "source_of_motion": "adapter",
+            "position_error": error,
+            "position_tolerance": tolerance,
+            "verified": verified,
+            "verification_status": "passed",
+            "evidence_source": evidence["evidence_source"],
+            "joint_state_timestamp": evidence["joint_timestamp"],
+            "joint_order_remapped": evidence["joint_order_remapped"],
         }
 
     def verify(self, result, context=None):
         actual = result.get("joint_positions")
-        return VerificationInfo(
-            isinstance(actual, np.ndarray) and actual.ndim == 1 and np.all(np.isfinite(actual)),
-            {"joint_positions_valid": isinstance(actual, np.ndarray)})
+        ok = (isinstance(actual, np.ndarray) and actual.ndim == 1
+              and np.all(np.isfinite(actual)) and result.get("verified") is True
+              and result.get("verification_status") == "passed")
+        return VerificationInfo(bool(ok), {"joint_positions_verified": bool(ok)})
 
 
 class OpenGripperSkill(BaseSkill):
@@ -193,6 +247,7 @@ class MoveToPoseSkill(BaseSkill):
                 "无法读取执行后的实际关节状态",
                 "执行后状态无法证明已更新（时间戳不新或接口不可读）",
                 "关节名称重复、未知、缺失、数量与 dof 不一致或无法建立映射",
+                "提供的 joint_positions 超出模型硬限位（执行前拒绝）",
                 "执行后 FK 无法完成",
                 "目标与实际位姿坐标系不一致且平面 base/world 约定不适用（无变换来源）",
                 "位置或姿态误差超过容差",
@@ -463,6 +518,11 @@ class MoveToPoseSkill(BaseSkill):
                 raise ValidationError("joint_positions 必须为与模型 dof 一致的有限向量",
                                       stage="motion_execution", shape=target_q.shape,
                                       expected=model.dof)
+            if not model.within_limits(target_q):
+                raise ValidationError(
+                    "joint_positions 超出模型硬限位，拒绝调用适配器",
+                    stage="input_validation", target=target_q.tolist(),
+                    lower=model.joint_lower.tolist(), upper=model.joint_upper.tolist())
             move = adapter.move_to_joints(target_q)
             source_of_motion = "planned_joint_positions"
         else:
@@ -552,25 +612,202 @@ class ExecuteTrajectorySkill(BaseSkill):
     def build_metadata(cls):
         return SkillMetadata(
             skill_id="execution.execute_trajectory", name="Execute Trajectory",
-            description="执行 Planning 生成的轨迹（关节或笛卡尔）",
+            description="执行关节或笛卡尔轨迹；执行前校验轨迹，执行后验证实际状态",
             category=SkillCategory.EXECUTION, level=SkillLevel.L2,
             inputs={"trajectory": "Trajectory"},
+            parameter_specs=(
+                SkillParameter("joint_tolerance", "float", required=False, default=1e-3,
+                               unit="rad or m", value_range=(1e-12, 1.0),
+                               description="关节轨迹执行后实际关节与轨迹终点的逐关节容差"),
+                SkillParameter("position_tolerance_m", "float", required=False, default=0.01,
+                               unit="m", value_range=(1e-9, 1.0),
+                               description="笛卡尔轨迹执行后末端位置容差"),
+                SkillParameter("orientation_tolerance_rad", "float", required=False, default=0.05,
+                               unit="rad", value_range=(1e-9, 3.15),
+                               description="笛卡尔轨迹执行后末端姿态容差（仅模型支持姿态控制时）"),
+            ),
             required_capabilities=("translation_xy",),
-            unsupported_conditions=("轨迹含超出关节限位的点",),
-            success_criteria=("轨迹所有点执行成功",),
-            outputs={"steps": "int"},
+            unsupported_conditions=("轨迹无效或点类型错误", "关节维度与 dof 不一致",
+                                    "关节轨迹含非有限值或超限点", "时间戳非严格递增",
+                                    "笛卡尔轨迹点坐标系不一致", "模型不支持姿态控制时含非恒等姿态",
+                                    "执行后无法读取新鲜的实际关节状态",
+                                    "执行后实际状态未到达轨迹终点"),
+            success_criteria=("轨迹执行前校验通过，适配器报告成功，执行后关节状态可证明新鲜，"
+                              "且实际关节/末端位姿达到轨迹终点容差",),
+            outputs={"steps": "int", "verified": "bool", "verification_status": "str",
+                     "evidence_source": "str", "joint_state_timestamp": "float",
+                     "joint_order_remapped": "bool", "actual_joint_positions": "np.ndarray",
+                     "final_target_joint_positions": "np.ndarray", "joint_error": "float",
+                     "position_error_m": "float", "orientation_error_rad": "float",
+                     "orientation_checked": "bool", "actual_pose": "Pose",
+                     "joint_tolerance": "float", "position_tolerance_m": "float",
+                     "orientation_tolerance_rad": "float"},
+            output_semantics={
+                "steps": "适配器报告的轨迹步数，缺省为轨迹点数",
+                "verified": "执行后状态新鲜且达到终点容差；本技能仅在 true 时返回成功",
+                "actual_joint_positions": "执行后读回并证明新鲜、按模型顺序对齐的关节位置",
+                "final_target_joint_positions": "关节轨迹的最终目标关节位置；笛卡尔轨迹为 null",
+                "joint_error": "关节轨迹实际与终点的逐关节最大偏差；笛卡尔轨迹为 null",
+                "position_error_m": "笛卡尔轨迹实际末端与终点位置误差；关节轨迹为 null",
+                "orientation_error_rad": "笛卡尔轨迹实际末端与终点姿态角误差",
+                "orientation_checked": "模型声明 orientation_control 时姿态误差参与判定",
+                "actual_pose": "执行后实际关节经 FK 回代的末端位姿；关节轨迹为 null",
+            },
+            units={"joint_tolerance": "rad or m", "position_error_m": "m",
+                   "orientation_error_rad": "rad", "position_tolerance_m": "m",
+                   "orientation_tolerance_rad": "rad", "joint_state_timestamp": "s"},
+            scope="执行前逐点校验类型/维度/有限性/硬限位/时间戳/坐标系；执行后读取新鲜关节状态"
+                  "并独立验证终点，不把适配器成功标志直接当作轨迹完成",
             implementation_type=ImplementationType.CONTROLLER, tags=["trajectory"],
         )
 
     def execute(self, inputs, context):
         adapter = context.require_adapter()
+        model = context.require_model()
         trajectory = inputs["trajectory"]
         if not isinstance(trajectory, Trajectory):
             raise ValidationError("trajectory 必须为 Trajectory 实例")
-        result = adapter.execute_trajectory(trajectory)
-        if not result.success:
-            raise ValidationError("轨迹执行失败", detail=result.error)
-        return {"steps": result.outputs.get("steps", len(trajectory))}
+        if not trajectory.valid or not trajectory.is_valid():
+            raise ValidationError("trajectory 必须为有效轨迹", stage="input_validation")
+        joint_tolerance = float(inputs.get("joint_tolerance", 1e-3))
+        position_tolerance = float(inputs.get("position_tolerance_m", 0.01))
+        orientation_tolerance = float(inputs.get("orientation_tolerance_rad", 0.05))
+        for name, value, upper in (("joint_tolerance", joint_tolerance, 1.0),
+                                   ("position_tolerance_m", position_tolerance, 1.0),
+                                   ("orientation_tolerance_rad", orientation_tolerance, 3.15)):
+            if not np.isfinite(value) or value <= 0 or value > upper:
+                raise ValidationError(f"{name} 必须为正有限且不超过 {upper}", value=value)
+
+        times = np.asarray(trajectory.timestamps, dtype=float)
+        if times.shape != (len(trajectory),) or not np.all(np.isfinite(times)):
+            raise ValidationError("轨迹时间戳必须与轨迹点一一对应且有限",
+                                  stage="input_validation")
+        if np.any(times[1:] <= times[:-1]):
+            raise ValidationError("轨迹时间戳必须严格递增", stage="input_validation")
+        if trajectory.kind not in ("joint", "cartesian"):
+            raise ValidationError("不支持的轨迹类型", kind=trajectory.kind)
+
+        final_target_joint = None
+        final_target_pose = None
+        orientation_checked = False
+        execution_trajectory = trajectory
+        if trajectory.kind == "joint":
+            normalized_points = []
+            for index, point in enumerate(trajectory.points):
+                if not isinstance(point, JointVector):
+                    raise ValidationError("关节轨迹点必须为 JointVector",
+                                          index=index, stage="input_validation")
+                q, _ = MoveToPoseSkill._align_joint_values(
+                    point.values, getattr(point, "names", ()), model)
+                if not model.within_limits(q):
+                    raise ValidationError("关节轨迹点超出模型硬限位", index=index,
+                                          stage="input_validation", target=q.tolist())
+                final_target_joint = q
+                normalized_points.append(JointVector(
+                    q.copy(), tuple(model.joint_names), point.timestamp, point.valid))
+            execution_trajectory = Trajectory(
+                normalized_points, kind="joint",
+                timestamps=list(trajectory.timestamps), frame_id=trajectory.frame_id)
+        else:
+            for index, point in enumerate(trajectory.points):
+                if not isinstance(point, Pose) or not point.valid:
+                    raise ValidationError("笛卡尔轨迹点必须为有效 Pose",
+                                          index=index, stage="input_validation")
+                if point.frame_id != trajectory.frame_id:
+                    raise ConfigurationError("笛卡尔轨迹点坐标系不一致",
+                                             index=index,
+                                             expected=trajectory.frame_id,
+                                             actual=point.frame_id,
+                                             stage="input_validation")
+                if (not model.capabilities.requires("orientation_control")
+                        and not MoveToPoseSkill._is_identity_orientation(point.orientation)):
+                    raise ConfigurationError(
+                        "模型未声明 orientation_control，拒绝含非恒等姿态的笛卡尔轨迹",
+                        index=index, stage="input_validation")
+                final_target_pose = point
+            orientation_checked = bool(
+                model.capabilities.requires("orientation_control"))
+
+        baseline = MoveToPoseSkill._capture_baseline(adapter, model)
+        result = adapter.execute_trajectory(execution_trajectory)
+        if result is None or not getattr(result, "success", False):
+            raise ValidationError("轨迹执行失败", stage="motion_execution",
+                                  detail=getattr(result, "error", "适配器未返回执行结果"))
+
+        evidence = MoveToPoseSkill._read_actual_joint_positions(adapter, model, baseline)
+        actual_q = evidence["joint_positions"]
+        joint_error = position_error = orientation_error = None
+        actual_pose = None
+        if trajectory.kind == "joint":
+            joint_error = float(np.max(np.abs(actual_q - final_target_joint)))
+            verified = bool(joint_error <= joint_tolerance)
+            failure_detail = {"joint_error": joint_error,
+                              "joint_tolerance": joint_tolerance}
+        else:
+            try:
+                actual_pose = MoveToPoseSkill._fk_pose(model, actual_q)
+            except Exception as exc:
+                raise ValidationError("执行后 FK 验证失败", stage="result_verification",
+                                      detail=str(exc)) from exc
+            if actual_pose.frame_id != final_target_pose.frame_id:
+                planar_alias = (
+                    model.kinematics_type == "planar_revolute"
+                    and final_target_pose.frame_id in MoveToPoseSkill._PLANAR_FRAME_ALIASES
+                    and actual_pose.frame_id in MoveToPoseSkill._PLANAR_FRAME_ALIASES)
+                if not planar_alias:
+                    raise ConfigurationError(
+                        "轨迹终点与实际末端位姿坐标系不一致且无可用变换",
+                        stage="result_verification",
+                        target_frame=final_target_pose.frame_id,
+                        actual_frame=actual_pose.frame_id)
+            position_error = float(np.linalg.norm(
+                actual_pose.position - final_target_pose.position))
+            orientation_error = MoveToPoseSkill._orientation_error_rad(
+                actual_pose.orientation, final_target_pose.orientation)
+            verified = bool(
+                position_error <= position_tolerance
+                and (not orientation_checked
+                     or orientation_error <= orientation_tolerance))
+            failure_detail = {"position_error_m": position_error,
+                              "orientation_error_rad": orientation_error,
+                              "position_tolerance_m": position_tolerance,
+                              "orientation_tolerance_rad": orientation_tolerance,
+                              "orientation_checked": orientation_checked}
+        if not verified:
+            raise ValidationError("执行后实际状态未到达轨迹终点",
+                                  stage="result_verification",
+                                  evidence_source=evidence["evidence_source"],
+                                  **failure_detail)
+        if context is not None:
+            context.set("actual_joint_positions", actual_q.copy())
+            if actual_pose is not None:
+                context.set("actual_end_effector_pose", actual_pose)
+        return {
+            "steps": int((getattr(result, "outputs", None) or {}).get(
+                "steps", len(trajectory))),
+            "verified": True, "verification_status": "passed",
+            "evidence_source": evidence["evidence_source"],
+            "joint_state_timestamp": evidence["joint_timestamp"],
+            "joint_order_remapped": evidence["joint_order_remapped"],
+            "actual_joint_positions": actual_q.copy(),
+            "final_target_joint_positions": (
+                None if final_target_joint is None else final_target_joint.copy()),
+            "joint_error": joint_error,
+            "position_error_m": position_error,
+            "orientation_error_rad": orientation_error,
+            "orientation_checked": orientation_checked,
+            "actual_pose": actual_pose,
+            "joint_tolerance": joint_tolerance,
+            "position_tolerance_m": position_tolerance,
+            "orientation_tolerance_rad": orientation_tolerance,
+        }
+
+    def verify(self, result, context=None):
+        actual = result.get("actual_joint_positions")
+        ok = (isinstance(actual, np.ndarray) and actual.ndim == 1
+              and np.all(np.isfinite(actual)) and result.get("verified") is True
+              and isinstance(result.get("steps"), int))
+        return VerificationInfo(bool(ok), {"trajectory_execution_verified": bool(ok)})
 
 
 class GraspSkill(BaseSkill):

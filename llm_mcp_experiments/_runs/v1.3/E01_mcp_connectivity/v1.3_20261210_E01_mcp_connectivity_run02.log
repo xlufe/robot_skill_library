@@ -1,0 +1,6 @@
+experiment=E01 mcp_connectivity
+run=2 date=20261210 mode=offline
+oracle_status=inconclusive final_status=inconclusive
+tools=9 calls=9
+executions=1
+oracle_failure_reason=missing evidence: normalize_evidence

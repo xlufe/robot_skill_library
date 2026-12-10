@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -32,6 +33,9 @@ class AgentRun:
     # 成本统计：每次 LLM 请求的实际 usage 与工具描述规模
     requests: list[dict] = field(default_factory=list)
     tools_schema_chars: int = 0
+    # 预算：终止原因与生效的 token 预算（供实验记录使用）
+    stop_reason: str = ""
+    token_budget: int | None = None
 
 
 class LlmAgent:
@@ -50,9 +54,18 @@ class LlmAgent:
         *,
         enable_tools: bool = True,
         max_turns: int = MAX_TURNS,
+        auditor: Any = None,
+        token_budget: int | None = None,
     ) -> AgentRun:
         started = time.perf_counter()
         run = AgentRun(messages=[dict(m) for m in messages])
+        if token_budget is None:
+            raw_budget = os.environ.get("RSL_EXPERIMENT_TOKEN_BUDGET", "").strip()
+            try:
+                token_budget = int(raw_budget) if raw_budget else None
+            except ValueError:
+                token_budget = None
+        run.token_budget = token_budget
         tools = openai_tool_schema(bridge.tools) if enable_tools else None
         run.tools_schema_chars = len(json.dumps(tools, ensure_ascii=False)) if tools else 0
         run_usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
@@ -84,6 +97,7 @@ class LlmAgent:
                     raise last_exc or RuntimeError("LLM 调用失败")
             except Exception as exc:  # noqa: BLE001
                 run.errors.append(f"llm_call_failed: {type(exc).__name__}: {redact(str(exc))[:300]}")
+                run.stop_reason = "llm_error"
                 break
 
             if response.usage:
@@ -123,6 +137,7 @@ class LlmAgent:
             if not message.tool_calls:
                 run.final_text = message.content or ""
                 run.turns = turn + 1
+                run.stop_reason = "final"
                 break
 
             for call in message.tool_calls:
@@ -143,21 +158,48 @@ class LlmAgent:
                     error_text = f"{type(exc).__name__}: {redact(str(exc))[:300]}"
                     run.errors.append(f"tool_call_failed: {name}: {error_text}")
                 duration = time.perf_counter() - started_call
-                run.tool_calls.append({
+                context_id = None
+                run_id = None
+                if isinstance(result, dict):
+                    context_id = result.get("context_id")
+                    run_id = result.get("run_id")
+                    if run_id is None and isinstance(result.get("result"), dict):
+                        run_id = result["result"].get("run_id")
+                call_record = {
+                    "tool_call_id": call.id,
                     "turn": turn + 1,
                     "name": name,
+                    "tool_name": name,
                     "arguments": arguments,
                     "result": result,
+                    "tool_result": result,
                     "is_error": is_error,
                     "error": error_text,
                     "duration_s": round(duration, 4),
-                })
+                    "context_id": context_id,
+                    "run_id": run_id,
+                    "origin": "llm_mcp",
+                }
+                run.tool_calls.append(call_record)
+                if auditor is not None and hasattr(auditor, "record_from_result"):
+                    auditor.record_from_result(
+                        tool_call_id=call.id, turn=turn + 1, tool_name=name,
+                        arguments=arguments, result=result, is_error=is_error,
+                        duration_s=duration, origin="llm_mcp", error=error_text)
                 run.messages.append({
                     "role": "tool",
                     "tool_call_id": call.id,
                     "content": json.dumps(result, ensure_ascii=False)[:12000] if result is not None else error_text,
                 })
+            run.turns = turn + 1
+            # 预算约束：超过 token 预算立即停止，避免无界消耗（D-02/D-03 整改）。
+            if token_budget and run_usage["total_tokens"] >= token_budget:
+                run.stop_reason = "token_budget_reached"
+                run.errors.append(
+                    f"token_budget_reached: {run_usage['total_tokens']} >= {token_budget}")
+                break
             if turn == max_turns - 1:
+                run.stop_reason = "max_turns_reached"
                 run.errors.append("max_turns_reached")
 
         run.token_usage = run_usage

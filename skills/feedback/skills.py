@@ -10,8 +10,10 @@ import numpy as np
 
 from core import (
     BaseSkill, SkillMetadata, SkillCategory, SkillLevel, ImplementationType,
-    Pose, WorldState, VerificationInfo, ValidationError, ConfigurationError, SkillParameter,
+    Pose, WorldState, ObjectState, VerificationInfo, ValidationError, ConfigurationError,
+    SkillParameter, quat_to_rotmat,
 )
+from common.geometry.collision import collision_pairs
 
 
 def _quat_angle(q0: np.ndarray, q1: np.ndarray) -> float:
@@ -538,3 +540,273 @@ class DetectObjectSlippageSkill(BaseSkill):
         ok = (isinstance(result.get("slipped"), bool)
               and isinstance(result.get("assessable"), bool))
         return VerificationInfo(ok, {"slippage_decision_valid": ok})
+
+
+class DetectCollisionEventSkill(BaseSkill):
+    """比较执行前后物体集合，检测新出现/解除的包围盒碰撞对。"""
+
+    @classmethod
+    def build_metadata(cls):
+        return SkillMetadata(
+            skill_id="feedback.detect_collision_event", name="Detect Collision Event",
+            description="比较执行前后的物体集合，报告新出现、解除与持续的包围盒碰撞对",
+            category=SkillCategory.FEEDBACK, level=SkillLevel.L2,
+            inputs={"before_objects": "dict", "after_objects": "dict"},
+            parameter_specs=(
+                SkillParameter("padding_m", "float", required=False, default=0.0,
+                               unit="m", value_range=(0.0, 1.0),
+                               description="每个包围盒向外扩张的余量"),
+                SkillParameter("frame_id", "str", required=False, default=None,
+                               allows_none=True,
+                               description="可选坐标系；提供时必须与物体坐标系一致"),
+            ),
+            outputs={"collision_event": "bool", "new_pairs": "list",
+                     "resolved_pairs": "list", "persisting_pairs": "list",
+                     "before_pair_count": "int", "after_pair_count": "int",
+                     "frame_id": "str"},
+            output_semantics={
+                "collision_event": "执行后出现 before 中不存在的碰撞对时为 true",
+                "new_pairs": "after - before 的碰撞对",
+                "resolved_pairs": "before - after 的碰撞对",
+                "persisting_pairs": "before 与 after 的交集",
+                "before_pair_count": "执行前碰撞对数量",
+                "after_pair_count": "执行后碰撞对数量",
+                "frame_id": "比较所用坐标系",
+            },
+            units={"padding_m": "m"},
+            frame_requirement="before_objects 与 after_objects 的所有位姿必须处于同一坐标系。",
+            unsupported_conditions=("物体集合坐标系不一致", "物体不是有效 ObjectState"),
+            success_criteria=("new/resolved/persisting 三组与前后碰撞对集合一致",),
+            scope="基于 ObjectState 有向包围盒的状态差分；不接入碰撞引擎或事件流。",
+            math_formula="P(t)={pairs colliding}; new=P(after)-P(before); resolved=P(before)-P(after)",
+            algorithm="分别对前后物体集合做 OBB SAT，比较碰撞对集合。",
+            exceptions=("VALIDATION_ERROR: 物体集合或坐标系统不一致",),
+            examples=({"inputs": {
+                "before_objects": {"a": {"$type": "ObjectState", "object_id": "a",
+                                         "pose": {"$type": "Pose", "position": [0, 0, 0],
+                                                  "frame_id": "base"},
+                                         "dimensions": [0.1, 0.1, 0.1]},
+                                   "b": {"$type": "ObjectState", "object_id": "b",
+                                         "pose": {"$type": "Pose", "position": [0.5, 0, 0],
+                                                  "frame_id": "base"},
+                                         "dimensions": [0.1, 0.1, 0.1]}},
+                "after_objects": {"a": {"$type": "ObjectState", "object_id": "a",
+                                        "pose": {"$type": "Pose", "position": [0, 0, 0],
+                                                 "frame_id": "base"},
+                                        "dimensions": [0.1, 0.1, 0.1]},
+                                  "b": {"$type": "ObjectState", "object_id": "b",
+                                        "pose": {"$type": "Pose", "position": [0.05, 0, 0],
+                                                 "frame_id": "base"},
+                                        "dimensions": [0.1, 0.1, 0.1]}}},
+                "outputs": {"collision_event": True}},
+                      ),
+            implementation_type=ImplementationType.RULE,
+            tags=["collision", "event", "monitoring"],
+        )
+
+    def execute(self, inputs, context):
+        before = inputs["before_objects"]
+        after = inputs["after_objects"]
+        for label, objects in (("before_objects", before), ("after_objects", after)):
+            if not isinstance(objects, dict):
+                raise ValidationError(f"{label} 必须为 object_id → ObjectState 字典")
+            for name, obj in objects.items():
+                if not isinstance(obj, ObjectState) or not obj.valid:
+                    raise ValidationError(f"{label} 的值必须为有效 ObjectState", object_id=name)
+        padding = float(inputs.get("padding_m", 0.0))
+        if not np.isfinite(padding) or padding < 0:
+            raise ValidationError("padding_m 必须为非负有限值")
+        all_objects = list(before.values()) + list(after.values())
+        frames = {obj.pose.frame_id for obj in all_objects}
+        if len(frames) > 1:
+            raise ValidationError("碰撞事件检测要求前后物体处于同一坐标系",
+                                  frames=sorted(frames))
+        object_frame = next(iter(frames), "unknown")
+        requested_frame = inputs.get("frame_id")
+        if requested_frame is not None:
+            if not isinstance(requested_frame, str) or not requested_frame.strip():
+                raise ValidationError("frame_id 必须为非空字符串或 None")
+            if all_objects and requested_frame != object_frame:
+                raise ValidationError("frame_id 与物体坐标系不一致",
+                                      expected=object_frame, actual=requested_frame)
+            object_frame = requested_frame
+        before_pairs = set(collision_pairs(before, padding))
+        after_pairs = set(collision_pairs(after, padding))
+        new_pairs = sorted(after_pairs - before_pairs)
+        resolved = sorted(before_pairs - after_pairs)
+        persisting = sorted(before_pairs & after_pairs)
+        return {
+            "collision_event": bool(new_pairs),
+            "new_pairs": [[a, b] for a, b in new_pairs],
+            "resolved_pairs": [[a, b] for a, b in resolved],
+            "persisting_pairs": [[a, b] for a, b in persisting],
+            "before_pair_count": len(before_pairs),
+            "after_pair_count": len(after_pairs),
+            "frame_id": object_frame,
+        }
+
+    def verify(self, result, context=None):
+        groups = ("new_pairs", "resolved_pairs", "persisting_pairs")
+        ok = (isinstance(result.get("collision_event"), (bool, np.bool_))
+              and all(isinstance(result.get(name), list) for name in groups)
+              and result.get("collision_event") == bool(result.get("new_pairs")))
+        return VerificationInfo(bool(ok), {"collision_event_consistent": bool(ok)})
+
+
+class VerifyInsertionSkill(BaseSkill):
+    """按插入方向、同轴度、横向偏移与插入深度验证装配插入结果。"""
+
+    @classmethod
+    def build_metadata(cls):
+        return SkillMetadata(
+            skill_id="feedback.verify_insertion", name="Verify Insertion",
+            description="按同轴度、横向偏移与插入深度验证物体是否已插入目标",
+            category=SkillCategory.FEEDBACK, level=SkillLevel.L2,
+            inputs={"inserted_object": "ObjectState", "receptacle": "ObjectState",
+                    "approach_direction": "np.ndarray"},
+            parameter_specs=(
+                SkillParameter("insertion_axis", "np.ndarray", required=False,
+                               default=np.array([0.0, 0.0, 1.0]),
+                               description="两个物体局部坐标中的插入轴方向"),
+                SkillParameter("axis_tolerance_rad", "float", required=False, default=0.05,
+                               unit="rad", value_range=(1e-9, 3.141592653589793),
+                               description="同轴度允许的最大夹角"),
+                SkillParameter("position_tolerance_m", "float", required=False, default=0.005,
+                               unit="m", value_range=(1e-9, 1.0),
+                               description="垂直于插入方向的最大横向偏移"),
+                SkillParameter("min_insertion_depth_m", "float", required=False, default=0.005,
+                               unit="m", value_range=(0.0, 10.0),
+                               description="判定插入成功的最小深度"),
+            ),
+            outputs={"inserted": "bool", "aligned": "bool", "position_ok": "bool",
+                     "depth_ok": "bool", "axis_error_rad": "float",
+                     "lateral_offset_m": "float", "insertion_depth_m": "float",
+                     "reason": "str", "frame_id": "str",
+                     "axis_tolerance_rad": "float", "position_tolerance_m": "float",
+                     "min_insertion_depth_m": "float"},
+            output_semantics={
+                "inserted": "aligned 且 position_ok 且 depth_ok",
+                "aligned": "两物体局部插入轴夹角 <= axis_tolerance_rad",
+                "position_ok": "垂直于插入方向的横向偏移 <= position_tolerance_m",
+                "depth_ok": "insertion_depth_m >= min_insertion_depth_m",
+                "axis_error_rad": "两物体局部插入轴的最小夹角（rad）",
+                "lateral_offset_m": "两物体中心差在垂直于插入方向平面上的投影长度",
+                "insertion_depth_m": "插入物体中心沿接近方向越过目标近端面的有符号距离",
+                "reason": "ok 或首个失败项 axis_misaligned / lateral_offset / insufficient_depth",
+                "frame_id": "两个物体共同的坐标系",
+                "axis_tolerance_rad": "本次使用的同轴度容差",
+                "position_tolerance_m": "本次使用的横向偏移容差",
+                "min_insertion_depth_m": "本次使用的最小插入深度",
+            },
+            units={"axis_tolerance_rad": "rad", "position_tolerance_m": "m",
+                   "min_insertion_depth_m": "m", "axis_error_rad": "rad",
+                   "lateral_offset_m": "m", "insertion_depth_m": "m"},
+            frame_requirement="inserted_object 与 receptacle 的 pose.frame_id 必须相同；"
+                              "approach_direction 在该坐标系中表达。",
+            unsupported_conditions=("物体坐标系不一致", "approach_direction/insertion_axis 为零向量",
+                                    "无插入几何模型或传感器时不代表真实装配成功"),
+            success_criteria=("三项布尔均按几何量计算，inserted 等于三者逻辑与",),
+            scope=("仅验证几何关系（OBB 中心、尺寸、方向）；不执行插入动作、不做接触力或"
+                   "真实装配质量评估。"),
+            math_formula=("axis_err=acos(|a_ins·a_rec|); lateral=||Δ-(Δ·u)u||; "
+                          "depth=Δ·u+h_rec(u)"),
+            algorithm="把局部插入轴变换到共同坐标系，计算夹角、横向偏移与沿接近方向的深度。",
+            exceptions=("VALIDATION_ERROR: 物体/方向/容差非法",),
+            examples=({"inputs": {
+                "inserted_object": {"$type": "ObjectState", "object_id": "peg",
+                                    "pose": {"$type": "Pose", "position": [0, 0, 0.05],
+                                             "frame_id": "base"},
+                                    "dimensions": [0.02, 0.02, 0.10]},
+                "receptacle": {"$type": "ObjectState", "object_id": "hole",
+                               "pose": {"$type": "Pose", "position": [0, 0, 0],
+                                        "frame_id": "base"},
+                               "dimensions": [0.08, 0.08, 0.04]},
+                "approach_direction": [0, 0, -1]},
+                "outputs": {"inserted": True}},
+                      ),
+            implementation_type=ImplementationType.SOLVER,
+            tags=["assembly", "insertion", "verification"],
+        )
+
+    def execute(self, inputs, context):
+        inserted = inputs["inserted_object"]
+        receptacle = inputs["receptacle"]
+        for label, obj in (("inserted_object", inserted), ("receptacle", receptacle)):
+            if not isinstance(obj, ObjectState) or not obj.valid:
+                raise ValidationError(f"{label} 必须为有效 ObjectState")
+        if inserted.pose.frame_id != receptacle.pose.frame_id:
+            raise ValidationError("插入物体与目标坐标系不一致",
+                                  inserted_frame=inserted.pose.frame_id,
+                                  receptacle_frame=receptacle.pose.frame_id)
+        approach = self._unit_vector(inputs["approach_direction"], "approach_direction")
+        axis = self._unit_vector(inputs.get("insertion_axis", [0.0, 0.0, 1.0]),
+                                 "insertion_axis")
+        axis_tolerance = float(inputs.get("axis_tolerance_rad", 0.05))
+        position_tolerance = float(inputs.get("position_tolerance_m", 0.005))
+        min_depth = float(inputs.get("min_insertion_depth_m", 0.005))
+        for name, value, lower, upper in (
+                ("axis_tolerance_rad", axis_tolerance, 0.0, np.pi),
+                ("position_tolerance_m", position_tolerance, 0.0, 1.0),
+                ("min_insertion_depth_m", min_depth, -1e-12, 10.0)):
+            if not np.isfinite(value) or value <= lower or value > upper:
+                raise ValidationError(f"{name} 超出允许范围", value=value)
+
+        R_ins = quat_to_rotmat(np.asarray(inserted.pose.orientation, dtype=float))
+        R_rec = quat_to_rotmat(np.asarray(receptacle.pose.orientation, dtype=float))
+        axis_ins = R_ins @ axis
+        axis_rec = R_rec @ axis
+        dot = float(np.clip(abs(np.dot(axis_ins, axis_rec)), -1.0, 1.0))
+        axis_error = float(np.arccos(dot))
+
+        delta = np.asarray(inserted.pose.position, dtype=float) - np.asarray(
+            receptacle.pose.position, dtype=float)
+        lateral_vec = delta - float(np.dot(delta, approach)) * approach
+        lateral = float(np.linalg.norm(lateral_vec))
+
+        half_rec = np.asarray(receptacle.dimensions, dtype=float) / 2.0
+        local_approach = R_rec.T @ approach
+        receptacle_radius = float(np.sum(np.abs(local_approach) * half_rec))
+        depth = float(np.dot(delta, approach) + receptacle_radius)
+
+        aligned = bool(axis_error <= axis_tolerance)
+        position_ok = bool(lateral <= position_tolerance)
+        depth_ok = bool(depth >= min_depth)
+        inserted_ok = bool(aligned and position_ok and depth_ok)
+        if not aligned:
+            reason = "axis_misaligned"
+        elif not position_ok:
+            reason = "lateral_offset"
+        elif not depth_ok:
+            reason = "insufficient_depth"
+        else:
+            reason = "ok"
+        return {
+            "inserted": inserted_ok, "aligned": aligned, "position_ok": position_ok,
+            "depth_ok": depth_ok, "axis_error_rad": axis_error,
+            "lateral_offset_m": lateral, "insertion_depth_m": depth,
+            "reason": reason, "frame_id": inserted.pose.frame_id,
+            "axis_tolerance_rad": axis_tolerance,
+            "position_tolerance_m": position_tolerance,
+            "min_insertion_depth_m": min_depth,
+        }
+
+    @staticmethod
+    def _unit_vector(value, name: str) -> np.ndarray:
+        vector = np.asarray(value, dtype=float)
+        if vector.shape != (3,) or not np.all(np.isfinite(vector)):
+            raise ValidationError(f"{name} 必须为有限三维向量")
+        norm = float(np.linalg.norm(vector))
+        if norm <= 1e-12:
+            raise ValidationError(f"{name} 不得为零向量")
+        return vector / norm
+
+    def verify(self, result, context=None):
+        flags = ("inserted", "aligned", "position_ok", "depth_ok")
+        ok = (all(isinstance(result.get(name), (bool, np.bool_)) for name in flags)
+              and result.get("inserted") == (
+                  result.get("aligned") and result.get("position_ok")
+                  and result.get("depth_ok"))
+              and np.isfinite(result.get("axis_error_rad", np.nan))
+              and np.isfinite(result.get("lateral_offset_m", np.nan))
+              and np.isfinite(result.get("insertion_depth_m", np.nan)))
+        return VerificationInfo(bool(ok), {"insertion_assessment_consistent": bool(ok)})

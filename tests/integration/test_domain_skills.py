@@ -24,14 +24,14 @@ class DomainTestBase(unittest.TestCase):
         self.model = RobotModel.create_planar_arm()
         self.adapter = MockRobotAdapter(self.model)
         self.registry = SkillRegistry()
-        all_classes = (ALL_SKILL_CLASSES + [
+        self.all_classes = (ALL_SKILL_CLASSES + [
             NormalizeVectorSkill, TransformPointsSkill, InterpolateSegmentSkill,
             RotationMatrixToQuaternionSkill, QuaternionToRotationMatrixSkill,
             DecomposeTransformSkill, CoordinateTransformSkill,
             ForwardKinematicsSkill, InverseKinematicsSkill, ComputeJacobianSkill,
             CheckJointLimitsSkill, CheckReachabilitySkill,
         ])
-        for cls in all_classes:
+        for cls in self.all_classes:
             self.registry.register(cls())
         self.context = SkillContext(
             robot_adapter=self.adapter,
@@ -47,7 +47,7 @@ class DomainTestBase(unittest.TestCase):
         return r.outputs
 
     def test_registration_integrity(self):
-        self.assertEqual(len(self.registry), 47)
+        self.assertEqual(len(self.registry), len(self.all_classes))
         self.assertEqual(self.registry.check_all_dependencies(), {})
         self.assertEqual(self.registry.detect_cycles(), [])
 

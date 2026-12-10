@@ -20,6 +20,75 @@
 | `generate_report.py` | 生成 lib-Report 报告 |
 | `test_evaluation.py` | 评价器针对性测试（18 例） |
 | `test_environment.py` | 环境隔离与调用追踪测试 |
+| `test_tool_tracing.py` | 代码层 MCP 工具追踪测试：9 个工具均记录、失败/异常记录、六项调用验证、Context 生命周期、分层统计与源码版本 |
+| `test_task_agent.py` | 任务级 Agent 离线测试（21 项）：技能白名单过滤、检索→Metadata→执行顺序、恢复上限、TaskRecord、Trace、Context 隔离、Mock provenance |
+| `task_policy.py` | 任务级分级白名单与 MCP 调用守卫（`PolicyBridge`） |
+| `task_agent.py` | `TaskAgent` / `TaskRecord`：任务状态、失败原因、恢复次数、run_id、provenance |
+| `task_scenarios.py` | 空间计算、抓取放置、规划、不可达、缺失物体、抓取失败、双臂不支持场景 |
+| `run_task_scenarios.py` | 真实 LLM 场景运行器，保存完整任务记录 |
+| `live_task_check.py` | 真实 LLM API 验收测试（需 `RSL_LIVE_LLM=1`，不进入默认离线套件） |
+| `v13/recovery.py` | v1.3 恢复状态机：诊断/Trace/决策不计数，只有 retry/replan 消耗预算 |
+| `v13/provenance.py` | v1.3 关键动作 provenance 校验（来源/环境/run_id/context_id） |
+| `v13/audit.py` | v1.3 MCP 工具调用审计（LLM vs 内部调用、完整字段、脱敏） |
+| `v13/experiments.py` | v1.3 E01–E09 实验矩阵、重复次数与独立预期结果 |
+| `v13/oracle`（在 `verifier.py`） | 独立 Task Oracle：最终状态由证据与 numpy 复算决定 |
+| `v13/metrics.py` | v1.3 统一指标（连接/发现/调用/正确性/恢复/隔离/成本等） |
+| `v13/naming.py` | `v1.3_YYYYMMDD_E##_name_run##` 命名、run 编号与结果路径 |
+| `v13/known_defects.py` | 已知技能缺陷登记与独立 MCP 复现 |
+| `v13/runner.py` | v1.3 实验执行编排（`--plan` 不执行；真实执行需人工显式触发） |
+| `v13/schema/v1.3_experiment.schema.json` | v1.3 实验记录 JSON Schema |
+
+## 任务级 Agent（第七阶段 A）
+
+`TaskAgent` 把 LLM 从 Common 数学技能实验扩展到任务级发现与编排：
+
+```powershell
+python -m llm_mcp_experiments.run_task_scenarios --scenario all
+python -m llm_mcp_experiments.run_task_scenarios --scenario pick_place --max-turns 25
+```
+
+- 只通过现有 MCP 9 个工具操作技能库，不生成/执行任意 Python 代码。
+- 默认只开放 51 个纯计算 L1/L2 技能；状态读取、机器人动作、夹爪原语与 L3 工作流
+  分别需要显式开关，且只允许人工审查过的白名单。
+- `PolicyBridge` 在 MCP 层强制：先检索 → 读 Metadata → 再执行；未授权技能、
+  offline 机器人动作、超过恢复预算的调用都会被结构化拒绝。
+- 任务记录包含 `task_id/task_description/selected_skills/skill_metadata/
+  execution_plan/execution_steps/step_results/failure_reason/recovery_attempts/
+  final_status/provenance/run_ids/context_ids`。
+- Mock 场景必须显式启动 `python -m robot_skill_mcp --mode mock`；记录标记
+  `source=mock`、`execution_mode=mock`、`validation_environment=mock_scene`。
+  offline 模式不会自动回退 Mock。
+
+真实 LLM 验收测试：
+
+```powershell
+$env:RSL_LIVE_LLM = "1"
+$env:DEEPSEEK_API_KEY = "..."
+python -m unittest llm_mcp_experiments.live_task_check -v
+```
+
+详细架构、七个场景结果、Trace/provenance 与 MuJoCo 差距见
+[`docs/LLM任务级集成报告.md`](../docs/LLM任务级集成报告.md)。
+
+## v1.3 独立实验体系（代码已建；正式实验未执行）
+
+```powershell
+# 只打印 E01–E09 矩阵与预期结果，不执行、不创建文件
+python -m llm_mcp_experiments.v13.runner --plan
+
+# 真实执行（人工显式触发；未设置 RSL_LIVE_LLM=1 会拒绝）
+$env:RSL_LIVE_LLM = "1"
+python -m llm_mcp_experiments.v13.runner --execute E01
+```
+
+- 最终状态由 `verifier.evaluate_oracle` 决定；LLM 声明只记录为
+  `agent_declared_status`；
+- 每个实验独立 MCP Server 子进程/Context/结果目录；命名与 Schema 见
+  `examples/experiments/v1.3/README.md`；
+- 确定性测试：`test_v13_recovery/oracle/provenance/audit/naming_schema/
+  mcp_integration/runner_deterministic`，均不依赖真实 LLM；
+- `perception.estimate_object_dimensions` 已知缺陷登记在
+  `v13/known_defects.py`，未修复、不静默绕过。
 
 ## 配置
 
@@ -105,4 +174,15 @@ python -m llm_mcp_experiments.generate_report
 ```powershell
 python -m unittest llm_mcp_experiments.test_environment -v
 python -m unittest llm_mcp_experiments.test_evaluation -v
+python -m unittest llm_mcp_experiments.test_tool_tracing -v
+python -m unittest llm_mcp_experiments.test_task_agent -v
 ```
+
+`test_tool_tracing.py` 不连接真实 LLM 或 MCP Server，用注入的 `_invoke_tool`
+验证 `SkillClient` 在 `_call_tool()` 层记录全部 9 个 MCP 工具（不只
+`execute_skill`），并检查 `code_runner` 收集、`evaluate` 的六项调用验证、
+Context 生命周期、分层统计与源码版本。真实 LLM 调用仍需 API Key 与网络，
+不属于可重复的离线单元测试。
+
+本目录是**独立实验模块**，不属于核心技能库的 Agent 层；技能库本身不集成自主
+LLM Agent，所有实验结论只描述该实验的 Mock/MCP 调用，不代表真实机器人验证。

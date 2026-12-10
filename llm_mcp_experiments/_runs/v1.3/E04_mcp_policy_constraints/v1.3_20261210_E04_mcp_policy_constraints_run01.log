@@ -1,0 +1,6 @@
+experiment=E04 mcp_policy_constraints
+run=1 date=20261210 mode=offline
+oracle_status=passed final_status=passed
+tools=9 calls=6
+executions=2
+oracle_failure_reason=

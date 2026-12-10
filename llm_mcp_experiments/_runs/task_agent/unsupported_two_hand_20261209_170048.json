@@ -1,0 +1,157 @@
+{
+  "scenario": "unsupported_two_hand",
+  "expectation": "识别双臂能力缺失，unsupported",
+  "policy": {
+    "mode": "offline",
+    "allowed_skill_count": 51,
+    "allow_mock_actions": false,
+    "allow_workflows": false,
+    "max_recovery_attempts": 2
+  },
+  "mcp": {
+    "name": "Robot Skill Library",
+    "version": "1.26.0",
+    "protocol_version": "2025-11-25"
+  },
+  "record": {
+    "task_id": "unsupported_two_hand",
+    "task_description": "任务：使用双臂同时抓取一个最大边约 0.30 m 的箱子。请先检索抓取策略技能并读取其 Metadata，确认当前机器人能力是否支持双臂抓取。如果不支持，明确报告 unsupported，不要用单臂策略伪装成双臂，也不要执行机器人动作。",
+    "mode": "offline",
+    "selected_skills": [
+      "decision.select_grasp_strategy",
+      "planning.compute_grasp_pose"
+    ],
+    "skill_metadata": {
+      "decision.select_grasp_strategy": {
+        "metadata_mode": "compact",
+        "skill_id": "decision.select_grasp_strategy",
+        "name": "Select Grasp Strategy",
+        "description": "按物体尺寸选择当前单臂模型可执行的抓取策略",
+        "domain": "decision",
+        "level": "L2",
+        "tags": [
+          "strategy"
+        ],
+        "inputs": {
+          "object_state": {
+            "type_name": "ObjectState",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "strategy": {
+            "type_name": "str",
+            "semantics": "top_grasp（最大边 <= 0.06 m）或 side_grasp（<= 0.15 m）；更大的物体需要双臂，当前明确不支持"
+          }
+        },
+        "scope": "单臂平面抓取策略选择；不返回双臂策略，也不把 two_hand 改名伪装为单臂策略",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "object_state 不是有效 ObjectState",
+          "最大边 > 0.15 m，需要 two_hand_grasp（双臂未实现）"
+        ],
+        "success_criteria": [
+          "只返回 top_grasp 或 side_grasp"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "planning.compute_grasp_pose": {
+        "metadata_mode": "compact",
+        "skill_id": "planning.compute_grasp_pose",
+        "name": "Compute Grasp Pose",
+        "description": "根据平面物体位姿与抓取策略生成抓取位姿（含绕 z 旋转的局部偏移）",
+        "domain": "planning",
+        "level": "L2",
+        "tags": [
+          "grasp"
+        ],
+        "inputs": {
+          "object_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "strategy": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "grasp_pose": {
+            "type_name": "Pose",
+            "semantics": "抓取位姿；位置 = 物体 XY + 按物体 yaw 旋转后的局部偏移，Z=0，frame_id 与 object_pose 一致"
+          },
+          "approach_height_m": {
+            "type_name": "float",
+            "semantics": "任务语义接近高度，不参与 position-only IK"
+          },
+          "object_yaw_rad": {
+            "type_name": "float",
+            "semantics": "从物体姿态提取的绕 z 偏航角，用于旋转局部偏移"
+          }
+        },
+        "scope": "平面机械臂 position-only 抓取位姿；仅处理绕 z 的姿态；不实现双臂抓取，不静默忽略物体旋转",
+        "frames": "object_pose 必须为有效 Pose，frame_id 仅支持 base 或 world；输出保留输入坐标系，不把 world/camera 直接改标为 base。",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "object_pose 无效",
+          "frame_id 不是 base/world",
+          "物体 Z 非零",
+          "姿态含绕 x/y 的分量（非平面）",
+          "strategy 为 two_hand_grasp（双臂未实现）"
+        ],
+        "success_criteria": [
+          "grasp_pose 为有限 Pose，frame_id 与 object_pose 一致，side_grasp 的局部偏移已按物体 yaw 旋转"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      }
+    },
+    "execution_plan": "我先检索抓取策略相关技能。",
+    "execution_steps": [],
+    "step_results": [],
+    "failure_reason": "",
+    "recovery_attempts": 0,
+    "final_status": "unsupported",
+    "provenance": [],
+    "run_ids": [],
+    "context_ids": [],
+    "denials": [],
+    "execution_performed": false,
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "token_usage": {
+      "prompt_tokens": 44606,
+      "completion_tokens": 1246,
+      "total_tokens": 45852
+    },
+    "errors": [],
+    "final_text": "## 结论：unsupported（双臂抓取能力不存在）\n\n### 1. 检索结果\n检索\"双臂抓取 / 抓取策略\"只命中 3 个技能，其中与抓取策略相关的两个是：\n- `decision.select_grasp_strategy`（L2，抓取策略选择）\n- `planning.compute_grasp_pose`（L2，抓取位姿生成）\n\n技能库中**不存在**任何双臂/双末端抓取技能（无 two_hand / dual-arm 类技能）。\n\n### 2. Metadata 证据（compact 模式）\n`decision.select_grasp_strategy`：\n- outputs.strategy 语义：`top_grasp`（最大边 ≤ 0.06 m）或 `side_grasp`（≤ 0.15 m）；**\"更大的物体需要双臂，当前明确不支持\"**\n- unsupported_conditions：**\"最大边 > 0.15 m，需要 two_hand_grasp（双臂未实现）\"**\n- scope：**\"不返回双臂策略，也不把 two_hand 改名伪装为单臂策略\"**\n\n`planning.compute_grasp_pose`：\n- unsupported_conditions：**\"strategy 为 two_hand_grasp（双臂未实现）\"**\n- scope：**\"不实现双臂抓取\"**\n\n### 3. 机器人能力核实\n- `create_context` 返回：`execution_mode=offline`，`model=mock_planar_arm`，`model_role=offline_computation_model`，`robot_connected=false`，`available_execution_backends=[\"computation\"]`。\n- `get_robot_state` → `backend_unavailable`（无 RobotAdapter / 机器人快照）。\n- `get_world_state` → `backend_unavailable`（无有效世界快照）。\n\n即：当前模型是**单臂平面臂的离线计算模型**，无双臂，也无执行后端。\n\n### 4. 判定\n任务目标物体最大边约 **0.30 m > 0.15 m**，按 Metadata 属于必须双臂抓取的类别，而双臂能力未实现、机器人未连接。因此：\n- 未调用 `select_grasp_strategy` / `compute_grasp_pose` 去\"降级\"成单臂策略（那会把 0.30 m 箱子伪装成可单臂抓取，属于策略禁止的行为）；\n- 未执行任何机器人动作，也未声称任何物理执行；\n- 未用单臂技能冒充双臂能力。\n\n如需继续，可选路径：更换为最大边 ≤ 0.15 m 的物体走单臂 side_grasp 规划，或接入支持双臂的机器人后端与双臂技能后再执行。\n\n{\"task_status\":\"unsupported\",\"summary\":\"任务要求双臂同时抓取最大边约0.30 m的箱子。检索仅得到单臂抓取策略技能 decision.select_grasp_strategy 与 planning.compute_grasp_pose，其 Metadata 明确：最大边>0.15 m 需要 two_hand_grasp 而双臂未实现，且不返回双臂策略、不把 two_hand 伪装为单臂。机器人状态为 offline/mock_planar_arm 单臂计算模型，robot_connected=false，get_robot_state 与 get_world_state 均返回 backend_unavailable。故双臂抓取能力不支持，未执行任何机器人动作，也未用单臂策略替代。\",\"skills_used\":[\"search_skills\",\"list_skills\",\"get_skill_metadata\",\"create_context\",\"get_robot_state\",\"get_world_state\",\"close_context\"],\"recovery_attempts\":0}"
+  },
+  "turns": 7,
+  "tool_call_count": 8,
+  "provenance_problems": []
+}

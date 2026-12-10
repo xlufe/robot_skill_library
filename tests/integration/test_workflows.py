@@ -110,6 +110,12 @@ class TestCubeStack(WorkflowTestBase):
                                            supports_vertical_motion=True),
             dof=3, max_velocity=self.model.max_velocity,
             effective_joint_limits=self.model.effective_joint_limits,
+            # 执行层的关节名称/限位/新鲜度校验仍以真实适配器模型为准。
+            joint_names=self.model.joint_names,
+            joint_lower=self.model.joint_lower,
+            joint_upper=self.model.joint_upper,
+            within_limits=self.model.within_limits,
+            kinematics_type="planar_revolute",
         )
         for obj in self.context.world_state.objects.values():
             obj.pose.frame_id = "base"

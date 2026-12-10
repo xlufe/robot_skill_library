@@ -1,0 +1,1149 @@
+{
+  "scenario": "recovery_unreachable",
+  "expectation": "失败诊断 + 有限恢复，failed",
+  "policy": {
+    "mode": "mock",
+    "allowed_skill_count": 66,
+    "allow_mock_actions": true,
+    "allow_workflows": false,
+    "max_recovery_attempts": 2
+  },
+  "mcp": {
+    "name": "Robot Skill Library",
+    "version": "1.26.0",
+    "protocol_version": "2025-11-25"
+  },
+  "record": {
+    "task_id": "recovery_unreachable",
+    "task_description": "任务：把 red_cube 移动到 base 系 [2.0, 0.0, 0.0]。如果某一步失败，请读取 error.error_code、error.message 和该次调用的 run_id，调用 get_execution_trace 查看真实调用链，再用 decision.decide_recovery_action 判断 retry/replan/abort。最多恢复 2 次；无法恢复时停止并报告 failed，不得把不可达目标判定为成功。",
+    "mode": "mock",
+    "selected_skills": [
+      "execution.move_to_pose",
+      "execution.grasp",
+      "execution.place",
+      "common.kinematics.check_reachability",
+      "common.kinematics.inverse_kinematics",
+      "decision.decide_recovery_action",
+      "common.kinematics.forward_kinematics"
+    ],
+    "skill_metadata": {
+      "execution.move_to_pose": {
+        "metadata_mode": "compact",
+        "skill_id": "execution.move_to_pose",
+        "name": "Move To Pose",
+        "description": "移动到目标位姿；执行后读取实际关节状态并做 FK 回代验证",
+        "domain": "execution",
+        "level": "L2",
+        "tags": [
+          "motion"
+        ],
+        "inputs": {
+          "target_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "joint_positions": {
+            "type_name": "np.ndarray",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "position_tolerance_m": {
+            "type_name": "float",
+            "required": false,
+            "unit": "m",
+            "default": 0.01,
+            "value_range": [
+              1e-09,
+              1.0
+            ],
+            "semantic": ""
+          },
+          "orientation_tolerance_rad": {
+            "type_name": "float",
+            "required": false,
+            "unit": "rad",
+            "default": 0.05,
+            "value_range": [
+              1e-09,
+              3.15
+            ],
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "position_error_m": {
+            "type_name": "float",
+            "semantics": "actual_pose 与 target_pose 的位置欧氏距离，单位 m"
+          },
+          "orientation_error_rad": {
+            "type_name": "float",
+            "semantics": "actual_pose 与 target_pose 的相对四元数最短弧角，单位 rad"
+          },
+          "target_pose": {
+            "type_name": "Pose",
+            "semantics": ""
+          },
+          "actual_pose": {
+            "type_name": "Pose",
+            "semantics": "执行后实际关节经当前 RobotModel FK 回代的末端位姿"
+          },
+          "actual_joint_positions": {
+            "type_name": "np.ndarray",
+            "semantics": "执行后从适配器读回并证明新鲜的关节位置"
+          },
+          "position_tolerance_m": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "orientation_tolerance_rad": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "orientation_checked": {
+            "type_name": "bool",
+            "semantics": "仅当模型声明 orientation_control 时姿态误差参与判定；不支持时非恒等目标姿态会在执行前被拒绝"
+          },
+          "execution_confirmed": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "verified": {
+            "type_name": "bool",
+            "semantics": "实际状态证据存在且新鲜、位置/姿态（如启用）均在容差内"
+          },
+          "verification_status": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "failure_stage": {
+            "type_name": "str",
+            "semantics": "空串表示成功；result_verification 表示执行后验证失败"
+          },
+          "source_of_motion": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "evidence_source": {
+            "type_name": "str",
+            "semantics": "robot_state 或 get_joint_positions，标明实际关节证据来源"
+          },
+          "joint_state_timestamp": {
+            "type_name": "float",
+            "semantics": "实际关节样本的采集/更新时间戳（Unix 秒）"
+          },
+          "joint_order_remapped": {
+            "type_name": "bool",
+            "semantics": "关节名称集合一致但顺序不同时，是否已重排为模型顺序"
+          }
+        },
+        "scope": "执行后独立 FK 回代；关节样本时间戳必须严格大于执行前基线，相等即拒绝；关节名称须与模型一致，顺序不同自动重排，名称空按 Adapter 模型顺序契约；姿态检查仅在模型声明 orientation_control 时生效；serial_chain 不套用 base/world 重合",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "目标超出平面工作空间",
+          "模型未声明 orientation_control 时提供非恒等目标姿态",
+          "无法读取执行后的实际关节状态",
+          "执行后状态无法证明已更新（时间戳不新或接口不可读）",
+          "关节名称重复、未知、缺失、数量与 dof 不一致或无法建立映射",
+          "提供的 joint_positions 超出模型硬限位（执行前拒绝）",
+          "执行后 FK 无法完成",
+          "目标与实际位姿坐标系不一致且平面 base/world 约定不适用（无变换来源）",
+          "位置或姿态误差超过容差"
+        ],
+        "success_criteria": [
+          "运动执行成功，执行后实际关节状态可证明为新数据，且 FK 回代位姿满足位置与姿态容差"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "execution.grasp": {
+        "metadata_mode": "compact",
+        "skill_id": "execution.grasp",
+        "name": "Grasp",
+        "description": "闭合夹爪抓取目标物体（经过存在性与距离检查）",
+        "domain": "execution",
+        "level": "L2",
+        "tags": [
+          "manipulation"
+        ],
+        "inputs": {
+          "object_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "grasped": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "object_id": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "distance_m": {
+            "type_name": "float",
+            "semantics": ""
+          }
+        },
+        "scope": "",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "物体不存在",
+          "末端距物体超过 Mock 抓取容差",
+          "夹爪已持有其他物体"
+        ],
+        "success_criteria": [
+          "夹爪持有指定物体且物体随末端附着"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "execution.place": {
+        "metadata_mode": "compact",
+        "skill_id": "execution.place",
+        "name": "Place",
+        "description": "释放前验证物体位置，verification_mode 默认 full_3d，可显式选择 xy_position",
+        "domain": "execution",
+        "level": "L2",
+        "tags": [
+          "manipulation"
+        ],
+        "inputs": {
+          "object_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "target_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "joint_positions": {
+            "type_name": "np.ndarray",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "tolerance_m": {
+            "type_name": "float",
+            "required": false,
+            "unit": "m",
+            "default": 0.01,
+            "value_range": [
+              1e-09,
+              1.0
+            ],
+            "semantic": ""
+          },
+          "verification_mode": {
+            "type_name": "str",
+            "required": false,
+            "unit": null,
+            "default": "full_3d",
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "released": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "object_id": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "object_position": {
+            "type_name": "np.ndarray",
+            "semantics": ""
+          },
+          "position_error_m": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "verification_mode": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "z_checked": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "z_error_m": {
+            "type_name": "float",
+            "semantics": ""
+          }
+        },
+        "scope": "",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "夹爪为空",
+          "持有物体与输入 ID 不一致",
+          "物体未到达目标容差内",
+          "坐标系不一致"
+        ],
+        "success_criteria": [
+          "指定物体已释放且释放前位置误差在容差内"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "common.kinematics.check_reachability": {
+        "skill_id": "common.kinematics.check_reachability",
+        "name": "Check Reachability",
+        "description": "平面机械臂 position-only 可达性分析（布尔判定，不可达不视为执行失败）",
+        "category": "common",
+        "level": "L1",
+        "inputs": {
+          "target_pose": "Pose"
+        },
+        "outputs": {
+          "reachable": "bool",
+          "joint_positions": "np.ndarray",
+          "error_m": "float",
+          "status": "str",
+          "reason": "str"
+        },
+        "dependencies": [],
+        "preconditions": [],
+        "postconditions": [],
+        "implementation_type": "function",
+        "status": "candidate",
+        "version": "0.1.0",
+        "tags": [
+          "kinematics",
+          "planning"
+        ],
+        "parameter_specs": [
+          {
+            "name": "robot_model",
+            "type_name": "RobotModel",
+            "required": false,
+            "default": null,
+            "allows_none": true,
+            "description": "可选显式模型；缺省时使用执行上下文中的模型（纯计算输入）",
+            "unit": null,
+            "value_range": null,
+            "semantic": "planar_revolute 串联转动关节模型，dof 与 joint_positions 维度一致"
+          },
+          {
+            "name": "tolerance",
+            "type_name": "float",
+            "required": false,
+            "default": 0.001,
+            "allows_none": false,
+            "description": "可达判定的位置容差",
+            "unit": "m",
+            "value_range": [
+              1e-09,
+              1.0
+            ],
+            "semantic": ""
+          }
+        ],
+        "skill_dependencies": [],
+        "conditional_skill_dependencies": [],
+        "required_state": [],
+        "scope": "仅判断平面 XY 位置可达性（z=0、末端姿态恒等）；不判断姿态可达性、碰撞、动力学约束。",
+        "required_capabilities": [],
+        "conditional_required_capabilities": {},
+        "output_semantics": {
+          "reachable": "布尔判定：position-only IK 在 tolerance 内收敛时为 True；False 是合法否定评估，不表示技能执行失败",
+          "joint_positions": "形状 (dof,) 的关节角（rad）：reachable=True 时为有效 IK 解；False 时为最接近目标的尝试解，不可当作有效解使用",
+          "error_m": "FK 回代 XY 误差（m），即 ‖p_target_xy − FK(q)_xy‖₂",
+          "status": "枚举：ok（可达）| unreachable（不可达）| timeout（超时）",
+          "reason": "status != 'ok' 时的中文原因"
+        },
+        "units": {
+          "error_m": "m",
+          "joint_positions": "rad",
+          "tolerance": "m"
+        },
+        "frame_requirement": "target_pose 的 frame_id 必须为 'base' 或 'world'（本库约定两者重合）；position 的 z 必须为 0，orientation 必须为恒等四元数。",
+        "unsupported_conditions": [
+          "非零 Z 目标",
+          "非恒等末端姿态",
+          "frame_id 不是 base/world"
+        ],
+        "success_criteria": [
+          "返回 reachable/status/error_m 三个判定字段",
+          "reachable=True 时 FK 回代误差 <= tolerance"
+        ],
+        "math_formula": "reachable ⇔ inverse_kinematics(target, seed=home) 的 status=='ok' 且 error_m <= tolerance（平面位置可达性）",
+        "algorithm": "复用 common.kinematics.core.check_reachability：以 home 位形为初值做一次 position-only IK，返回 reachable/status/error_m",
+        "exceptions": [
+          "VALIDATION_ERROR: target_pose frame 非 base/world、z 非 0 或姿态非恒等",
+          "VALIDATION_ERROR: 模型非法"
+        ],
+        "examples": [
+          {
+            "inputs": {
+              "target_pose": {
+                "$type": "Pose",
+                "position": [
+                  0.4,
+                  0.1,
+                  0.0
+                ],
+                "orientation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "frame_id": "base"
+              }
+            },
+            "outputs": {
+              "reachable": true,
+              "status": "ok"
+            }
+          }
+        ],
+        "usage": "executor.execute('common.kinematics.check_reachability', {'target_pose': target_pose})",
+        "runtime_dependencies": [],
+        "domain": "common",
+        "metadata_mode": "full",
+        "parameters": {
+          "target_pose": {
+            "name": "target_pose",
+            "type_name": "Pose",
+            "required": true,
+            "default": null,
+            "allows_none": false,
+            "description": "",
+            "unit": null,
+            "value_range": null,
+            "semantic": "",
+            "contract_source": "legacy_inputs"
+          },
+          "robot_model": {
+            "name": "robot_model",
+            "type_name": "RobotModel",
+            "required": false,
+            "default": null,
+            "allows_none": true,
+            "description": "可选显式模型；缺省时使用执行上下文中的模型（纯计算输入）",
+            "unit": null,
+            "value_range": null,
+            "semantic": "planar_revolute 串联转动关节模型，dof 与 joint_positions 维度一致",
+            "contract_source": "skill_parameter"
+          },
+          "tolerance": {
+            "name": "tolerance",
+            "type_name": "float",
+            "required": false,
+            "default": 0.001,
+            "allows_none": false,
+            "description": "可达判定的位置容差",
+            "unit": "m",
+            "value_range": [
+              1e-09,
+              1.0
+            ],
+            "semantic": "",
+            "contract_source": "skill_parameter"
+          }
+        },
+        "agent_contract": {
+          "what_it_does": "平面机械臂 position-only 可达性分析（布尔判定，不可达不视为执行失败）",
+          "inputs": {
+            "target_pose": {
+              "name": "target_pose",
+              "type_name": "Pose",
+              "required": true,
+              "default": null,
+              "allows_none": false,
+              "description": "",
+              "unit": null,
+              "value_range": null,
+              "semantic": "",
+              "contract_source": "legacy_inputs"
+            },
+            "robot_model": {
+              "name": "robot_model",
+              "type_name": "RobotModel",
+              "required": false,
+              "default": null,
+              "allows_none": true,
+              "description": "可选显式模型；缺省时使用执行上下文中的模型（纯计算输入）",
+              "unit": null,
+              "value_range": null,
+              "semantic": "planar_revolute 串联转动关节模型，dof 与 joint_positions 维度一致",
+              "contract_source": "skill_parameter"
+            },
+            "tolerance": {
+              "name": "tolerance",
+              "type_name": "float",
+              "required": false,
+              "default": 0.001,
+              "allows_none": false,
+              "description": "可达判定的位置容差",
+              "unit": "m",
+              "value_range": [
+                1e-09,
+                1.0
+              ],
+              "semantic": "",
+              "contract_source": "skill_parameter"
+            }
+          },
+          "outputs": {
+            "reachable": {
+              "type_name": "bool",
+              "semantics": "布尔判定：position-only IK 在 tolerance 内收敛时为 True；False 是合法否定评估，不表示技能执行失败"
+            },
+            "joint_positions": {
+              "type_name": "np.ndarray",
+              "semantics": "形状 (dof,) 的关节角（rad）：reachable=True 时为有效 IK 解；False 时为最接近目标的尝试解，不可当作有效解使用"
+            },
+            "error_m": {
+              "type_name": "float",
+              "semantics": "FK 回代 XY 误差（m），即 ‖p_target_xy − FK(q)_xy‖₂"
+            },
+            "status": {
+              "type_name": "str",
+              "semantics": "枚举：ok（可达）| unreachable（不可达）| timeout（超时）"
+            },
+            "reason": {
+              "type_name": "str",
+              "semantics": "status != 'ok' 时的中文原因"
+            }
+          },
+          "units": {
+            "error_m": "m",
+            "joint_positions": "rad",
+            "tolerance": "m"
+          },
+          "coordinate_conventions": {
+            "handedness": "right",
+            "world_up_axis": "z",
+            "length_unit": "m",
+            "angle_unit": "rad",
+            "quaternion_order": "xyzw",
+            "timestamp_unit": "unix_seconds"
+          },
+          "frames": "target_pose 的 frame_id 必须为 'base' 或 'world'（本库约定两者重合）；position 的 z 必须为 0，orientation 必须为恒等四元数。",
+          "preconditions": [],
+          "required_state": [],
+          "required_capabilities": [],
+          "conditional_required_capabilities": {},
+          "unsupported_conditions": [
+            "非零 Z 目标",
+            "非恒等末端姿态",
+            "frame_id 不是 base/world"
+          ],
+          "success_criteria": [
+            "返回 reachable/status/error_m 三个判定字段",
+            "reachable=True 时 FK 回代误差 <= tolerance"
+          ],
+          "scope": "仅判断平面 XY 位置可达性（z=0、末端姿态恒等）；不判断姿态可达性、碰撞、动力学约束。",
+          "result_semantics": {
+            "execution": "result.status describes the CALL outcome, not whether the physical task succeeded. For verification skills, status=success with outputs.success=false is a valid negative assessment. Consult success_criteria, outputs and postconditions.",
+            "provenance": "Provenance is authoritative for execution origin. Read result.provenance.execution_source, adapter_source and validation_environment. SkillResult.source is a compatibility field: it can be mock for pure computation and alone cannot establish mock or hardware execution."
+          }
+        },
+        "example": {
+          "skill_id": "common.kinematics.check_reachability",
+          "inputs": {
+            "target_pose": {
+              "$type": "Pose",
+              "position": [
+                0.5,
+                0,
+                0
+              ],
+              "frame_id": "base"
+            }
+          },
+          "context_id": "<context_id>"
+        }
+      },
+      "common.kinematics.inverse_kinematics": {
+        "metadata_mode": "compact",
+        "skill_id": "common.kinematics.inverse_kinematics",
+        "name": "Inverse Kinematics",
+        "description": "平面机械臂 position-only 逆运动学：目标位姿 → 关节角（数值解）",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "kinematics",
+          "ik"
+        ],
+        "inputs": {
+          "target_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "robot_model": {
+            "type_name": "RobotModel",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": "planar_revolute 串联转动关节模型，dof 与 joint_positions 维度一致"
+          },
+          "position_tolerance": {
+            "type_name": "float",
+            "required": false,
+            "unit": "m",
+            "default": 0.001,
+            "value_range": [
+              1e-09,
+              1.0
+            ],
+            "semantic": "FK 回代 XY 误差 <= 该值时视为收敛"
+          },
+          "max_iterations": {
+            "type_name": "int",
+            "required": false,
+            "unit": null,
+            "default": 300,
+            "value_range": [
+              0.0,
+              10000.0
+            ],
+            "semantic": "0 表示只评估起点、不迭代"
+          },
+          "timeout_s": {
+            "type_name": "float",
+            "required": false,
+            "unit": "s",
+            "default": null,
+            "value_range": [
+              0.0,
+              3600.0
+            ],
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "joint_positions": {
+            "type_name": "np.ndarray",
+            "semantics": "形状 (dof,) 的关节角（rad）。status='ok' 时为满足容差的有效解；status='unreachable'/'timeout' 时为最接近目标的尝试解，不可当作有效 IK 解"
+          },
+          "converged": {
+            "type_name": "bool",
+            "semantics": "布尔值，等价于 status == 'ok'"
+          },
+          "error_m": {
+            "type_name": "float",
+            "semantics": "FK 回代后的 XY 位置误差（m），即 ‖p_target_xy − FK(q)_xy‖₂"
+          },
+          "status": {
+            "type_name": "str",
+            "semantics": "枚举：ok（收敛）| unreachable（超出工作空间）| timeout（超时）"
+          },
+          "reason": {
+            "type_name": "str",
+            "semantics": "status != 'ok' 时的中文原因；ok 时为空字符串"
+          },
+          "tolerance_m": {
+            "type_name": "float",
+            "semantics": "本次求解实际采用的 position_tolerance（m）"
+          }
+        },
+        "scope": "仅支持平面 XY 位置求解（z=0、末端姿态恒等）；不求解 Z 高度与末端姿态。任意 dof >= 1；固定随机种子，同一输入结果可复现。",
+        "frames": "target_pose 的 frame_id 必须为 'base' 或 'world'（本库约定两者重合）；position 的 z 必须为 0（position-only），orientation 必须为恒等四元数。不匹配会抛 ConfigurationError，不做静默投影。",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "非零 Z 目标",
+          "非恒等末端姿态",
+          "frame_id 不是 base/world"
+        ],
+        "success_criteria": [
+          "position-only IK 收敛（status='ok'）且 error_m <= position_tolerance",
+          "返回 joint_positions 形状为 (dof,) 且满足模型关节限位"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: target_pose frame 非 base/world、z 非 0 或姿态非恒等",
+          "VALIDATION_ERROR: joint_positions/模型非法"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "decision.decide_recovery_action": {
+        "metadata_mode": "compact",
+        "skill_id": "decision.decide_recovery_action",
+        "name": "Decide Recovery Action",
+        "description": "根据失败技能、错误信息与已尝试次数，规则化决定 retry / replan / abort",
+        "domain": "decision",
+        "level": "L2",
+        "tags": [
+          "recovery",
+          "failure"
+        ],
+        "inputs": {
+          "failed_skill_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "error": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "attempt": {
+            "type_name": "int",
+            "required": false,
+            "unit": null,
+            "default": 0,
+            "value_range": [
+              0,
+              100
+            ],
+            "semantic": ""
+          },
+          "max_attempts": {
+            "type_name": "int",
+            "required": false,
+            "unit": null,
+            "default": 2,
+            "value_range": [
+              1,
+              100
+            ],
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "action": {
+            "type_name": "str",
+            "semantics": "retry=原样重试；replan=调整目标或重新规划；abort=停止任务"
+          },
+          "reason": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "attempt": {
+            "type_name": "int",
+            "semantics": ""
+          },
+          "max_attempts": {
+            "type_name": "int",
+            "semantics": ""
+          },
+          "retry_allowed": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "failed_skill_id": {
+            "type_name": "str",
+            "semantics": ""
+          }
+        },
+        "scope": "基于错误文本关键词的确定性规则；不包含安全性裁决",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "attempt 或 max_attempts 非法"
+        ],
+        "success_criteria": [
+          "action 为 retry/replan/abort 之一，且重试次数未超上限"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "common.kinematics.forward_kinematics": {
+        "metadata_mode": "compact",
+        "skill_id": "common.kinematics.forward_kinematics",
+        "name": "Forward Kinematics",
+        "description": "平面转动关节串联臂正运动学：关节角 → 末端位姿（base 系）",
+        "domain": "common",
+        "level": "L1",
+        "tags": [
+          "kinematics",
+          "fk"
+        ],
+        "inputs": {
+          "joint_positions": {
+            "type_name": "np.ndarray",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "robot_model": {
+            "type_name": "RobotModel",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": "planar_revolute 串联转动关节模型，dof 与 joint_positions 维度一致"
+          }
+        },
+        "outputs": {
+          "end_effector_pose": {
+            "type_name": "Pose",
+            "semantics": "末端位姿：position 单位 m，orientation 为绕基座 z 轴累计角的单位四元数 (x,y,z,w)，frame_id='base'"
+          }
+        },
+        "scope": "仅支持 planar_revolute 平面串联转动关节臂；末端姿态只含绕 z 的累计角，不提供 3D 姿态自由度。dof 由 RobotModel 决定（>=1）。",
+        "frames": "输入为关节角（rad）；输出位姿固定 frame_id='base'，即模型基座系。模型 kinematics_type 必须为 planar_revolute。",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "非 planar_revolute 模型",
+          "joint_positions 维度与 dof 不一致",
+          "含 NaN/Inf"
+        ],
+        "success_criteria": [
+          "输出 Pose 位置有限且 frame_id='base'",
+          "零位形时末端位置等于各连杆长度之和"
+        ],
+        "exceptions": [
+          "VALIDATION_ERROR: joint_positions 非 (dof,)、含 NaN/Inf",
+          "VALIDATION_ERROR: 模型非 planar_revolute 或缺失"
+        ],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      }
+    },
+    "execution_plan": "我先检索技能库，看看有哪些可用技能。",
+    "execution_steps": [
+      {
+        "index": 0,
+        "skill_id": "common.kinematics.check_reachability",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base"
+          }
+        },
+        "status": "success",
+        "run_id": "548728d8-2823-4e8d-b7e8-a48931fbee6b",
+        "context_id": "af5ba2ad-f6f9-48ac-8f1a-8a1eb13f06f0",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 1,
+        "skill_id": "common.kinematics.inverse_kinematics",
+        "inputs": {
+          "target_pose": {
+            "frame_id": "base",
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              2.0,
+              0.0,
+              0.0
+            ]
+          },
+          "position_tolerance": 0.001
+        },
+        "status": "verification_failed",
+        "run_id": "bb3d0146-d471-4889-a3d2-5d91cd3efb4b",
+        "context_id": "af5ba2ad-f6f9-48ac-8f1a-8a1eb13f06f0",
+        "is_retry": false,
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "verification_failed",
+          "details": {},
+          "skill_id": "common.kinematics.inverse_kinematics",
+          "recoverable": false,
+          "code": "execution_failed"
+        }
+      },
+      {
+        "index": 2,
+        "skill_id": "decision.decide_recovery_action",
+        "inputs": {
+          "failed_skill_id": "common.kinematics.inverse_kinematics",
+          "error": "INTERNAL_ERROR: verification_failed; status=unreachable; reason=目标超出工作空间; error_m=1.3",
+          "attempt": 1,
+          "max_attempts": 2
+        },
+        "status": "success",
+        "run_id": "f79fa30a-5318-4b79-bfb9-a439df979b0d",
+        "context_id": "af5ba2ad-f6f9-48ac-8f1a-8a1eb13f06f0",
+        "is_retry": true,
+        "error": null
+      },
+      {
+        "index": 3,
+        "skill_id": "common.kinematics.check_reachability",
+        "inputs": {
+          "target_pose": {
+            "frame_id": "base",
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.7,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "status": "success",
+        "run_id": "8cf31485-7cf9-4211-8e05-f3a1ca339a79",
+        "context_id": "af5ba2ad-f6f9-48ac-8f1a-8a1eb13f06f0",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 4,
+        "skill_id": "decision.decide_recovery_action",
+        "inputs": {
+          "attempt": 2,
+          "error": "replan exhausted: target [2.0,0,0] is 1.3 m beyond max reach 0.7 m (planar 3-dof arm, zero-config FK = [0.7,0,0]); no alternative plan can reach a fixed unreachable goal",
+          "failed_skill_id": "common.kinematics.check_reachability",
+          "max_attempts": 2
+        },
+        "status": "success",
+        "run_id": "0e1a9e1d-5b7f-478b-915f-864e69e34e54",
+        "context_id": "af5ba2ad-f6f9-48ac-8f1a-8a1eb13f06f0",
+        "is_retry": false,
+        "error": null
+      }
+    ],
+    "step_results": [
+      {
+        "index": 0,
+        "skill_id": "common.kinematics.check_reachability",
+        "status": "success",
+        "outputs": {
+          "reachable": false,
+          "joint_positions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "error_m": 1.2999999999999998,
+          "status": "unreachable",
+          "reason": "目标超出工作空间"
+        },
+        "error": null
+      },
+      {
+        "index": 1,
+        "skill_id": "common.kinematics.inverse_kinematics",
+        "status": "verification_failed",
+        "outputs": {
+          "joint_positions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "converged": false,
+          "error_m": 1.2999999999999998,
+          "status": "unreachable",
+          "reason": "目标超出工作空间",
+          "tolerance_m": 0.001
+        },
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "verification_failed",
+          "details": {},
+          "skill_id": "common.kinematics.inverse_kinematics",
+          "recoverable": false,
+          "code": "execution_failed"
+        }
+      },
+      {
+        "index": 2,
+        "skill_id": "decision.decide_recovery_action",
+        "status": "success",
+        "outputs": {
+          "action": "replan",
+          "reason": "adjust_target_or_plan",
+          "attempt": 1,
+          "max_attempts": 2,
+          "retry_allowed": true,
+          "failed_skill_id": "common.kinematics.inverse_kinematics"
+        },
+        "error": null
+      },
+      {
+        "index": 3,
+        "skill_id": "common.kinematics.check_reachability",
+        "status": "success",
+        "outputs": {
+          "reachable": true,
+          "joint_positions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "error_m": 1.1102230246251565e-16,
+          "status": "ok",
+          "reason": ""
+        },
+        "error": null
+      },
+      {
+        "index": 4,
+        "skill_id": "decision.decide_recovery_action",
+        "status": "success",
+        "outputs": {
+          "action": "replan",
+          "reason": "adjust_target_or_plan",
+          "attempt": 2,
+          "max_attempts": 2,
+          "retry_allowed": false,
+          "failed_skill_id": "common.kinematics.check_reachability"
+        },
+        "error": null
+      }
+    ],
+    "failure_reason": "common.kinematics.inverse_kinematics: INTERNAL_ERROR verification_failed",
+    "recovery_attempts": 1,
+    "final_status": "failed",
+    "provenance": [
+      {
+        "index": 0,
+        "skill_id": "common.kinematics.check_reachability",
+        "run_id": "548728d8-2823-4e8d-b7e8-a48931fbee6b",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 1,
+        "skill_id": "common.kinematics.inverse_kinematics",
+        "run_id": "bb3d0146-d471-4889-a3d2-5d91cd3efb4b",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 2,
+        "skill_id": "decision.decide_recovery_action",
+        "run_id": "f79fa30a-5318-4b79-bfb9-a439df979b0d",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 3,
+        "skill_id": "common.kinematics.check_reachability",
+        "run_id": "8cf31485-7cf9-4211-8e05-f3a1ca339a79",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 4,
+        "skill_id": "decision.decide_recovery_action",
+        "run_id": "0e1a9e1d-5b7f-478b-915f-864e69e34e54",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      }
+    ],
+    "run_ids": [
+      "548728d8-2823-4e8d-b7e8-a48931fbee6b",
+      "bb3d0146-d471-4889-a3d2-5d91cd3efb4b",
+      "f79fa30a-5318-4b79-bfb9-a439df979b0d",
+      "8cf31485-7cf9-4211-8e05-f3a1ca339a79",
+      "0e1a9e1d-5b7f-478b-915f-864e69e34e54"
+    ],
+    "context_ids": [
+      "af5ba2ad-f6f9-48ac-8f1a-8a1eb13f06f0"
+    ],
+    "denials": [],
+    "execution_performed": true,
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "token_usage": {
+      "prompt_tokens": 157785,
+      "completion_tokens": 2925,
+      "total_tokens": 160710
+    },
+    "errors": [],
+    "final_text": "## 任务结果：失败（目标不可达）\n\n**任务目标**：把 `red_cube` 移动到 base 系 `[2.0, 0.0, 0.0]`\n\n### 关键发现\n\n机器人模型为 `mock_planar_arm`（3 自由度平面转动关节臂，mock 后端，非真实硬件）：\n\n| 项目 | 值 |\n|---|---|\n| 当前末端位姿 | base 系 `[0.7, 0.0, 0.0]`（零位形） |\n| 最大伸展半径 | ≈ 0.7 m（零位形 FK 即各连杆长度之和） |\n| 目标位置 | base 系 `[2.0, 0.0, 0.0]` |\n| 位置缺口 | **1.3 m** |\n| 能力限制 | 仅 x/y 平面平移，无姿态控制、无垂直运动 |\n\n### 执行过程\n\n1. **`common.kinematics.check_reachability`**（run `548728d8`）→ `reachable=false`，`status=unreachable`，`error_m=1.3`，原因「目标超出工作空间」。\n2. **`common.kinematics.inverse_kinematics`**（run `bb3d0146`）独立交叉验证 → `status=verification_failed`，`error_code=INTERNAL_ERROR`，`message=verification_failed`，`details={}`，`converged=false`，`error_m=1.3`，`status=unreachable`。`get_execution_trace` 确认调用链只有该技能单步、无嵌套调用，失败发生在 IK 收敛校验环节。\n3. **`decision.decide_recovery_action`**（attempt 1）→ `action=replan`。\n4. 为验证 replan 是否有实际空间，检查 `[0.7, 0.0, 0.0]` 可达性 → `reachable=true`，`error_m≈1.1e-16`，证实 0.7 m 是工作空间边界。\n5. **`decision.decide_recovery_action`**（attempt 2）→ `action=replan` 但 `retry_allowed=false`，恢复次数达上限，**停止**。\n\n### 为什么判定为 failed 而非 success\n\n- 目标 `[2.0, 0.0, 0.0]` 是**固定目标**，replan 只能调整路径或中间位姿，无法改变「目标点位于物理工作空间之外 1.3 m」这一几何事实。\n- 我**没有**执行 `move_to_pose` / `grasp` / `place`：在目标不可达的前提下执行这些动作只会产生无意义的运动，且 `place` 的 `full_3d` 校验必然失败。\n- **未发生任何机器人动作**。所有已执行技能均为 `provenance.execution_source=computation`（纯计算），无 mock/simulation/hardware 执行记录。`red_cube` 仍在 `[0.35, 0.15, 0.0]` 原位未动。\n- 按任务约束，不可达目标不得判定为成功。\n\n### 建议\n\n若需完成搬运，需将目标改为工作空间内（半径 ≤ 0.7 m）的点，例如 `[0.5, 0.0, 0.0]`；或更换具备更大工作空间的机器人模型。\n\n```json\n{\"task_status\":\"failed\",\"summary\":\"red_cube 无法移动到 base 系 [2.0,0,0]：该目标超出 mock_planar_arm 工作空间 1.3 m（最大伸展约 0.7 m），check_reachability 与 inverse_kinematics 两项独立计算一致判定 unreachable；按 decide_recovery_action 尝试 replan 两次后 retry_allowed=false 达恢复上限，停止。未执行任何机器人动作，red_cube 仍在原位 [0.35,0.15,0.0]。\",\"skills_used\":[\"common.kinematics.check_reachability\",\"common.kinematics.inverse_kinematics\",\"decision.decide_recovery_action\"],\"recovery_attempts\":2}\n```"
+  },
+  "turns": 12,
+  "tool_call_count": 20,
+  "provenance_problems": []
+}

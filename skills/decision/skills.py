@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import re
 
+import numpy as np
+
 from core import (
     BaseSkill, SkillMetadata, SkillCategory, SkillLevel, ImplementationType,
     VerificationInfo, ValidationError, ConfigurationError, SkillParameter,
@@ -51,26 +53,42 @@ class SelectGraspStrategySkill(BaseSkill):
     def build_metadata(cls):
         return SkillMetadata(
             skill_id="decision.select_grasp_strategy", name="Select Grasp Strategy",
-            description="按物体尺寸与任务选择抓取策略",
+            description="按物体尺寸选择当前单臂模型可执行的抓取策略",
             category=SkillCategory.DECISION, level=SkillLevel.L2,
             inputs={"object_state": "ObjectState"}, outputs={"strategy": "str"},
+            output_semantics={
+                "strategy": "top_grasp（最大边 <= 0.06 m）或 side_grasp（<= 0.15 m）；"
+                            "更大的物体需要双臂，当前明确不支持",
+            },
+            unsupported_conditions=("object_state 不是有效 ObjectState",
+                                    "最大边 > 0.15 m，需要 two_hand_grasp（双臂未实现）"),
+            success_criteria=("只返回 top_grasp 或 side_grasp",),
+            scope="单臂平面抓取策略选择；不返回双臂策略，也不把 two_hand 改名伪装为单臂策略",
             implementation_type=ImplementationType.RULE, tags=["strategy"],
         )
 
     def execute(self, inputs, context):
         obj = inputs["object_state"]
+        if not hasattr(obj, "dimensions") or not getattr(obj, "valid", False):
+            raise ValidationError("object_state 必须为有效 ObjectState")
         max_dim = max(float(v) for v in obj.dimensions)
+        if not np.isfinite(max_dim) or max_dim <= 0:
+            raise ValidationError("物体尺寸必须为正且有限", max_dimension=max_dim)
         if max_dim <= 0.06:
             strategy = "top_grasp"
         elif max_dim <= 0.15:
             strategy = "side_grasp"
         else:
-            strategy = "two_hand_grasp"
+            raise ConfigurationError(
+                "two_hand_grasp 需要双臂能力，当前单臂模型未实现；"
+                "拒绝返回下游无法执行的策略",
+                strategy="two_hand_grasp", max_dimension_m=max_dim,
+                supported_strategies=["top_grasp", "side_grasp"])
         return {"strategy": strategy}
 
     def verify(self, result, context=None):
-        ok = result.get("strategy") in ("top_grasp", "side_grasp", "two_hand_grasp")
-        return VerificationInfo(ok, {"valid_strategy": ok})
+        ok = result.get("strategy") in ("top_grasp", "side_grasp")
+        return VerificationInfo(ok, {"valid_single_arm_strategy": ok})
 
 
 class GenerateTaskSequenceSkill(BaseSkill):

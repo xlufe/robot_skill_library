@@ -18,6 +18,10 @@ include = ["core*", "skills*", "common*", "runtime*", "workflows*", "examples*",
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.26,<2"]
+experiments = ["mcp>=1.26,<2", "openai>=2.0"]
+# 完整测试（MCP 协议/元数据 + LLM-MCP 实验离线测试）所需依赖
+test = ["mcp>=1.26,<2", "openai>=2.0"]
+dev = ["mcp>=1.26,<2", "openai>=2.0"]
 
 [project.scripts]
 robot-skill-mcp = "robot_skill_mcp.__main__:main"

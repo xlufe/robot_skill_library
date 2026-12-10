@@ -1,4 +1,8 @@
-"""Launch with python -m robot_skill_mcp [--config PATH]."""
+"""Launch with python -m robot_skill_mcp [--config PATH] [--mode offline|mock].
+
+Default is offline. ``--mode mock`` must be passed explicitly and injects a
+separate in-memory Mock backend; there is no automatic fallback from offline.
+"""
 import argparse
 from configparser import ConfigParser
 from functools import wraps
@@ -74,11 +78,25 @@ def build_server(service):
 def main():
     parser = argparse.ArgumentParser(description="Robot Skill Library MCP server (stdio)")
     parser.add_argument("--config", type=Path, default=Path(__file__).with_name("server.ini"))
+    parser.add_argument(
+        "--mode", choices=("offline", "mock"), default=None,
+        help="offline (default) 或显式注入独立 Mock 后端；不会自动回退")
     args = parser.parse_args()
     config = ConfigParser()
-    if not config.read(args.config, encoding="utf-8") or config.get("server", "execution_mode", fallback="") != "offline":
-        parser.error("A [server] configuration with execution_mode = offline is required")
-    build_server(SkillService(execution_mode="offline")).run(transport="stdio")
+    config_ok = bool(config.read(args.config, encoding="utf-8")) and (
+        config.get("server", "execution_mode", fallback="") == "offline")
+    mode = args.mode or "offline"
+    if not config_ok and mode != "mock":
+        parser.error(
+            "A [server] configuration with execution_mode = offline is required "
+            "(or pass --mode mock explicitly)")
+    if mode == "mock":
+        # 显式 opt-in：独立 Mock 后端，结果标记 source=mock / execution_mode=mock。
+        from .backends import build_mock_backend
+        service = SkillService(execution_mode="mock", backend_factory=build_mock_backend)
+    else:
+        service = SkillService(execution_mode="offline")
+    build_server(service).run(transport="stdio")
 
 
 if __name__ == "__main__":

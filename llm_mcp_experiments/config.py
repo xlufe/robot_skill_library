@@ -63,12 +63,33 @@ ALLOWED_SKILL_PREFIXES = ("common.",)
 
 # ---------------------------------------------------------------- 依赖与 shim
 
+def _is_shim_origin(origin: str | None) -> bool:
+    return "_yaml_shim" in (origin or "").replace("\\", "/")
+
+
+def _path_without_shim() -> list[str]:
+    """当前 ``sys.path`` 去掉内置 shim 后的搜索路径。"""
+    result: list[str] = []
+    shim = YAML_SHIM.resolve()
+    for entry in sys.path:
+        try:
+            if Path(entry or os.getcwd()).resolve() == shim:
+                continue
+        except (OSError, RuntimeError):
+            pass
+        result.append(entry)
+    return result
+
+
 def real_yaml_available() -> bool:
-    """主进程解释器是否已有真实 PyYAML。"""
+    """主进程解释器是否真的有 PyYAML（不把内置 shim 当成已安装依赖）。"""
+    import importlib.machinery
+
     try:
-        return importlib.util.find_spec("yaml") is not None
+        spec = importlib.machinery.PathFinder.find_spec("yaml", _path_without_shim())
     except (ImportError, ValueError):
         return False
+    return spec is not None and not _is_shim_origin(spec.origin)
 
 
 def yaml_shim_path() -> Path | None:

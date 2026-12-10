@@ -1,0 +1,3051 @@
+{
+  "scenario": "pick_place",
+  "expectation": "多技能组合，最终状态必须标明 mock",
+  "policy": {
+    "mode": "mock",
+    "allowed_skill_count": 66,
+    "allow_mock_actions": true,
+    "allow_workflows": false,
+    "max_recovery_attempts": 2
+  },
+  "mcp": {
+    "name": "Robot Skill Library",
+    "version": "1.26.0",
+    "protocol_version": "2025-11-25"
+  },
+  "record": {
+    "task_id": "pick_place",
+    "task_description": "任务：在显式 Mock 场景中把 red_cube 放到 base 坐标系目标点 [0.5, 0.1, 0.0] 的桌面上。请先检索目标选择、抓取位姿、放置位姿、IK/轨迹规划和验证技能，读取前置条件后形成调用序列。允许执行 Mock 动作，但必须区分“规划成功”和“执行成功”，并依据 provenance 说明结果来自 mock，不得描述为物理仿真或真实硬件。",
+    "mode": "mock",
+    "selected_skills": [
+      "decision.select_target_object",
+      "planning.compute_grasp_pose",
+      "planning.compute_placement_pose",
+      "planning.solve_constrained_ik",
+      "planning.plan_cartesian_trajectory",
+      "execution.move_to_pose",
+      "execution.execute_trajectory",
+      "feedback.verify_target_pose",
+      "feedback.evaluate_task_success",
+      "perception.get_scene_state",
+      "execution.grasp",
+      "feedback.verify_grasp",
+      "decision.select_grasp_strategy",
+      "execution.place",
+      "feedback.verify_placement",
+      "perception.estimate_object_pose",
+      "perception.estimate_object_dimensions"
+    ],
+    "skill_metadata": {
+      "decision.select_target_object": {
+        "metadata_mode": "compact",
+        "skill_id": "decision.select_target_object",
+        "name": "Select Target Object",
+        "description": "按语义标签或规则选择目标物体",
+        "domain": "decision",
+        "level": "L2",
+        "tags": [
+          "selection"
+        ],
+        "inputs": {
+          "objects": {
+            "type_name": "dict",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "object_id": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "reason": {
+            "type_name": "str",
+            "semantics": ""
+          }
+        },
+        "scope": "",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [],
+        "success_criteria": [],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "planning.compute_grasp_pose": {
+        "metadata_mode": "compact",
+        "skill_id": "planning.compute_grasp_pose",
+        "name": "Compute Grasp Pose",
+        "description": "根据平面物体位姿与抓取策略生成抓取位姿（含绕 z 旋转的局部偏移）",
+        "domain": "planning",
+        "level": "L2",
+        "tags": [
+          "grasp"
+        ],
+        "inputs": {
+          "object_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "strategy": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "grasp_pose": {
+            "type_name": "Pose",
+            "semantics": "抓取位姿；位置 = 物体 XY + 按物体 yaw 旋转后的局部偏移，Z=0，frame_id 与 object_pose 一致"
+          },
+          "approach_height_m": {
+            "type_name": "float",
+            "semantics": "任务语义接近高度，不参与 position-only IK"
+          },
+          "object_yaw_rad": {
+            "type_name": "float",
+            "semantics": "从物体姿态提取的绕 z 偏航角，用于旋转局部偏移"
+          }
+        },
+        "scope": "平面机械臂 position-only 抓取位姿；仅处理绕 z 的姿态；不实现双臂抓取，不静默忽略物体旋转",
+        "frames": "object_pose 必须为有效 Pose，frame_id 仅支持 base 或 world；输出保留输入坐标系，不把 world/camera 直接改标为 base。",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "object_pose 无效",
+          "frame_id 不是 base/world",
+          "物体 Z 非零",
+          "姿态含绕 x/y 的分量（非平面）",
+          "strategy 为 two_hand_grasp（双臂未实现）"
+        ],
+        "success_criteria": [
+          "grasp_pose 为有限 Pose，frame_id 与 object_pose 一致，side_grasp 的局部偏移已按物体 yaw 旋转"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "planning.compute_placement_pose": {
+        "metadata_mode": "compact",
+        "skill_id": "planning.compute_placement_pose",
+        "name": "Compute Placement Pose",
+        "description": "按桌面支撑面或堆叠目标计算物体放置中心位姿",
+        "domain": "planning",
+        "level": "L2",
+        "tags": [
+          "placement",
+          "pose"
+        ],
+        "inputs": {
+          "object_state": {
+            "type_name": "ObjectState",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "target_xy": {
+            "type_name": "np.ndarray",
+            "required": false,
+            "unit": "m",
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "support_surface_z": {
+            "type_name": "float",
+            "required": false,
+            "unit": "m",
+            "default": 0.0,
+            "value_range": null,
+            "semantic": ""
+          },
+          "mode": {
+            "type_name": "str",
+            "required": false,
+            "unit": null,
+            "default": "on_surface",
+            "value_range": null,
+            "semantic": ""
+          },
+          "stack_on": {
+            "type_name": "ObjectState",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "placement_pose": {
+            "type_name": "Pose",
+            "semantics": "物体中心的目标位姿"
+          },
+          "placement_mode": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "release_height_m": {
+            "type_name": "float",
+            "semantics": "目标中心高度相对物体当前中心的高度变化，单位 m"
+          },
+          "target_xy": {
+            "type_name": "np.ndarray",
+            "semantics": ""
+          },
+          "support_surface_z": {
+            "type_name": "float",
+            "semantics": ""
+          }
+        },
+        "scope": "轴对齐长方体、无姿态旋转；不检查可达性或碰撞",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "物体尺寸非法",
+          "stack_on 与物体坐标系不一致",
+          "未知 mode"
+        ],
+        "success_criteria": [
+          "返回有限目标位姿且坐标系一致"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "planning.solve_constrained_ik": {
+        "metadata_mode": "compact",
+        "skill_id": "planning.solve_constrained_ik",
+        "name": "Solve Constrained IK",
+        "description": "带关节限位、位置容差与超时的 position-only 约束逆解",
+        "domain": "planning",
+        "level": "L2",
+        "tags": [
+          "ik",
+          "constrained"
+        ],
+        "inputs": {
+          "target_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "constraints": {
+            "type_name": "PlanningConstraints",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "joint_positions": {
+            "type_name": "np.ndarray",
+            "semantics": ""
+          },
+          "converged": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "error_m": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "status": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "reason": {
+            "type_name": "str",
+            "semantics": ""
+          }
+        },
+        "scope": "planar_revolute 的 XY 位置求解；目标须为 base 或 world 系、Z 为零、无末端姿态约束",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "非零 Z 目标",
+          "非恒等末端姿态",
+          "坐标系不匹配",
+          "请求碰撞检测但无检测器",
+          "有效关节限位无交集"
+        ],
+        "success_criteria": [
+          "IK 收敛、位置误差达标且解满足有效关节限位"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "planning.plan_cartesian_trajectory": {
+        "metadata_mode": "compact",
+        "skill_id": "planning.plan_cartesian_trajectory",
+        "name": "Plan Cartesian Trajectory",
+        "description": "在笛卡尔空间生成五阶平滑位置插值 + 四元数球面插值轨迹",
+        "domain": "planning",
+        "level": "L2",
+        "tags": [
+          "trajectory",
+          "cartesian"
+        ],
+        "inputs": {
+          "start_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "goal_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "steps": {
+            "type_name": "int",
+            "required": false,
+            "unit": null,
+            "default": 10,
+            "value_range": [
+              2,
+              1000
+            ],
+            "semantic": ""
+          },
+          "duration_s": {
+            "type_name": "float",
+            "required": false,
+            "unit": "s",
+            "default": 2.0,
+            "value_range": [
+              1e-06,
+              1000000.0
+            ],
+            "semantic": ""
+          },
+          "constraints": {
+            "type_name": "PlanningConstraints",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "trajectory": {
+            "type_name": "Trajectory",
+            "semantics": "kind=cartesian 的 Pose 轨迹，时间戳严格递增"
+          },
+          "duration_s": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "steps": {
+            "type_name": "int",
+            "semantics": ""
+          },
+          "max_step_m": {
+            "type_name": "float",
+            "semantics": "相邻轨迹点最大位置步长，单位 m"
+          },
+          "max_orientation_step_rad": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "trajectory_type": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "constraint_report": {
+            "type_name": "dict",
+            "semantics": "逐项约束状态：not_requested / not_applicable；关节限位、速度、加速度、collision_free 被显式拒绝时不返回成功"
+          }
+        },
+        "scope": "位置用五阶平滑参数化，姿态用球面插值；不求解 IK，因此无法验证关节限位/速度/加速度；这些约束被明确拒绝而不是标记为 verified",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "起终点坐标系不一致",
+          "请求 collision_free",
+          "提供关节限位约束",
+          "提供 max_velocity",
+          "提供 max_acceleration",
+          "时长或点数非法",
+          "执行端仅支持位置求解时的非恒等姿态轨迹"
+        ],
+        "success_criteria": [
+          "轨迹点有限、时间戳严格递增，首末点等于起终点；不静默忽略任何已提供的关节空间约束"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "execution.move_to_pose": {
+        "metadata_mode": "compact",
+        "skill_id": "execution.move_to_pose",
+        "name": "Move To Pose",
+        "description": "移动到目标位姿；执行后读取实际关节状态并做 FK 回代验证",
+        "domain": "execution",
+        "level": "L2",
+        "tags": [
+          "motion"
+        ],
+        "inputs": {
+          "target_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "joint_positions": {
+            "type_name": "np.ndarray",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "position_tolerance_m": {
+            "type_name": "float",
+            "required": false,
+            "unit": "m",
+            "default": 0.01,
+            "value_range": [
+              1e-09,
+              1.0
+            ],
+            "semantic": ""
+          },
+          "orientation_tolerance_rad": {
+            "type_name": "float",
+            "required": false,
+            "unit": "rad",
+            "default": 0.05,
+            "value_range": [
+              1e-09,
+              3.15
+            ],
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "position_error_m": {
+            "type_name": "float",
+            "semantics": "actual_pose 与 target_pose 的位置欧氏距离，单位 m"
+          },
+          "orientation_error_rad": {
+            "type_name": "float",
+            "semantics": "actual_pose 与 target_pose 的相对四元数最短弧角，单位 rad"
+          },
+          "target_pose": {
+            "type_name": "Pose",
+            "semantics": ""
+          },
+          "actual_pose": {
+            "type_name": "Pose",
+            "semantics": "执行后实际关节经当前 RobotModel FK 回代的末端位姿"
+          },
+          "actual_joint_positions": {
+            "type_name": "np.ndarray",
+            "semantics": "执行后从适配器读回并证明新鲜的关节位置"
+          },
+          "position_tolerance_m": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "orientation_tolerance_rad": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "orientation_checked": {
+            "type_name": "bool",
+            "semantics": "仅当模型声明 orientation_control 时姿态误差参与判定；不支持时非恒等目标姿态会在执行前被拒绝"
+          },
+          "execution_confirmed": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "verified": {
+            "type_name": "bool",
+            "semantics": "实际状态证据存在且新鲜、位置/姿态（如启用）均在容差内"
+          },
+          "verification_status": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "failure_stage": {
+            "type_name": "str",
+            "semantics": "空串表示成功；result_verification 表示执行后验证失败"
+          },
+          "source_of_motion": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "evidence_source": {
+            "type_name": "str",
+            "semantics": "robot_state 或 get_joint_positions，标明实际关节证据来源"
+          },
+          "joint_state_timestamp": {
+            "type_name": "float",
+            "semantics": "实际关节样本的采集/更新时间戳（Unix 秒）"
+          },
+          "joint_order_remapped": {
+            "type_name": "bool",
+            "semantics": "关节名称集合一致但顺序不同时，是否已重排为模型顺序"
+          }
+        },
+        "scope": "执行后独立 FK 回代；关节样本时间戳必须严格大于执行前基线，相等即拒绝；关节名称须与模型一致，顺序不同自动重排，名称空按 Adapter 模型顺序契约；姿态检查仅在模型声明 orientation_control 时生效；serial_chain 不套用 base/world 重合",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "目标超出平面工作空间",
+          "模型未声明 orientation_control 时提供非恒等目标姿态",
+          "无法读取执行后的实际关节状态",
+          "执行后状态无法证明已更新（时间戳不新或接口不可读）",
+          "关节名称重复、未知、缺失、数量与 dof 不一致或无法建立映射",
+          "提供的 joint_positions 超出模型硬限位（执行前拒绝）",
+          "执行后 FK 无法完成",
+          "目标与实际位姿坐标系不一致且平面 base/world 约定不适用（无变换来源）",
+          "位置或姿态误差超过容差"
+        ],
+        "success_criteria": [
+          "运动执行成功，执行后实际关节状态可证明为新数据，且 FK 回代位姿满足位置与姿态容差"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "execution.execute_trajectory": {
+        "metadata_mode": "compact",
+        "skill_id": "execution.execute_trajectory",
+        "name": "Execute Trajectory",
+        "description": "执行关节或笛卡尔轨迹；执行前校验轨迹，执行后验证实际状态",
+        "domain": "execution",
+        "level": "L2",
+        "tags": [
+          "trajectory"
+        ],
+        "inputs": {
+          "trajectory": {
+            "type_name": "Trajectory",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "joint_tolerance": {
+            "type_name": "float",
+            "required": false,
+            "unit": "rad or m",
+            "default": 0.001,
+            "value_range": [
+              1e-12,
+              1.0
+            ],
+            "semantic": ""
+          },
+          "position_tolerance_m": {
+            "type_name": "float",
+            "required": false,
+            "unit": "m",
+            "default": 0.01,
+            "value_range": [
+              1e-09,
+              1.0
+            ],
+            "semantic": ""
+          },
+          "orientation_tolerance_rad": {
+            "type_name": "float",
+            "required": false,
+            "unit": "rad",
+            "default": 0.05,
+            "value_range": [
+              1e-09,
+              3.15
+            ],
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "steps": {
+            "type_name": "int",
+            "semantics": "适配器报告的轨迹步数，缺省为轨迹点数"
+          },
+          "verified": {
+            "type_name": "bool",
+            "semantics": "执行后状态新鲜且达到终点容差；本技能仅在 true 时返回成功"
+          },
+          "verification_status": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "evidence_source": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "joint_state_timestamp": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "joint_order_remapped": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "actual_joint_positions": {
+            "type_name": "np.ndarray",
+            "semantics": "执行后读回并证明新鲜、按模型顺序对齐的关节位置"
+          },
+          "final_target_joint_positions": {
+            "type_name": "np.ndarray",
+            "semantics": "关节轨迹的最终目标关节位置；笛卡尔轨迹为 null"
+          },
+          "joint_error": {
+            "type_name": "float",
+            "semantics": "关节轨迹实际与终点的逐关节最大偏差；笛卡尔轨迹为 null"
+          },
+          "position_error_m": {
+            "type_name": "float",
+            "semantics": "笛卡尔轨迹实际末端与终点位置误差；关节轨迹为 null"
+          },
+          "orientation_error_rad": {
+            "type_name": "float",
+            "semantics": "笛卡尔轨迹实际末端与终点姿态角误差"
+          },
+          "orientation_checked": {
+            "type_name": "bool",
+            "semantics": "模型声明 orientation_control 时姿态误差参与判定"
+          },
+          "actual_pose": {
+            "type_name": "Pose",
+            "semantics": "执行后实际关节经 FK 回代的末端位姿；关节轨迹为 null"
+          },
+          "joint_tolerance": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "position_tolerance_m": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "orientation_tolerance_rad": {
+            "type_name": "float",
+            "semantics": ""
+          }
+        },
+        "scope": "执行前逐点校验类型/维度/有限性/硬限位/时间戳/坐标系；执行后读取新鲜关节状态并独立验证终点，不把适配器成功标志直接当作轨迹完成",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "轨迹无效或点类型错误",
+          "关节维度与 dof 不一致",
+          "关节轨迹含非有限值或超限点",
+          "时间戳非严格递增",
+          "笛卡尔轨迹点坐标系不一致",
+          "模型不支持姿态控制时含非恒等姿态",
+          "执行后无法读取新鲜的实际关节状态",
+          "执行后实际状态未到达轨迹终点"
+        ],
+        "success_criteria": [
+          "轨迹执行前校验通过，适配器报告成功，执行后关节状态可证明新鲜，且实际关节/末端位姿达到轨迹终点容差"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "feedback.verify_target_pose": {
+        "metadata_mode": "compact",
+        "skill_id": "feedback.verify_target_pose",
+        "name": "Verify Target Pose",
+        "description": "比较目标位姿与实际位姿的位置/姿态误差并给出达成判定",
+        "domain": "feedback",
+        "level": "L2",
+        "tags": [
+          "verification",
+          "pose"
+        ],
+        "inputs": {
+          "target_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "actual_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "tolerance_m": {
+            "type_name": "float",
+            "required": false,
+            "unit": "m",
+            "default": 0.01,
+            "value_range": [
+              1e-09,
+              1.0
+            ],
+            "semantic": ""
+          },
+          "orientation_tolerance_rad": {
+            "type_name": "float",
+            "required": false,
+            "unit": "rad",
+            "default": 0.05,
+            "value_range": [
+              1e-09,
+              3.15
+            ],
+            "semantic": ""
+          },
+          "check_orientation": {
+            "type_name": "bool",
+            "required": false,
+            "unit": null,
+            "default": true,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "success": {
+            "type_name": "bool",
+            "semantics": "位置与姿态均满足容差（或姿态未检查）"
+          },
+          "position_error_m": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "orientation_error_rad": {
+            "type_name": "float",
+            "semantics": "最短弧旋转角误差，单位 rad"
+          },
+          "within_position": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "within_orientation": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "frame_id": {
+            "type_name": "str",
+            "semantics": ""
+          }
+        },
+        "scope": "位置欧氏距离 + 四元数短弧角；不做轨迹跟踪误差统计",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "目标与实际坐标系不一致",
+          "位姿无效"
+        ],
+        "success_criteria": [
+          "误差为有限值且 success 与容差判定一致"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "feedback.evaluate_task_success": {
+        "metadata_mode": "compact",
+        "skill_id": "feedback.evaluate_task_success",
+        "name": "Evaluate Task Success",
+        "description": "汇总多项检查结果，按必需项判定任务整体是否成功",
+        "domain": "feedback",
+        "level": "L2",
+        "tags": [
+          "verification",
+          "aggregation"
+        ],
+        "inputs": {
+          "checks": {
+            "type_name": "list",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "required_checks": {
+            "type_name": "list",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "success": {
+            "type_name": "bool",
+            "semantics": "所有必需检查均为 True"
+          },
+          "total": {
+            "type_name": "int",
+            "semantics": ""
+          },
+          "passed": {
+            "type_name": "int",
+            "semantics": ""
+          },
+          "failed": {
+            "type_name": "int",
+            "semantics": ""
+          },
+          "failed_checks": {
+            "type_name": "list",
+            "semantics": "必需检查中 success=False 的名称列表"
+          },
+          "required_checks": {
+            "type_name": "list",
+            "semantics": ""
+          }
+        },
+        "scope": "纯结果聚合；不重新执行或验证物理任务",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "checks 不是非空列表",
+          "检查项缺少 name/success",
+          "required_checks 引用了不存在的检查",
+          "检查名重复"
+        ],
+        "success_criteria": [
+          "计数一致且 success 等于必需项全通过"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "perception.get_scene_state": {
+        "metadata_mode": "compact",
+        "skill_id": "perception.get_scene_state",
+        "name": "Get Scene State",
+        "description": "获取完整世界状态（Mock）",
+        "domain": "perception",
+        "level": "L2",
+        "tags": [
+          "scene",
+          "mock"
+        ],
+        "inputs": {},
+        "outputs": {
+          "world_state": {
+            "type_name": "WorldState",
+            "semantics": ""
+          },
+          "source": {
+            "type_name": "str",
+            "semantics": ""
+          }
+        },
+        "scope": "",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [],
+        "success_criteria": [],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "execution.grasp": {
+        "metadata_mode": "compact",
+        "skill_id": "execution.grasp",
+        "name": "Grasp",
+        "description": "闭合夹爪抓取目标物体（经过存在性与距离检查）",
+        "domain": "execution",
+        "level": "L2",
+        "tags": [
+          "manipulation"
+        ],
+        "inputs": {
+          "object_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "grasped": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "object_id": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "distance_m": {
+            "type_name": "float",
+            "semantics": ""
+          }
+        },
+        "scope": "",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "物体不存在",
+          "末端距物体超过 Mock 抓取容差",
+          "夹爪已持有其他物体"
+        ],
+        "success_criteria": [
+          "夹爪持有指定物体且物体随末端附着"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "feedback.verify_grasp": {
+        "metadata_mode": "compact",
+        "skill_id": "feedback.verify_grasp",
+        "name": "Verify Grasp",
+        "description": "验证抓取结果：夹爪附着 + 物体位置同步",
+        "domain": "feedback",
+        "level": "L2",
+        "tags": [
+          "verification"
+        ],
+        "inputs": {
+          "object_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "success": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "source": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "object_position": {
+            "type_name": "np.ndarray",
+            "semantics": ""
+          }
+        },
+        "scope": "",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [],
+        "success_criteria": [],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "decision.select_grasp_strategy": {
+        "metadata_mode": "compact",
+        "skill_id": "decision.select_grasp_strategy",
+        "name": "Select Grasp Strategy",
+        "description": "按物体尺寸选择当前单臂模型可执行的抓取策略",
+        "domain": "decision",
+        "level": "L2",
+        "tags": [
+          "strategy"
+        ],
+        "inputs": {
+          "object_state": {
+            "type_name": "ObjectState",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "strategy": {
+            "type_name": "str",
+            "semantics": "top_grasp（最大边 <= 0.06 m）或 side_grasp（<= 0.15 m）；更大的物体需要双臂，当前明确不支持"
+          }
+        },
+        "scope": "单臂平面抓取策略选择；不返回双臂策略，也不把 two_hand 改名伪装为单臂策略",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "object_state 不是有效 ObjectState",
+          "最大边 > 0.15 m，需要 two_hand_grasp（双臂未实现）"
+        ],
+        "success_criteria": [
+          "只返回 top_grasp 或 side_grasp"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "execution.place": {
+        "metadata_mode": "compact",
+        "skill_id": "execution.place",
+        "name": "Place",
+        "description": "释放前验证物体位置，verification_mode 默认 full_3d，可显式选择 xy_position",
+        "domain": "execution",
+        "level": "L2",
+        "tags": [
+          "manipulation"
+        ],
+        "inputs": {
+          "object_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "target_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "joint_positions": {
+            "type_name": "np.ndarray",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "tolerance_m": {
+            "type_name": "float",
+            "required": false,
+            "unit": "m",
+            "default": 0.01,
+            "value_range": [
+              1e-09,
+              1.0
+            ],
+            "semantic": ""
+          },
+          "verification_mode": {
+            "type_name": "str",
+            "required": false,
+            "unit": null,
+            "default": "full_3d",
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "released": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "object_id": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "object_position": {
+            "type_name": "np.ndarray",
+            "semantics": ""
+          },
+          "position_error_m": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "verification_mode": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "z_checked": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "z_error_m": {
+            "type_name": "float",
+            "semantics": ""
+          }
+        },
+        "scope": "",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "夹爪为空",
+          "持有物体与输入 ID 不一致",
+          "物体未到达目标容差内",
+          "坐标系不一致"
+        ],
+        "success_criteria": [
+          "指定物体已释放且释放前位置误差在容差内"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "feedback.verify_placement": {
+        "metadata_mode": "compact",
+        "skill_id": "feedback.verify_placement",
+        "name": "Verify Placement",
+        "description": "验证物体实际放置位姿（支持 full_3d / xy_position 显式模式）",
+        "domain": "feedback",
+        "level": "L2",
+        "tags": [
+          "verification"
+        ],
+        "inputs": {
+          "object_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "target_pose": {
+            "type_name": "Pose",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "tolerance_m": {
+            "type_name": "float",
+            "required": false,
+            "unit": "m",
+            "default": 0.01,
+            "value_range": [
+              1e-09,
+              1.0
+            ],
+            "semantic": ""
+          },
+          "verification_mode": {
+            "type_name": "str",
+            "required": false,
+            "unit": null,
+            "default": "full_3d",
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "success": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "position_error_m": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "xy_error_m": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "z_error_m": {
+            "type_name": "float",
+            "semantics": ""
+          },
+          "source": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "object_position": {
+            "type_name": "np.ndarray",
+            "semantics": ""
+          },
+          "released": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "verification_mode": {
+            "type_name": "str",
+            "semantics": ""
+          }
+        },
+        "scope": "",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "物体不存在",
+          "物体与目标坐标系不一致"
+        ],
+        "success_criteria": [
+          "物体已释放且位置误差在容差内"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "perception.estimate_object_pose": {
+        "metadata_mode": "compact",
+        "skill_id": "perception.estimate_object_pose",
+        "name": "Estimate Object Pose",
+        "description": "估计指定物体的位姿",
+        "domain": "perception",
+        "level": "L2",
+        "tags": [
+          "pose",
+          "mock"
+        ],
+        "inputs": {
+          "object_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "pose": {
+            "type_name": "Pose",
+            "semantics": ""
+          },
+          "source": {
+            "type_name": "str",
+            "semantics": ""
+          }
+        },
+        "scope": "读取上下文 detected_objects 中的物体快照，未找到时返回 detected=False",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [],
+        "success_criteria": [],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "perception.estimate_object_dimensions": {
+        "metadata_mode": "compact",
+        "skill_id": "perception.estimate_object_dimensions",
+        "name": "Estimate Object Dimensions",
+        "description": "从检测到的物体状态估计三维尺寸、最大边长与体积（Mock 观察数据）",
+        "domain": "perception",
+        "level": "L2",
+        "tags": [
+          "pose",
+          "dimensions",
+          "mock"
+        ],
+        "inputs": {
+          "object_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "objects": {
+            "type_name": "dict",
+            "required": false,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "found": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "object_id": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "dimensions_m": {
+            "type_name": "np.ndarray",
+            "semantics": "物体沿 x/y/z 轴的全尺寸，单位 m"
+          },
+          "max_dimension_m": {
+            "type_name": "float",
+            "semantics": "三个轴尺寸中的最大值，单位 m"
+          },
+          "min_dimension_m": {
+            "type_name": "float",
+            "semantics": "三个轴尺寸中的最小值，单位 m"
+          },
+          "volume_m3": {
+            "type_name": "float",
+            "semantics": "轴对齐包围盒体积，单位 m^3"
+          },
+          "semantic_label": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "source": {
+            "type_name": "str",
+            "semantics": ""
+          }
+        },
+        "scope": "基于上下文 detected_objects 的观察快照，不做真实视觉测量",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "物体未被检测到（返回 found=False，不是执行失败）",
+          "尺寸不是有限正数"
+        ],
+        "success_criteria": [
+          "返回结构完整；found=True 时尺寸为正且体积一致"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      }
+    },
+    "execution_plan": "I'll start by discovering the relevant skills across the required capability areas.",
+    "execution_steps": [
+      {
+        "index": 0,
+        "skill_id": "decision.select_target_object",
+        "inputs": {
+          "objects": {
+            "green_cube": {
+              "object_id": "green_cube",
+              "pose": {
+                "position": [
+                  0.45,
+                  -0.1,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "world",
+                "valid": true
+              },
+              "dimensions": [
+                0.04,
+                0.04,
+                0.04
+              ],
+              "semantic_label": "green_cube",
+              "source": "mock",
+              "valid": true
+            },
+            "red_cube": {
+              "object_id": "red_cube",
+              "pose": {
+                "position": [
+                  0.35,
+                  0.15,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "world",
+                "valid": true
+              },
+              "dimensions": [
+                0.04,
+                0.04,
+                0.04
+              ],
+              "semantic_label": "red_cube",
+              "source": "mock",
+              "valid": true
+            }
+          }
+        },
+        "status": "success",
+        "run_id": "25c08b2d-bdc3-4fc0-a946-8032c2eeebd3",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 1,
+        "skill_id": "perception.estimate_object_dimensions",
+        "inputs": {
+          "object_id": "red_cube"
+        },
+        "status": "success",
+        "run_id": "93b0d8ef-915e-46ed-bd61-d3f3eb4d4b52",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 2,
+        "skill_id": "perception.estimate_object_dimensions",
+        "inputs": {
+          "object_id": "red_cube",
+          "objects": {
+            "green_cube": {
+              "object_id": "green_cube",
+              "pose": {
+                "position": [
+                  0.45,
+                  -0.1,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "world",
+                "valid": true
+              },
+              "dimensions": [
+                0.04,
+                0.04,
+                0.04
+              ],
+              "semantic_label": "green_cube",
+              "source": "mock",
+              "valid": true
+            },
+            "red_cube": {
+              "object_id": "red_cube",
+              "pose": {
+                "position": [
+                  0.35,
+                  0.15,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "world",
+                "valid": true
+              },
+              "dimensions": [
+                0.04,
+                0.04,
+                0.04
+              ],
+              "semantic_label": "red_cube",
+              "source": "mock",
+              "valid": true
+            }
+          }
+        },
+        "status": "failed",
+        "run_id": "d60d461e-7c9a-4802-85d8-833842232d51",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "'dict' object has no attribute 'dimensions'",
+          "details": {},
+          "skill_id": "perception.estimate_object_dimensions",
+          "recoverable": false,
+          "code": "execution_failed"
+        }
+      },
+      {
+        "index": 3,
+        "skill_id": "perception.estimate_object_pose",
+        "inputs": {
+          "object_id": "red_cube"
+        },
+        "status": "success",
+        "run_id": "9ecfb966-47a6-4600-8142-294635b9e353",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": true,
+        "error": null
+      },
+      {
+        "index": 4,
+        "skill_id": "perception.get_scene_state",
+        "inputs": {},
+        "status": "success",
+        "run_id": "417600ed-3ff8-4d28-9932-0f0ff898c49f",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 5,
+        "skill_id": "decision.select_grasp_strategy",
+        "inputs": {
+          "object_state": {
+            "object_id": "red_cube",
+            "pose": {
+              "position": [
+                0.35,
+                0.15,
+                0.0
+              ],
+              "orientation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "frame_id": "base",
+              "valid": true
+            },
+            "dimensions": [
+              0.04,
+              0.04,
+              0.04
+            ],
+            "semantic_label": "red_cube",
+            "source": "mock",
+            "valid": true
+          }
+        },
+        "status": "success",
+        "run_id": "6cc74938-712b-4015-94fe-714f7e437190",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 6,
+        "skill_id": "planning.compute_grasp_pose",
+        "inputs": {
+          "object_pose": {
+            "position": [
+              0.35,
+              0.15,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "valid": true
+          },
+          "strategy": "top_grasp"
+        },
+        "status": "success",
+        "run_id": "3da620a1-2adb-42a0-946f-cebdd4a1675e",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 7,
+        "skill_id": "planning.compute_placement_pose",
+        "inputs": {
+          "mode": "on_surface",
+          "object_state": {
+            "object_id": "red_cube",
+            "pose": {
+              "position": [
+                0.35,
+                0.15,
+                0.0
+              ],
+              "orientation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "frame_id": "base",
+              "valid": true
+            },
+            "dimensions": [
+              0.04,
+              0.04,
+              0.04
+            ],
+            "semantic_label": "red_cube",
+            "source": "mock",
+            "valid": true
+          },
+          "support_surface_z": 0.0,
+          "target_xy": [
+            0.5,
+            0.1
+          ]
+        },
+        "status": "success",
+        "run_id": "4fb59ad7-ff37-4021-ab6e-539b2cc37d49",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 8,
+        "skill_id": "planning.solve_constrained_ik",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.35,
+              0.15,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "valid": true
+          }
+        },
+        "status": "success",
+        "run_id": "61367e48-71f2-481a-9214-830989a75694",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 9,
+        "skill_id": "planning.solve_constrained_ik",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.5,
+              0.1,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "valid": true
+          }
+        },
+        "status": "success",
+        "run_id": "3163720f-9ac1-4364-a236-08893a347fa5",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 10,
+        "skill_id": "planning.plan_cartesian_trajectory",
+        "inputs": {
+          "goal_pose": {
+            "position": [
+              0.35,
+              0.15,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "valid": true
+          },
+          "start_pose": {
+            "position": [
+              0.7,
+              0.0,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "valid": true
+          },
+          "steps": 20
+        },
+        "status": "success",
+        "run_id": "8c00ec14-a73e-4c3f-907f-4eb3f31934a7",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 11,
+        "skill_id": "execution.move_to_pose",
+        "inputs": {
+          "joint_positions": [
+            -0.6801066853788151,
+            1.5700839037357333,
+            0.9549683073974033
+          ],
+          "target_pose": {
+            "position": [
+              0.35,
+              0.15,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "valid": true
+          }
+        },
+        "status": "success",
+        "run_id": "a63f03e3-57c2-4b17-a147-507c13614357",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 12,
+        "skill_id": "execution.grasp",
+        "inputs": {
+          "object_id": "red_cube"
+        },
+        "status": "success",
+        "run_id": "c24069ee-7a38-45e9-874a-85a46889bc06",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 13,
+        "skill_id": "feedback.verify_grasp",
+        "inputs": {
+          "object_id": "red_cube"
+        },
+        "status": "success",
+        "run_id": "eb206241-ffff-4e9b-a5e8-95a1529dbcbd",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 14,
+        "skill_id": "execution.move_to_pose",
+        "inputs": {
+          "joint_positions": [
+            -0.6140347674915712,
+            1.1531453931542381,
+            0.7600734459156965
+          ],
+          "target_pose": {
+            "position": [
+              0.5,
+              0.1,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "valid": true
+          }
+        },
+        "status": "success",
+        "run_id": "ed02a348-3ca0-4db4-ba51-36fa9b6c0a44",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 15,
+        "skill_id": "execution.place",
+        "inputs": {
+          "object_id": "red_cube",
+          "target_pose": {
+            "position": [
+              0.5,
+              0.1,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "valid": true
+          },
+          "tolerance_m": 0.01,
+          "verification_mode": "xy_position"
+        },
+        "status": "success",
+        "run_id": "e25c61f1-150c-4aeb-a6d4-49b7471e137c",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 16,
+        "skill_id": "feedback.verify_placement",
+        "inputs": {
+          "object_id": "red_cube",
+          "target_pose": {
+            "position": [
+              0.5,
+              0.1,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "valid": true
+          },
+          "tolerance_m": 0.01,
+          "verification_mode": "xy_position"
+        },
+        "status": "success",
+        "run_id": "c306de7f-c27a-4145-b654-e2be80f7c1c9",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 17,
+        "skill_id": "feedback.evaluate_task_success",
+        "inputs": {
+          "checks": [
+            {
+              "name": "grasp_verified",
+              "success": true
+            },
+            {
+              "name": "placement_verified",
+              "success": true
+            }
+          ],
+          "required_checks": [
+            "grasp_verified",
+            "placement_verified"
+          ]
+        },
+        "status": "success",
+        "run_id": "05f62891-d3f8-416e-917e-6d9add35cd09",
+        "context_id": "3b2b6e26-e619-4c80-b64d-ff44ce622730",
+        "is_retry": false,
+        "error": null
+      }
+    ],
+    "step_results": [
+      {
+        "index": 0,
+        "skill_id": "decision.select_target_object",
+        "status": "success",
+        "outputs": {
+          "object_id": "green_cube",
+          "reason": "default_first_sorted"
+        },
+        "error": null
+      },
+      {
+        "index": 1,
+        "skill_id": "perception.estimate_object_dimensions",
+        "status": "success",
+        "outputs": {
+          "found": false,
+          "object_id": "red_cube",
+          "dimensions_m": null,
+          "max_dimension_m": null,
+          "min_dimension_m": null,
+          "volume_m3": null,
+          "semantic_label": null,
+          "source": "mock"
+        },
+        "error": null
+      },
+      {
+        "index": 2,
+        "skill_id": "perception.estimate_object_dimensions",
+        "status": "failed",
+        "outputs": {},
+        "error": {
+          "error_code": "INTERNAL_ERROR",
+          "message": "'dict' object has no attribute 'dimensions'",
+          "details": {},
+          "skill_id": "perception.estimate_object_dimensions",
+          "recoverable": false,
+          "code": "execution_failed"
+        }
+      },
+      {
+        "index": 3,
+        "skill_id": "perception.estimate_object_pose",
+        "status": "success",
+        "outputs": {
+          "pose": null,
+          "source": "mock",
+          "detected": false,
+          "object_id": "red_cube"
+        },
+        "error": null
+      },
+      {
+        "index": 4,
+        "skill_id": "perception.get_scene_state",
+        "status": "success",
+        "outputs": {
+          "world_state": {
+            "$type": "WorldState",
+            "robot_state": {
+              "$type": "RobotState",
+              "joint_positions": {
+                "$type": "JointVector",
+                "values": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "names": [],
+                "timestamp": 0.0,
+                "valid": true
+              },
+              "joint_velocities": null,
+              "end_effector_pose": {
+                "$type": "Pose",
+                "position": [
+                  0.7,
+                  0.0,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "world",
+                "timestamp": 0.0,
+                "valid": true
+              },
+              "gripper": {
+                "$type": "GripperState",
+                "open_amount": 1.0,
+                "is_gripping": false,
+                "object_id": null,
+                "valid": true
+              },
+              "timestamp": 0.0,
+              "source": "mock",
+              "valid": true
+            },
+            "objects": {
+              "red_cube": {
+                "$type": "ObjectState",
+                "object_id": "red_cube",
+                "pose": {
+                  "$type": "Pose",
+                  "position": [
+                    0.35,
+                    0.15,
+                    0.0
+                  ],
+                  "orientation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "frame_id": "world",
+                  "timestamp": 0.0,
+                  "valid": true
+                },
+                "dimensions": [
+                  0.04,
+                  0.04,
+                  0.04
+                ],
+                "semantic_label": "red_cube",
+                "source": "mock",
+                "confidence": 1.0,
+                "valid": true
+              },
+              "green_cube": {
+                "$type": "ObjectState",
+                "object_id": "green_cube",
+                "pose": {
+                  "$type": "Pose",
+                  "position": [
+                    0.45,
+                    -0.1,
+                    0.0
+                  ],
+                  "orientation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "frame_id": "world",
+                  "timestamp": 0.0,
+                  "valid": true
+                },
+                "dimensions": [
+                  0.04,
+                  0.04,
+                  0.04
+                ],
+                "semantic_label": "green_cube",
+                "source": "mock",
+                "confidence": 1.0,
+                "valid": true
+              }
+            },
+            "timestamp": 0.0,
+            "source": "mock",
+            "valid": true
+          },
+          "source": "mock",
+          "object_count": 2
+        },
+        "error": null
+      },
+      {
+        "index": 5,
+        "skill_id": "decision.select_grasp_strategy",
+        "status": "success",
+        "outputs": {
+          "strategy": "top_grasp"
+        },
+        "error": null
+      },
+      {
+        "index": 6,
+        "skill_id": "planning.compute_grasp_pose",
+        "status": "success",
+        "outputs": {
+          "grasp_pose": {
+            "$type": "Pose",
+            "position": [
+              0.35,
+              0.15,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "timestamp": 0.0,
+            "valid": true
+          },
+          "approach_height_m": 0.02,
+          "object_yaw_rad": 0.0
+        },
+        "error": null
+      },
+      {
+        "index": 7,
+        "skill_id": "planning.compute_placement_pose",
+        "status": "success",
+        "outputs": {
+          "placement_pose": {
+            "$type": "Pose",
+            "position": [
+              0.5,
+              0.1,
+              0.02
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "timestamp": 0.0,
+            "valid": true
+          },
+          "placement_mode": "on_surface",
+          "release_height_m": 0.02,
+          "target_xy": [
+            0.5,
+            0.1
+          ],
+          "support_surface_z": 0.0
+        },
+        "error": null
+      },
+      {
+        "index": 8,
+        "skill_id": "planning.solve_constrained_ik",
+        "status": "success",
+        "outputs": {
+          "joint_positions": [
+            -0.6801066853788151,
+            1.5700839037357333,
+            0.9549683073974033
+          ],
+          "converged": true,
+          "error_m": 9.848311952039799e-08,
+          "status": "ok",
+          "reason": "",
+          "constraint_report": {
+            "joint_limits": "verified",
+            "position_tolerance": "verified",
+            "collision_free": "unsupported",
+            "orientation": "not_requested",
+            "velocity": "not_requested",
+            "acceleration": "not_requested",
+            "timeout": "verified"
+          }
+        },
+        "error": null
+      },
+      {
+        "index": 9,
+        "skill_id": "planning.solve_constrained_ik",
+        "status": "success",
+        "outputs": {
+          "joint_positions": [
+            -0.6140347674915712,
+            1.1531453931542381,
+            0.7600734459156965
+          ],
+          "converged": true,
+          "error_m": 1.818188852972551e-05,
+          "status": "ok",
+          "reason": "",
+          "constraint_report": {
+            "joint_limits": "verified",
+            "position_tolerance": "verified",
+            "collision_free": "unsupported",
+            "orientation": "not_requested",
+            "velocity": "not_requested",
+            "acceleration": "not_requested",
+            "timeout": "verified"
+          }
+        },
+        "error": null
+      },
+      {
+        "index": 10,
+        "skill_id": "planning.plan_cartesian_trajectory",
+        "status": "success",
+        "outputs": {
+          "trajectory": {
+            "$type": "Trajectory",
+            "points": [
+              {
+                "$type": "Pose",
+                "position": [
+                  0.7,
+                  0.0,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 0.0,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.6995291585675694,
+                  0.00020178918532740407,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 0.10526315789473684,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.6965351950790336,
+                  0.0014849163946998886,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 0.21052631578947367,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.6892794876133789,
+                  0.00459450530855188,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 0.3157894736842105,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.6767867116783294,
+                  0.009948552137858785,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 0.42105263157894735,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.6587430672198487,
+                  0.01768154262006487,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 0.5263157894736842,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.6353945056316407,
+                  0.027688069015011117,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 0.631578947368421,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.6074449567646527,
+                  0.039666447100863096,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 0.7368421052631579,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.575954555936576,
+                  0.05316233317003883,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 0.8421052631578947,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.5422378709413477,
+                  0.0676123410251367,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 0.9473684210526315,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.5077621290586523,
+                  0.0823876589748633,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 1.0526315789473684,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.47404544406342386,
+                  0.09683766682996119,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 1.1578947368421053,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.44255504323534706,
+                  0.11033355289913695,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 1.263157894736842,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.4146054943683594,
+                  0.1223119309849888,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 1.3684210526315788,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.3912569327801511,
+                  0.13231845737993522,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 1.4736842105263157,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.3732132883216701,
+                  0.14005144786214138,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 1.5789473684210527,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.3607205123866211,
+                  0.14540549469144806,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 1.6842105263157894,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.35346480492096616,
+                  0.14851508360530022,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 1.789473684210526,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.3504708414324304,
+                  0.14979821081467265,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 1.894736842105263,
+                "valid": true
+              },
+              {
+                "$type": "Pose",
+                "position": [
+                  0.35,
+                  0.15,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "base",
+                "timestamp": 2.0,
+                "valid": true
+              }
+            ],
+            "kind": "cartesian",
+            "timestamps": [
+              0.0,
+              0.10526315789473684,
+              0.21052631578947367,
+              0.3157894736842105,
+              0.42105263157894735,
+              0.5263157894736842,
+              0.631578947368421,
+              0.7368421052631579,
+              0.8421052631578947,
+              0.9473684210526315,
+              1.0526315789473684,
+              1.1578947368421053,
+              1.263157894736842,
+              1.3684210526315788,
+              1.4736842105263157,
+              1.5789473684210527,
+              1.6842105263157894,
+              1.789473684210526,
+              1.894736842105263,
+              2.0
+            ],
+            "frame_id": "base",
+            "valid": true
+          },
+          "duration_s": 2.0,
+          "steps": 20,
+          "max_step_m": 0.03750848969070539,
+          "max_orientation_step_rad": 0.0,
+          "trajectory_type": "quintic_cartesian_slerp",
+          "constraint_report": {
+            "joint_limits": "not_requested",
+            "velocity": "not_requested",
+            "acceleration": "not_requested",
+            "collision_free": "not_requested",
+            "position_tolerance": "not_applicable",
+            "orientation_tolerance": "not_applicable",
+            "timeout": "not_applicable"
+          }
+        },
+        "error": null
+      },
+      {
+        "index": 11,
+        "skill_id": "execution.move_to_pose",
+        "status": "success",
+        "outputs": {
+          "position_error_m": 9.848311952039799e-08,
+          "orientation_error_rad": 1.8449455257543215,
+          "target_pose": {
+            "$type": "Pose",
+            "position": [
+              0.35,
+              0.15,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "timestamp": 0.0,
+            "valid": true
+          },
+          "actual_pose": {
+            "$type": "Pose",
+            "position": [
+              0.3499999207744985,
+              0.14999994150004492,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.7970972357291103,
+              0.6038509723375555
+            ],
+            "frame_id": "base",
+            "timestamp": 0.0,
+            "valid": true
+          },
+          "actual_joint_positions": [
+            -0.6801066853788151,
+            1.5700839037357333,
+            0.9549683073974033
+          ],
+          "position_tolerance_m": 0.01,
+          "orientation_tolerance_rad": 0.05,
+          "orientation_checked": false,
+          "execution_confirmed": true,
+          "verified": true,
+          "verification_status": "passed",
+          "failure_stage": "",
+          "source_of_motion": "planned_joint_positions",
+          "evidence_source": "robot_state",
+          "joint_state_timestamp": 1796806533.9715054,
+          "joint_order_remapped": false
+        },
+        "error": null
+      },
+      {
+        "index": 12,
+        "skill_id": "execution.grasp",
+        "status": "success",
+        "outputs": {
+          "grasped": true,
+          "object_id": "red_cube",
+          "distance_m": 9.848311952039799e-08
+        },
+        "error": null
+      },
+      {
+        "index": 13,
+        "skill_id": "feedback.verify_grasp",
+        "status": "success",
+        "outputs": {
+          "success": true,
+          "source": "mock",
+          "object_position": [
+            0.35,
+            0.15,
+            0.0
+          ],
+          "attached": true,
+          "distance_to_ee_m": 9.848311952039799e-08
+        },
+        "error": null
+      },
+      {
+        "index": 14,
+        "skill_id": "execution.move_to_pose",
+        "status": "success",
+        "outputs": {
+          "position_error_m": 1.818188852972551e-05,
+          "orientation_error_rad": 1.2991840715783636,
+          "target_pose": {
+            "$type": "Pose",
+            "position": [
+              0.5,
+              0.1,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frame_id": "base",
+            "timestamp": 0.0,
+            "valid": true
+          },
+          "actual_pose": {
+            "$type": "Pose",
+            "position": [
+              0.49998313009713446,
+              0.09999321859543939,
+              0.0
+            ],
+            "orientation": [
+              0.0,
+              0.0,
+              0.6048615816843906,
+              0.7963306266885993
+            ],
+            "frame_id": "base",
+            "timestamp": 0.0,
+            "valid": true
+          },
+          "actual_joint_positions": [
+            -0.6140347674915712,
+            1.1531453931542381,
+            0.7600734459156965
+          ],
+          "position_tolerance_m": 0.01,
+          "orientation_tolerance_rad": 0.05,
+          "orientation_checked": false,
+          "execution_confirmed": true,
+          "verified": true,
+          "verification_status": "passed",
+          "failure_stage": "",
+          "source_of_motion": "planned_joint_positions",
+          "evidence_source": "robot_state",
+          "joint_state_timestamp": 1796806537.742546,
+          "joint_order_remapped": false
+        },
+        "error": null
+      },
+      {
+        "index": 15,
+        "skill_id": "execution.place",
+        "status": "success",
+        "outputs": {
+          "released": true,
+          "object_id": "red_cube",
+          "object_position": [
+            0.4999832281792468,
+            0.09999322747373182,
+            0.0
+          ],
+          "position_error_m": 1.8087594738692764e-05,
+          "verification_mode": "xy_position",
+          "z_checked": false,
+          "z_error_m": 0.0
+        },
+        "error": null
+      },
+      {
+        "index": 16,
+        "skill_id": "feedback.verify_placement",
+        "status": "success",
+        "outputs": {
+          "success": true,
+          "position_error_m": 1.8087594738692764e-05,
+          "xy_error_m": 1.8087594738692764e-05,
+          "z_error_m": 0.0,
+          "source": "mock",
+          "object_position": [
+            0.4999832281792468,
+            0.09999322747373182,
+            0.0
+          ],
+          "released": true,
+          "verification_mode": "xy_position"
+        },
+        "error": null
+      },
+      {
+        "index": 17,
+        "skill_id": "feedback.evaluate_task_success",
+        "status": "success",
+        "outputs": {
+          "success": true,
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "failed_checks": [],
+          "required_checks": [
+            "grasp_verified",
+            "placement_verified"
+          ]
+        },
+        "error": null
+      }
+    ],
+    "failure_reason": "perception.estimate_object_dimensions: INTERNAL_ERROR 'dict' object has no attribute 'dimensions'",
+    "recovery_attempts": 1,
+    "final_status": "success",
+    "provenance": [
+      {
+        "index": 0,
+        "skill_id": "decision.select_target_object",
+        "run_id": "25c08b2d-bdc3-4fc0-a946-8032c2eeebd3",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 1,
+        "skill_id": "perception.estimate_object_dimensions",
+        "run_id": "93b0d8ef-915e-46ed-bd61-d3f3eb4d4b52",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "mock",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 2,
+        "skill_id": "perception.estimate_object_dimensions",
+        "run_id": "d60d461e-7c9a-4802-85d8-833842232d51",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 3,
+        "skill_id": "perception.estimate_object_pose",
+        "run_id": "9ecfb966-47a6-4600-8142-294635b9e353",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "mock",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 4,
+        "skill_id": "perception.get_scene_state",
+        "run_id": "417600ed-3ff8-4d28-9932-0f0ff898c49f",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "mock",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 5,
+        "skill_id": "decision.select_grasp_strategy",
+        "run_id": "6cc74938-712b-4015-94fe-714f7e437190",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 6,
+        "skill_id": "planning.compute_grasp_pose",
+        "run_id": "3da620a1-2adb-42a0-946f-cebdd4a1675e",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 7,
+        "skill_id": "planning.compute_placement_pose",
+        "run_id": "4fb59ad7-ff37-4021-ab6e-539b2cc37d49",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 8,
+        "skill_id": "planning.solve_constrained_ik",
+        "run_id": "61367e48-71f2-481a-9214-830989a75694",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 9,
+        "skill_id": "planning.solve_constrained_ik",
+        "run_id": "3163720f-9ac1-4364-a236-08893a347fa5",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 10,
+        "skill_id": "planning.plan_cartesian_trajectory",
+        "run_id": "8c00ec14-a73e-4c3f-907f-4eb3f31934a7",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 11,
+        "skill_id": "execution.move_to_pose",
+        "run_id": "a63f03e3-57c2-4b17-a147-507c13614357",
+        "provenance": {
+          "execution_source": "mock",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "mock_scene",
+          "adapter_source": "mock",
+          "execution_mode": "adapter"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 12,
+        "skill_id": "execution.grasp",
+        "run_id": "c24069ee-7a38-45e9-874a-85a46889bc06",
+        "provenance": {
+          "execution_source": "mock",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "mock_scene",
+          "adapter_source": "mock",
+          "execution_mode": "adapter"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 13,
+        "skill_id": "feedback.verify_grasp",
+        "run_id": "eb206241-ffff-4e9b-a5e8-95a1529dbcbd",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "mock",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 14,
+        "skill_id": "execution.move_to_pose",
+        "run_id": "ed02a348-3ca0-4db4-ba51-36fa9b6c0a44",
+        "provenance": {
+          "execution_source": "mock",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "mock_scene",
+          "adapter_source": "mock",
+          "execution_mode": "adapter"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 15,
+        "skill_id": "execution.place",
+        "run_id": "e25c61f1-150c-4aeb-a6d4-49b7471e137c",
+        "provenance": {
+          "execution_source": "mock",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "mock_scene",
+          "adapter_source": "mock",
+          "execution_mode": "adapter"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 16,
+        "skill_id": "feedback.verify_placement",
+        "run_id": "c306de7f-c27a-4145-b654-e2be80f7c1c9",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "mock",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 17,
+        "skill_id": "feedback.evaluate_task_success",
+        "run_id": "05f62891-d3f8-416e-917e-6d9add35cd09",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      }
+    ],
+    "run_ids": [
+      "25c08b2d-bdc3-4fc0-a946-8032c2eeebd3",
+      "93b0d8ef-915e-46ed-bd61-d3f3eb4d4b52",
+      "d60d461e-7c9a-4802-85d8-833842232d51",
+      "9ecfb966-47a6-4600-8142-294635b9e353",
+      "417600ed-3ff8-4d28-9932-0f0ff898c49f",
+      "6cc74938-712b-4015-94fe-714f7e437190",
+      "3da620a1-2adb-42a0-946f-cebdd4a1675e",
+      "4fb59ad7-ff37-4021-ab6e-539b2cc37d49",
+      "61367e48-71f2-481a-9214-830989a75694",
+      "3163720f-9ac1-4364-a236-08893a347fa5",
+      "8c00ec14-a73e-4c3f-907f-4eb3f31934a7",
+      "a63f03e3-57c2-4b17-a147-507c13614357",
+      "c24069ee-7a38-45e9-874a-85a46889bc06",
+      "eb206241-ffff-4e9b-a5e8-95a1529dbcbd",
+      "ed02a348-3ca0-4db4-ba51-36fa9b6c0a44",
+      "e25c61f1-150c-4aeb-a6d4-49b7471e137c",
+      "c306de7f-c27a-4145-b654-e2be80f7c1c9",
+      "05f62891-d3f8-416e-917e-6d9add35cd09"
+    ],
+    "context_ids": [
+      "3b2b6e26-e619-4c80-b64d-ff44ce622730"
+    ],
+    "denials": [],
+    "execution_performed": true,
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "token_usage": {
+      "prompt_tokens": 506552,
+      "completion_tokens": 6641,
+      "total_tokens": 513193
+    },
+    "errors": [],
+    "final_text": "## 任务报告：red_cube → base 系 [0.5, 0.1, 0.0] 桌面\n\n### 环境确认\n`create_context` 返回 `execution_mode: \"mock\"`、`adapter_type: \"MockRobotAdapter\"`、`source: \"mock\"`，并明确提示 \"A mock backend is explicitly injected for testing; this is not real hardware.\"。因此本任务所有动作均为 **Mock 后端**结果，**不是物理仿真，也不是真实硬件验证**。\n\n### 前置条件核查（读取元数据后）\n| 技能 | 关键前置/限制 | 结论 |\n|---|---|---|\n| `planning.compute_grasp_pose` | 仅 base/world 系、物体 Z=0、无绕 x/y 姿态、不支持 two_hand_grasp | 满足（red_cube 在 world 系 Z=0、单位四元数） |\n| `planning.compute_placement_pose` | 轴对齐长方体、无姿态旋转、不检查可达性/碰撞 | 满足 |\n| `planning.solve_constrained_ik` | 仅 XY position-only、Z 必须为 0、恒等末端姿态 | 满足（Z=0） |\n| `planning.plan_cartesian_trajectory` | 起终点同坐标系；拒绝 collision_free / 关节限位 / 速度 / 加速度约束 | 满足（未请求这些约束，故其状态为 not_requested，**未被验证**） |\n| `execution.move_to_pose` | 模型未声明 orientation_control 时拒绝非恒等目标姿态 | 满足（目标姿态恒等；`supports_orientation_control: false`） |\n| `execution.place` | 需夹爪已持有该物体、坐标系一致 | 满足 |\n\n### 调用序列与结果\n1. `decision.select_target_object` → 返回 `green_cube`（`default_first_sorted`）。**该技能不支持按语义标签指定**，故未采用其输出；目标由任务显式指定为 `red_cube`，位姿取自 `get_world_state`（world 系 [0.35, 0.15, 0.0]）。\n2. `perception.estimate_object_dimensions` → 首次 `found=false`（上下文无 detected_objects 快照）；传入 objects 后又因 `INTERNAL_ERROR: 'dict' object has no attribute 'dimensions'` 失败。`perception.estimate_object_pose` 同样 `detected=false`。**感知快照链路不可用**，改用 `get_world_state` 的权威观察数据（dimensions 0.04³）。\n3. `perception.get_scene_state` → 成功，确认 red_cube 与 green_cube 均在 world 系 Z=0。\n4. `decision.select_grasp_strategy` → `top_grasp`（最大边 0.04 m ≤ 0.06 m）。\n5. `planning.compute_grasp_pose` → grasp_pose [0.35, 0.15, 0.0] base，approach_height 0.02 m，yaw 0。\n6. `planning.compute_placement_pose` → placement_pose [0.5, 0.1, 0.02] base（中心高度 0.02 m = 半边长），support_surface_z 0.0。\n7. `planning.solve_constrained_ik` ×2 → 抓取点与放置点均 `converged=true`，误差 9.8e-8 m / 1.8e-5 m，关节限位 verified，collision_free 为 **unsupported**。\n8. `planning.plan_cartesian_trajectory` → 20 点、2.0 s、max_step 0.0375 m，首末点等于起终点。\n9. `execution.move_to_pose`（抓取点）→ `verified=true`，位置误差 9.8e-8 m，`execution_confirmed=true`，`provenance.execution_source=\"mock\"`。\n10. `execution.grasp` → `grasped=true`，distance 9.8e-8 m（mock）。\n11. `feedback.verify_grasp` → `success=true`，attached=true。\n12. `execution.move_to_pose`（放置点）→ `verified=true`，位置误差 1.8e-5 m（mock）。\n13. `execution.place`（`verification_mode=\"xy_position\"`）→ `released=true`，位置误差 1.8e-5 m。\n14. `feedback.verify_placement` → `success=true`，xy_error 1.8e-5 m，released=true。\n15. `feedback.evaluate_task_success` → 2/2 必需检查通过。\n16. `get_world_state` 复核 → red_cube 位于 base 系 [0.49998, 0.09999, 0.0]，夹爪 `is_gripping=false`、`object_id=null`。\n\n### 规划成功 vs 执行成功（严格区分）\n- **规划成功**（`execution_source=\"computation\"`）：抓取位姿、放置位姿、两组 IK、笛卡尔轨迹、以及全部 feedback 判定。这些只证明计划在运动学上可行，**不构成机器人动作证据**。\n- **执行成功**（`execution_source=\"mock\"`，`validation_environment=\"mock_scene\"`，`execution_mode=\"adapter\"`）：两次 `move_to_pose`、`grasp`、`place`。这些是 Mock 适配器返回的动作结果，**不是物理仿真，也不是真实硬件**。\n\n### 需要如实说明的局限\n- 模型 `supports_orientation_control: false`，故 `orientation_checked=false`，姿态误差（1.84 rad / 1.30 rad）**未参与判定**；实际末端/物体四元数确实非恒等，但该模型不控制姿态。\n- `supports_vertical_motion: false`，Z 方向无真实抬升/下放；放置用 `xy_position` 模式，`z_checked=false`。放置位姿的 0.02 m 中心高度仅作为规划语义值，未被垂直执行验证。\n- `supports_collision_checking: false`，全程无碰撞校验；`plan_cartesian_trajectory` 的关节限位/速度/加速度均为 `not_requested`，未被验证。\n- 感知类技能（`estimate_object_pose` / `estimate_object_dimensions`）在本上下文中不可用，物体状态来自 `get_world_state` 的 mock 观察，而非视觉测量。\n- 无恢复重试：`estimate_object_dimensions` 的 INTERNAL_ERROR 通过改用 `get_world_state` 规避，未对同一技能重试。\n\n{\"task_status\":\"success\",\"summary\":\"在显式 Mock 场景中完成 red_cube 到 base 系 [0.5,0.1,0.0] 桌面的取放：规划侧（抓取位姿、放置位姿、两组 position-only IK 均收敛、20 点笛卡尔轨迹）全部成功且为 computation 来源；执行侧 move_to_pose×2、grasp、place 均返回 verified/released，provenance.execution_source=mock、validation_environment=mock_scene，最终 red_cube 位于 base [0.49998,0.09999,0.0]，xy 误差 1.8e-5 m，夹爪已释放。结果来自 Mock 适配器，不是物理仿真或真实硬件；模型不支持姿态控制、垂直运动与碰撞检测，故姿态误差与 Z 方向未被验证。\",\"skills_used\":[\"decision.select_target_object\",\"perception.estimate_object_dimensions\",\"perception.estimate_object_pose\",\"perception.get_scene_state\",\"decision.select_grasp_strategy\",\"planning.compute_grasp_pose\",\"planning.compute_placement_pose\",\"planning.solve_constrained_ik\",\"planning.plan_cartesian_trajectory\",\"execution.move_to_pose\",\"execution.grasp\",\"feedback.verify_grasp\",\"execution.place\",\"feedback.verify_placement\",\"feedback.evaluate_task_success\"],\"recovery_attempts\":0}"
+  },
+  "turns": 25,
+  "tool_call_count": 46,
+  "provenance_problems": []
+}

@@ -712,6 +712,8 @@ def _solve_ik_internal(
             if interrupted:
                 break
             if accepted:
+                # final_damping 记录生成该试步的 λ；衰减后的 λ 只用于下一轮迭代。
+                step_damping = lam
                 lam = max(lam / 3.0, MIN_DAMPING)
                 if check_deadline():
                     mark_seed_deadline()
@@ -725,8 +727,8 @@ def _solve_ik_internal(
                 if _converged(mode, pos_err, ori_err, position_tolerance, orientation_tolerance):
                     eval_order += 1
                     candidate = _Candidate(q.copy(), _cost(
-                        W_x, _mode_error(mode, e_p, e_o)), seed_index, iteration, eval_order, lam,
-                        pos_err, ori_err)
+                        W_x, _mode_error(mode, e_p, e_o)), seed_index, iteration, eval_order,
+                        step_damping, pos_err, ori_err)
                     valid_candidates.append(candidate)
                     seed_terminal = SEED_CONVERGED
                     seed_counts[SEED_CONVERGED] = seed_counts.get(SEED_CONVERGED, 0) + 1

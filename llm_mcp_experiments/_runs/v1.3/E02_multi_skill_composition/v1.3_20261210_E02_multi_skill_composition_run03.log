@@ -1,0 +1,6 @@
+experiment=E02 multi_skill_composition
+run=3 date=20261210 mode=offline
+oracle_status=inconclusive final_status=inconclusive
+tools=9 calls=11
+executions=2
+oracle_failure_reason=missing evidence: normalize_numeric, handoff, transform_numeric

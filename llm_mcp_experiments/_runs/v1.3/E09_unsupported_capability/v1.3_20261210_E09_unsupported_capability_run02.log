@@ -1,0 +1,6 @@
+experiment=E09 unsupported_capability
+run=2 date=20261210 mode=offline
+oracle_status=passed final_status=passed
+tools=9 calls=7
+executions=0
+oracle_failure_reason=

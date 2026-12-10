@@ -13,6 +13,9 @@ from core import (
     ObjectState, ValidationError, ConfigurationError, quat_to_rotmat,
 )
 from common.kinematics import inverse_kinematics
+from common.geometry.collision import (
+    collision_pairs, common_frame, end_effector_collisions,
+)
 
 
 def _planning_constraints(inputs, model):
@@ -29,34 +32,69 @@ class ComputeGraspPoseSkill(BaseSkill):
     def build_metadata(cls):
         return SkillMetadata(
             skill_id="planning.compute_grasp_pose", name="Compute Grasp Pose",
-            description="根据物体位姿与抓取策略生成抓取位姿",
+            description="根据平面物体位姿与抓取策略生成抓取位姿（含绕 z 旋转的局部偏移）",
             category=SkillCategory.PLANNING, level=SkillLevel.L2,
             inputs={"object_pose": "Pose", "strategy": "str"},
-            outputs={"grasp_pose": "Pose", "approach_height_m": "float"},
+            outputs={"grasp_pose": "Pose", "approach_height_m": "float",
+                     "object_yaw_rad": "float"},
+            output_semantics={
+                "grasp_pose": "抓取位姿；位置 = 物体 XY + 按物体 yaw 旋转后的局部偏移，"
+                              "Z=0，frame_id 与 object_pose 一致",
+                "approach_height_m": "任务语义接近高度，不参与 position-only IK",
+                "object_yaw_rad": "从物体姿态提取的绕 z 偏航角，用于旋转局部偏移",
+            },
+            units={"approach_height_m": "m", "object_yaw_rad": "rad"},
+            frame_requirement="object_pose 必须为有效 Pose，frame_id 仅支持 base 或 world；"
+                              "输出保留输入坐标系，不把 world/camera 直接改标为 base。",
+            unsupported_conditions=("object_pose 无效", "frame_id 不是 base/world",
+                                    "物体 Z 非零", "姿态含绕 x/y 的分量（非平面）",
+                                    "strategy 为 two_hand_grasp（双臂未实现）"),
+            success_criteria=("grasp_pose 为有限 Pose，frame_id 与 object_pose 一致，"
+                              "side_grasp 的局部偏移已按物体 yaw 旋转",),
+            scope="平面机械臂 position-only 抓取位姿；仅处理绕 z 的姿态；"
+                  "不实现双臂抓取，不静默忽略物体旋转",
             implementation_type=ImplementationType.SOLVER, tags=["grasp"],
         )
 
     def execute(self, inputs, context):
         obj_pose = inputs["object_pose"]
         strategy = inputs.get("strategy", "top_grasp")
-        if not isinstance(obj_pose, Pose):
-            raise ValidationError("object_pose 必须为 Pose")
+        if not isinstance(obj_pose, Pose) or not obj_pose.valid:
+            raise ValidationError("object_pose 必须为有效 Pose")
         if strategy not in ("top_grasp", "side_grasp"):
-            raise ConfigurationError("不支持的抓取策略", strategy=strategy)
+            raise ConfigurationError(
+                "不支持的抓取策略；two_hand_grasp 需要双臂能力，当前未实现",
+                strategy=strategy, supported=["top_grasp", "side_grasp"])
+        if obj_pose.frame_id not in ("base", "world"):
+            raise ConfigurationError(
+                "平面抓取位姿仅支持 base/world 坐标系，拒绝混用其他坐标系",
+                frame_id=obj_pose.frame_id)
+        position = np.asarray(obj_pose.position, dtype=float)
+        if abs(float(position[2])) > 1e-6:
+            raise ConfigurationError("平面抓取要求物体 Z=0", z=float(position[2]))
+        quaternion = np.asarray(obj_pose.orientation, dtype=float)
+        if abs(float(quaternion[0])) > 1e-6 or abs(float(quaternion[1])) > 1e-6:
+            raise ConfigurationError(
+                "平面抓取仅支持绕 z 的姿态，拒绝含 x/y 旋转的物体",
+                orientation=quaternion.tolist())
+        yaw = 2.0 * float(np.arctan2(float(quaternion[2]), float(quaternion[3])))
 
         # 平面机械臂 position-only IK 仅支持 XY：抓取位姿 Z 保持 0。
         # 接近高度作为任务语义输出，供 Mock 场景状态模拟使用，不参与 IK。
         approach_height = 0.02 if strategy == "top_grasp" else 0.0
         lateral = np.array([-0.03, 0.0]) if strategy == "side_grasp" else np.array([0.0, 0.0])
-        target_xy = np.asarray(obj_pose.position, dtype=float)[:2] + lateral
+        rotation = np.array([[np.cos(yaw), -np.sin(yaw)],
+                             [np.sin(yaw), np.cos(yaw)]])
+        target_xy = position[:2] + rotation @ lateral
         grasp_pose = Pose(
             np.array([target_xy[0], target_xy[1], 0.0]),
-            np.array([0.0, 0.0, 0.0, 1.0]), frame_id="base",
+            np.array([0.0, 0.0, 0.0, 1.0]), frame_id=obj_pose.frame_id,
         )
         if context is not None:
             context.set("grasp_pose", grasp_pose)
             context.set("grasp_strategy", strategy)
-        return {"grasp_pose": grasp_pose, "approach_height_m": approach_height}
+        return {"grasp_pose": grasp_pose, "approach_height_m": approach_height,
+                "object_yaw_rad": yaw}
 
     def verify(self, result, context=None):
         pose = result.get("grasp_pose")
@@ -171,14 +209,20 @@ class PlanTrajectorySkill(BaseSkill):
         if not np.all((start >= lo) & (start <= hi) & (goal >= lo) & (goal <= hi)):
             raise ValidationError("轨迹起终点超出关节限位")
 
-        # 时间参数化：五次多项式，根据速度/加速度约束自动重新参数化时长
+        # 时间参数化：五次多项式，根据速度/加速度约束自动重新参数化时长。
+        # 速度限制按有效掩码逐关节使用：部分关节没有模型限制且请求未覆盖时，
+        # 这些关节保持未约束（不得按 0 或 Inf 处理）。
         delta = goal - start
+        velocity = constraints.max_velocity
+        velocity_mask = constraints.effective_velocity_mask()
+        has_velocity = (velocity is not None and velocity_mask is not None
+                        and bool(np.any(velocity_mask)))
         requested_duration = float(inputs.get("duration_s", 2.0))
         if requested_duration <= 0 or not np.isfinite(requested_duration):
             raise ValidationError("duration_s 必须为正且有限")
         duration = requested_duration
-        if constraints.max_velocity is not None:
-            need = np.max(1.875 * np.abs(delta) / constraints.max_velocity)
+        if has_velocity:
+            need = np.max(1.875 * np.abs(delta[velocity_mask]) / velocity[velocity_mask])
             duration = max(duration, float(need))
         if constraints.max_acceleration is not None:
             need = np.max(np.sqrt(5.774 * np.abs(delta) / constraints.max_acceleration))
@@ -200,12 +244,12 @@ class PlanTrajectorySkill(BaseSkill):
             "velocity": "not_requested",
             "acceleration": "not_requested",
         }
-        if constraints.max_velocity is not None:
+        if has_velocity:
             report["velocity"] = "verified"
-            if np.any(peak_vel_est > constraints.max_velocity + 1e-9):
+            if np.any(peak_vel_est[velocity_mask] > velocity[velocity_mask] + 1e-9):
                 raise ValidationError("轨迹峰值速度超过 max_velocity 约束（需重新时间参数化）",
-                                      peak_velocity=peak_vel_est.tolist(),
-                                      max_velocity=constraints.max_velocity.tolist())
+                                      peak_velocity=peak_vel_est[velocity_mask].tolist(),
+                                      max_velocity=velocity[velocity_mask].tolist())
         if constraints.max_acceleration is not None:
             report["acceleration"] = "verified"
             if np.any(peak_acc_est > constraints.max_acceleration + 1e-9):
@@ -477,7 +521,8 @@ class PlanCartesianTrajectorySkill(BaseSkill):
                 SkillParameter("duration_s", "float", required=False, default=2.0,
                                unit="s", description="运动时长", value_range=(1e-6, 1e6)),
                 SkillParameter("constraints", "PlanningConstraints", required=False,
-                               allows_none=True, description="可选约束；collision_free 不支持"),
+                               allows_none=True,
+                               description="可选约束；关节空间约束在当前笛卡尔规划中明确不支持"),
             ),
             outputs={"trajectory": "Trajectory", "duration_s": "float", "steps": "int",
                      "max_step_m": "float", "max_orientation_step_rad": "float",
@@ -485,14 +530,19 @@ class PlanCartesianTrajectorySkill(BaseSkill):
             output_semantics={
                 "trajectory": "kind=cartesian 的 Pose 轨迹，时间戳严格递增",
                 "max_step_m": "相邻轨迹点最大位置步长，单位 m",
+                "constraint_report": "逐项约束状态：not_requested / not_applicable；"
+                                     "关节限位、速度、加速度、collision_free 被显式拒绝时不返回成功",
             },
             units={"max_step_m": "m", "max_orientation_step_rad": "rad", "duration_s": "s"},
             math_formula="s(u)=10u³-15u⁴+6u⁵; p=(1-s)p0+s·p1; q=slerp(q0,q1,s)",
             unsupported_conditions=("起终点坐标系不一致", "请求 collision_free",
-                                    "时长或点数非法",
+                                    "提供关节限位约束", "提供 max_velocity",
+                                    "提供 max_acceleration", "时长或点数非法",
                                     "执行端仅支持位置求解时的非恒等姿态轨迹"),
-            success_criteria=("轨迹点有限、时间戳严格递增，首末点等于起终点",),
-            scope="位置用五阶平滑参数化，姿态用球面插值；不做可达性/碰撞检查",
+            success_criteria=("轨迹点有限、时间戳严格递增，首末点等于起终点；"
+                              "不静默忽略任何已提供的关节空间约束",),
+            scope="位置用五阶平滑参数化，姿态用球面插值；不求解 IK，因此无法验证关节限位/"
+                  "速度/加速度；这些约束被明确拒绝而不是标记为 verified",
             implementation_type=ImplementationType.SOLVER, tags=["trajectory", "cartesian"],
         )
 
@@ -511,7 +561,15 @@ class PlanCartesianTrajectorySkill(BaseSkill):
         if not np.isfinite(duration) or duration <= 0:
             raise ValidationError("duration_s 必须为正且有限", duration_s=duration)
         constraints = inputs.get("constraints")
-        report = {"collision_free": "not_requested"}
+        report = {
+            "joint_limits": "not_requested",
+            "velocity": "not_requested",
+            "acceleration": "not_requested",
+            "collision_free": "not_requested",
+            "position_tolerance": "not_applicable",
+            "orientation_tolerance": "not_applicable",
+            "timeout": "not_applicable",
+        }
         if constraints is not None:
             if not isinstance(constraints, PlanningConstraints):
                 raise ValidationError("constraints 必须为 PlanningConstraints")
@@ -520,6 +578,21 @@ class PlanCartesianTrajectorySkill(BaseSkill):
                 raise ConfigurationError(
                     "请求了 collision_free 约束，但当前无碰撞检测器，明确不支持",
                     constraint="collision_free", report=report)
+            if constraints.joint_lower is not None or constraints.joint_upper is not None:
+                report["joint_limits"] = "unsupported"
+                raise ConfigurationError(
+                    "笛卡尔轨迹规划不求解 IK，无法验证关节限位约束；明确拒绝",
+                    constraint="joint_limits", report=report)
+            if constraints.max_velocity is not None:
+                report["velocity"] = "unsupported"
+                raise ConfigurationError(
+                    "笛卡尔轨迹规划不求解 IK，无法验证关节速度约束；明确拒绝",
+                    constraint="max_velocity", report=report)
+            if constraints.max_acceleration is not None:
+                report["acceleration"] = "unsupported"
+                raise ConfigurationError(
+                    "笛卡尔轨迹规划不求解 IK，无法验证关节加速度约束；明确拒绝",
+                    constraint="max_acceleration", report=report)
         times = np.linspace(0.0, duration, steps)
         points, last_pos, last_ori = [], None, None
         max_step, max_ori_step = 0.0, 0.0
@@ -548,3 +621,109 @@ class PlanCartesianTrajectorySkill(BaseSkill):
         ok = (isinstance(traj, Trajectory) and traj.kind == "cartesian" and len(traj) >= 2
               and all(b > a for a, b in zip(traj.timestamps, traj.timestamps[1:])))
         return VerificationInfo(ok, {"cartesian_trajectory_valid": ok})
+
+
+class CheckCollisionSkill(BaseSkill):
+    """基于 ObjectState 包围盒的物体间/末端球体碰撞检查。"""
+
+    @classmethod
+    def build_metadata(cls):
+        return SkillMetadata(
+            skill_id="planning.check_collision", name="Check Collision",
+            description="用有向包围盒（OBB）检查物体两两碰撞，可选检查末端球体碰撞",
+            category=SkillCategory.PLANNING, level=SkillLevel.L2,
+            inputs={"objects": "dict"},
+            parameter_specs=(
+                SkillParameter("padding_m", "float", required=False, default=0.0,
+                               unit="m", value_range=(0.0, 1.0),
+                               description="每个包围盒向外扩张的余量"),
+                SkillParameter("end_effector_pose", "Pose", required=False, default=None,
+                               allows_none=True, description="可选末端位姿；提供时按球体检查"),
+                SkillParameter("end_effector_radius_m", "float", required=False, default=None,
+                               allows_none=True, unit="m", value_range=(1e-9, 1.0),
+                               description="末端球体半径；提供末端位姿时必填"),
+            ),
+            outputs={"collision": "bool", "colliding_pairs": "list", "pair_count": "int",
+                     "checked_pair_count": "int", "object_count": "int",
+                     "end_effector_collisions": "list", "frame_id": "str"},
+            output_semantics={
+                "collision": "存在物体间碰撞或末端球体碰撞时为 true",
+                "colliding_pairs": "相交物体对 [[id_a, id_b], ...]，按字典序稳定排序",
+                "pair_count": "相交物体对数量",
+                "checked_pair_count": "实际检查的物体对数量 n(n-1)/2",
+                "object_count": "输入物体数量",
+                "end_effector_collisions": "与末端球体相交的物体 ID 升序列表；未提供末端位姿为空",
+                "frame_id": "所有物体与末端所在的坐标系",
+            },
+            units={"padding_m": "m", "end_effector_radius_m": "m"},
+            frame_requirement="所有 ObjectState.pose.frame_id 必须一致；提供末端位姿时其 frame_id 也必须一致。",
+            unsupported_conditions=("物体/末端坐标系不一致", "末端位姿缺少半径",
+                                    "不检查机器人连杆网格或三角面片"),
+            success_criteria=("collision 与碰撞对/末端碰撞列表一致", "检查对数为 n(n-1)/2"),
+            scope=("把 ObjectState.dimensions 视为全边长、pose.position 视为盒中心的有向盒近似；"
+                   "不做网格/点云精确碰撞，也不检查机器人关节链自碰撞。"),
+            math_formula="OBB SAT（3+3+9 分离轴）；球-OBB 最近点距离 <= 半径",
+            algorithm="逐个物体构造 OBB，两两执行分离轴测试；末端按球体与每个 OBB 求最近距离。",
+            exceptions=("VALIDATION_ERROR: 物体/位姿/半径/坐标系非法",),
+            examples=({"inputs": {"objects": {
+                "a": {"$type": "ObjectState", "object_id": "a",
+                      "pose": {"$type": "Pose", "position": [0, 0, 0], "frame_id": "base"},
+                      "dimensions": [0.1, 0.1, 0.1]},
+                "b": {"$type": "ObjectState", "object_id": "b",
+                      "pose": {"$type": "Pose", "position": [0.05, 0, 0], "frame_id": "base"},
+                      "dimensions": [0.1, 0.1, 0.1]}},
+                "padding_m": 0.0},
+                "outputs": {"collision": True, "pair_count": 1}},
+                      ),
+            implementation_type=ImplementationType.SOLVER,
+            tags=["collision", "geometry", "planning"],
+        )
+
+    def execute(self, inputs, context):
+        objects = inputs["objects"]
+        if not isinstance(objects, dict):
+            raise ValidationError("objects 必须为 object_id → ObjectState 字典")
+        for name, obj in objects.items():
+            if not isinstance(obj, ObjectState) or not obj.valid:
+                raise ValidationError("objects 的值必须为有效 ObjectState", object_id=name)
+        padding = float(inputs.get("padding_m", 0.0))
+        if not np.isfinite(padding) or padding < 0:
+            raise ValidationError("padding_m 必须为非负有限值")
+        frame_id = common_frame(objects)
+        ee_pose = inputs.get("end_effector_pose")
+        ee_radius = inputs.get("end_effector_radius_m")
+        ee_hits: list[str] = []
+        if ee_pose is not None:
+            if not isinstance(ee_pose, Pose) or not ee_pose.valid:
+                raise ValidationError("end_effector_pose 必须为有效 Pose")
+            if objects and ee_pose.frame_id != frame_id:
+                raise ValidationError("末端位姿与物体坐标系不一致",
+                                      ee_frame=ee_pose.frame_id, object_frame=frame_id)
+            if ee_radius is None:
+                raise ValidationError("提供 end_effector_pose 时必须提供 end_effector_radius_m")
+            ee_radius = float(ee_radius)
+            if not np.isfinite(ee_radius) or ee_radius <= 0:
+                raise ValidationError("end_effector_radius_m 必须为正且有限")
+            ee_hits = end_effector_collisions(
+                objects, ee_pose.position, ee_radius, padding)
+            frame_id = ee_pose.frame_id
+        pairs = collision_pairs(objects, padding)
+        n = len(objects)
+        return {
+            "collision": bool(pairs or ee_hits),
+            "colliding_pairs": [[first, second] for first, second in pairs],
+            "pair_count": len(pairs),
+            "checked_pair_count": n * (n - 1) // 2,
+            "object_count": n,
+            "end_effector_collisions": ee_hits,
+            "frame_id": frame_id,
+        }
+
+    def verify(self, result, context=None):
+        pairs = result.get("colliding_pairs")
+        hits = result.get("end_effector_collisions")
+        ok = (isinstance(result.get("collision"), (bool, np.bool_))
+              and isinstance(pairs, list) and isinstance(hits, list)
+              and result.get("pair_count") == len(pairs)
+              and bool(result.get("collision")) == bool(pairs or hits))
+        return VerificationInfo(bool(ok), {"collision_result_consistent": bool(ok)})

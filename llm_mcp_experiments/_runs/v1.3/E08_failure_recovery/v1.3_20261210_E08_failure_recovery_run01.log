@@ -1,0 +1,6 @@
+experiment=E08 failure_recovery
+run=1 date=20261210 mode=mock
+oracle_status=passed final_status=passed
+tools=9 calls=23
+executions=6
+oracle_failure_reason=

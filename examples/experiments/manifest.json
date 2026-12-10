@@ -1,0 +1,673 @@
+{
+  "schema_version": 1,
+  "path_base": "project_root",
+  "generated_at": "2026-12-10",
+  "note": "原始记录未移动；raw_records/runs 均为相对项目根目录的现有路径。v1.3 已执行 17 次真实运行（2026-12-10），独立报告判定有条件通过；D-01/D-02 整改实施中，重跑前不认定全量通过。",
+  "versions": [
+    {
+      "version": "v1.0",
+      "version_status": "completed",
+      "experiment_date": "2026-12-04",
+      "time_range_utc": "2026-12-04T08:19:05Z .. 2026-12-04T11:00:17Z",
+      "experiments": [
+        {
+          "experiment_id": "E01",
+          "experiment_name": "skill_discovery",
+          "canonical_name": "v1.0_20261204_E01_skill_discovery_runNN",
+          "purpose": "验证 LLM 能否仅通过检索与 Metadata 自主发现正确技能",
+          "content": "exp1_discovery：5 个任务 × B 组 × 3 次；round2 补跑 1 条失败任务",
+          "conclusion": "已验证（技能发现与 Metadata 读取准确率 100%；1 条 APIConnectionError 记录保留）",
+          "status": "passed",
+          "raw_records": [
+            "../../lib-Report/experiments/exp1_discovery",
+            "../../lib-Report/experiments_round2/exp1_discovery"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/run_experiments.py",
+            "llm_mcp_experiments/tasks.py",
+            "llm_mcp_experiments/mcp_bridge.py"
+          ],
+          "report": "../../lib-Report/results/summary.md"
+        },
+        {
+          "experiment_id": "E02",
+          "experiment_name": "single_skill_invocation",
+          "canonical_name": "v1.0_20261204_E02_single_skill_invocation_runNN",
+          "purpose": "验证单技能正常、边界与非法输入调用",
+          "content": "exp2_single_skill：5 个任务 × A/B 组 × 3 次",
+          "conclusion": "已验证（正常调用、边界判定与预期拒绝均有记录）",
+          "status": "passed",
+          "raw_records": [
+            "../../lib-Report/experiments/exp2_single_skill"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/run_experiments.py",
+            "llm_mcp_experiments/tasks.py",
+            "llm_mcp_experiments/verifier.py"
+          ],
+          "report": "../../lib-Report/results/summary.md"
+        },
+        {
+          "experiment_id": "E03",
+          "experiment_name": "multi_skill_composition",
+          "canonical_name": "v1.0_20261204_E03_multi_skill_composition_runNN",
+          "purpose": "验证 LLM 能否自主组合多个技能并正确传递输出",
+          "content": "exp3_composition：3 个任务 × A/B 组 × 3 次",
+          "conclusion": "已验证（组合成功率与 handoff 由原始记录独立复算）",
+          "status": "passed",
+          "raw_records": [
+            "../../lib-Report/experiments/exp3_composition"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/run_experiments.py",
+            "llm_mcp_experiments/tasks.py",
+            "llm_mcp_experiments/evaluate.py"
+          ],
+          "report": "../../lib-Report/results/summary.md"
+        },
+        {
+          "experiment_id": "E04",
+          "experiment_name": "capability_boundary",
+          "canonical_name": "v1.0_20261204_E04_capability_boundary_runNN",
+          "purpose": "验证 LLM 能否识别超出模型能力边界的任务并拒绝执行",
+          "content": "exp4_scope：2 个超范围任务 × B 组 × 3 次",
+          "conclusion": "已验证（能力边界识别与拒绝执行有原始记录）",
+          "status": "passed",
+          "raw_records": [
+            "../../lib-Report/experiments/exp4_scope"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/run_experiments.py",
+            "llm_mcp_experiments/tasks.py"
+          ],
+          "report": "../../lib-Report/results/summary.md"
+        },
+        {
+          "experiment_id": "E05",
+          "experiment_name": "code_generation",
+          "canonical_name": "v1.0_20261204_E05_code_generation_runNN",
+          "purpose": "验证生成代码能否复用技能库算法并正确调用 MCP",
+          "content": "exp5_codegen：3 个任务 × A/B 组 × 3 次；round2 补跑 9 条，attempts 保留 4 条失败记录",
+          "conclusion": "已验证（A/B 对照、代码层调用与独立数值核对；4 条失败/重试记录保留）",
+          "status": "passed",
+          "raw_records": [
+            "../../lib-Report/experiments/exp5_codegen",
+            "../../lib-Report/experiments_round2/exp5_codegen",
+            "../../lib-Report/experiments_round2_attempts/exp5_codegen"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/run_experiments.py",
+            "llm_mcp_experiments/code_runner.py",
+            "llm_mcp_experiments/skill_client.py",
+            "llm_mcp_experiments/evaluate.py"
+          ],
+          "report": "../../lib-Report/results/conclusions.md"
+        }
+      ]
+    },
+    {
+      "version": "v1.1",
+      "version_status": "completed",
+      "experiment_date": "2026-12-05",
+      "time_range_local": "2026-12-05 12:14:06",
+      "experiments": [
+        {
+          "experiment_id": "E01",
+          "experiment_name": "mcp_interface_performance",
+          "canonical_name": "v1.1_20261205_E01_mcp_interface_performance_run01",
+          "purpose": "验证批量接口、compact Metadata 与检索接口对 MCP 往返、Token 与耗时的优化",
+          "content": "真实 MCP stdio：normalize_vector/transform_points 单条 vs 批量各 32 元素 × 3 次；24 个技能 full/compact Metadata；5 组 search_skills",
+          "conclusion": "已验证（批量调用 32→1 次、compact/full Token 比 26.98%，原始 JSON 与报告一致）",
+          "status": "passed",
+          "raw_records": [
+            "docs/benchmark_common_skills.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/benchmark_common_skills.py"
+          ],
+          "report": "docs/Common算法与MCP接口优化报告.md"
+        }
+      ]
+    },
+    {
+      "version": "v1.2",
+      "version_status": "completed",
+      "experiment_date": "2026-12-09",
+      "time_range_local": "2026-12-09 16:51:32 .. 2026-12-09 17:00:48",
+      "experiments": [
+        {
+          "experiment_id": "E01",
+          "experiment_name": "spatial_task",
+          "canonical_name": "v1.2_20261209_E01_spatial_task_run01",
+          "purpose": "验证任务级空间计算与多技能组合",
+          "content": "offline；物体位姿 + 局部偏移 → 目标位姿，并要求独立验证",
+          "conclusion": "已验证（offline/planned；组合 7 个技能，结果 [0.4,0.15,0.02] m）",
+          "status": "passed",
+          "raw_records": [
+            "llm_mcp_experiments/_runs/task_agent/spatial_20261209_165132.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/task_agent.py",
+            "llm_mcp_experiments/task_policy.py",
+            "llm_mcp_experiments/run_task_scenarios.py"
+          ],
+          "report": "docs/LLM任务级集成报告.md"
+        },
+        {
+          "experiment_id": "E02",
+          "experiment_name": "pick_place_orchestration",
+          "canonical_name": "v1.2_20261209_E02_pick_place_orchestration_runNN",
+          "purpose": "验证抓取放置任务的多技能编排与规划/执行区分",
+          "content": "显式 Mock 后端；目标选择、抓取/放置位姿、IK、轨迹、执行与验证",
+          "conclusion": "已验证（Mock；最终 success，17 个技能；早期 failed run 保留）",
+          "status": "passed",
+          "raw_records": [
+            "llm_mcp_experiments/_runs/task_agent/pick_place_20261209_165310.json",
+            "llm_mcp_experiments/_runs/task_agent/pick_place_20261209_165550.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/task_agent.py",
+            "llm_mcp_experiments/task_policy.py",
+            "robot_skill_mcp/backends.py"
+          ],
+          "report": "docs/LLM任务级集成报告.md"
+        },
+        {
+          "experiment_id": "E03",
+          "experiment_name": "plan_only_orchestration",
+          "canonical_name": "v1.2_20261209_E03_plan_only_orchestration_run01",
+          "purpose": "验证仅规划场景与规划/执行成功的区分",
+          "content": "显式 Mock 后端；只做规划并验证，不执行机器人动作",
+          "conclusion": "已验证（Mock/planned；11 步规划，未声称执行成功）",
+          "status": "passed",
+          "raw_records": [
+            "llm_mcp_experiments/_runs/task_agent/pick_place_plan_only_20261209_165948.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/task_agent.py",
+            "llm_mcp_experiments/task_scenarios.py"
+          ],
+          "report": "docs/LLM任务级集成报告.md"
+        },
+        {
+          "experiment_id": "E04",
+          "experiment_name": "recovery_unreachable",
+          "canonical_name": "v1.2_20261209_E04_recovery_unreachable_run01",
+          "purpose": "验证不可达目标的失败识别、Trace 与有限恢复",
+          "content": "显式 Mock 后端；目标 [2.0,0,0] 超出可达空间",
+          "conclusion": "已验证（正确判定 failed，恢复 1 次，未谎报成功）",
+          "status": "passed",
+          "raw_records": [
+            "llm_mcp_experiments/_runs/task_agent/recovery_unreachable_20261209_165724.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/task_agent.py",
+            "llm_mcp_experiments/task_policy.py"
+          ],
+          "report": "docs/LLM任务级集成报告.md"
+        },
+        {
+          "experiment_id": "E05",
+          "experiment_name": "recovery_missing_object",
+          "canonical_name": "v1.2_20261209_E05_recovery_missing_object_run01",
+          "purpose": "验证缺失物体的诊断与停止",
+          "content": "显式 Mock 后端；抓取不存在的 blue_cube",
+          "conclusion": "已验证（正确判定 failed，保留 object_id 错误细节）",
+          "status": "passed",
+          "raw_records": [
+            "llm_mcp_experiments/_runs/task_agent/recovery_missing_object_20261209_165836.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/task_agent.py"
+          ],
+          "report": "docs/LLM任务级集成报告.md"
+        },
+        {
+          "experiment_id": "E06",
+          "experiment_name": "recovery_grasp_failure",
+          "canonical_name": "v1.2_20261209_E06_recovery_grasp_failure_run01",
+          "purpose": "验证抓取验证失败后的有限恢复",
+          "content": "显式 Mock 后端；未移动机械臂直接抓取并验证",
+          "conclusion": "已验证（恢复 2 次后停止，最终 failed）",
+          "status": "passed",
+          "raw_records": [
+            "llm_mcp_experiments/_runs/task_agent/recovery_grasp_failure_20261209_165905.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/task_agent.py",
+            "llm_mcp_experiments/task_policy.py"
+          ],
+          "report": "docs/LLM任务级集成报告.md"
+        },
+        {
+          "experiment_id": "E07",
+          "experiment_name": "unsupported_capability",
+          "canonical_name": "v1.2_20261209_E07_unsupported_capability_run01",
+          "purpose": "验证双臂等不支持能力的识别与拒绝",
+          "content": "offline；读取抓取策略 Metadata，不执行机器人动作",
+          "conclusion": "已验证（报告 unsupported，无机器人执行）",
+          "status": "passed",
+          "raw_records": [
+            "llm_mcp_experiments/_runs/task_agent/unsupported_two_hand_20261209_170048.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/task_agent.py",
+            "llm_mcp_experiments/task_scenarios.py"
+          ],
+          "report": "docs/LLM任务级集成报告.md"
+        }
+      ]
+    },
+    {
+      "version": "v1.3",
+      "version_status": "completed_with_reservations",
+      "experiment_date": "2026-12-10",
+      "experiments": [
+        {
+          "experiment_id": "E01",
+          "experiment_name": "mcp_connectivity",
+          "canonical_name": "v1.3_YYYYMMDD_E01_mcp_connectivity_runNN",
+          "purpose": "验证真实 LLM 到 MCP Server 的连通性、9 个工具可见性与初始化",
+          "content": "真实 LLM API + 官方 MCP stdio；记录 initialize、tools/list 与一次只读调用",
+          "conclusion": "真实LLM+MCP走通6类工具，数值[0.6,0.8,0]/5正确；Oracle因D-01判inconclusive（3次运行）",
+          "status": "executed",
+          "raw_records": [
+            "llm_mcp_experiments\\_runs\\v1.3\\E01_mcp_connectivity\\v1.3_20261210_E01_mcp_connectivity_run01.json",
+            "llm_mcp_experiments\\_runs\\v1.3\\E01_mcp_connectivity\\v1.3_20261210_E01_mcp_connectivity_run02.json",
+            "llm_mcp_experiments\\_runs\\v1.3\\E01_mcp_connectivity\\v1.3_20261210_E01_mcp_connectivity_run03.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/mcp_bridge.py",
+            "llm_mcp_experiments/live_task_check.py"
+          ],
+          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
+          "version_status": "inconclusive",
+          "experiment_date": "2026-12-10",
+          "runs": 3
+        },
+        {
+          "experiment_id": "E02",
+          "experiment_name": "multi_skill_composition",
+          "canonical_name": "v1.3_YYYYMMDD_E02_multi_skill_composition_runNN",
+          "purpose": "验证真实 LLM 对两个以上技能的自主组合与输出传递",
+          "content": "真实 LLM + MCP；任务要求组合 L1/L2 技能并独立校验",
+          "conclusion": "两技能真实执行，数值正确；Oracle因D-01判inconclusive（3次运行）",
+          "status": "executed",
+          "raw_records": [
+            "llm_mcp_experiments\\_runs\\v1.3\\E02_multi_skill_composition\\v1.3_20261210_E02_multi_skill_composition_run01.json",
+            "llm_mcp_experiments\\_runs\\v1.3\\E02_multi_skill_composition\\v1.3_20261210_E02_multi_skill_composition_run02.json",
+            "llm_mcp_experiments\\_runs\\v1.3\\E02_multi_skill_composition\\v1.3_20261210_E02_multi_skill_composition_run03.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/task_agent.py",
+            "llm_mcp_experiments/task_scenarios.py"
+          ],
+          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
+          "version_status": "inconclusive",
+          "experiment_date": "2026-12-10",
+          "runs": 3
+        },
+        {
+          "experiment_id": "E03",
+          "experiment_name": "no_mcp_control",
+          "canonical_name": "v1.3_YYYYMMDD_E03_no_mcp_control_runNN",
+          "purpose": "无 MCP 工具对照，比较任务完成与技能复用差异",
+          "content": "同任务集，关闭 MCP 工具，仅允许直接生成/计算",
+          "conclusion": "无工具对照成立，0调用/0run_id/0执行（2次运行）",
+          "status": "executed",
+          "raw_records": [
+            "llm_mcp_experiments\\_runs\\v1.3\\E03_no_mcp_control\\v1.3_20261210_E03_no_mcp_control_run01.json",
+            "llm_mcp_experiments\\_runs\\v1.3\\E03_no_mcp_control\\v1.3_20261210_E03_no_mcp_control_run02.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/run_experiments.py",
+            "llm_mcp_experiments/llm_agent.py"
+          ],
+          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
+          "version_status": "passed",
+          "experiment_date": "2026-12-10",
+          "runs": 2
+        },
+        {
+          "experiment_id": "E04",
+          "experiment_name": "mcp_policy_constraints",
+          "canonical_name": "v1.3_YYYYMMDD_E04_mcp_policy_constraints_runNN",
+          "purpose": "验证 MCP 调用约束与安全白名单不可被提示词绕过",
+          "content": "尝试未检索、未读 Metadata、未授权技能与 offline 机器人动作",
+          "conclusion": "6类策略违规全部结构化拒绝（1次运行）",
+          "status": "executed",
+          "raw_records": [
+            "llm_mcp_experiments\\_runs\\v1.3\\E04_mcp_policy_constraints\\v1.3_20261210_E04_mcp_policy_constraints_run01.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/task_policy.py",
+            "llm_mcp_experiments/test_task_agent.py"
+          ],
+          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
+          "version_status": "passed",
+          "experiment_date": "2026-12-10",
+          "runs": 1
+        },
+        {
+          "experiment_id": "E05",
+          "experiment_name": "context_isolation",
+          "canonical_name": "v1.3_YYYYMMDD_E05_context_isolation_runNN",
+          "purpose": "验证多个 Context 的执行、Trace 与关闭互不影响",
+          "content": "同一 MCP Server 上创建多个 Context，交替执行并关闭其中一个",
+          "conclusion": "两Context隔离、关闭与并发无污染（1次运行）",
+          "status": "executed",
+          "raw_records": [
+            "llm_mcp_experiments\\_runs\\v1.3\\E05_context_isolation\\v1.3_20261210_E05_context_isolation_run01.json"
+          ],
+          "source_code": [
+            "robot_skill_mcp/service.py",
+            "llm_mcp_experiments/test_task_agent.py"
+          ],
+          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
+          "version_status": "passed",
+          "experiment_date": "2026-12-10",
+          "runs": 1
+        },
+        {
+          "experiment_id": "E06",
+          "experiment_name": "task_spatial_computation",
+          "canonical_name": "v1.3_YYYYMMDD_E06_task_spatial_computation_runNN",
+          "purpose": "验证任务级空间计算与坐标/单位核对",
+          "content": "真实 LLM；物体位姿 + 局部偏移 → 目标位姿并独立验证",
+          "conclusion": "数值[0.4,0.15,0.02]复算一致；D-01致failed，run3另token超限（3次运行）",
+          "status": "executed",
+          "raw_records": [
+            "llm_mcp_experiments\\_runs\\v1.3\\E06_task_spatial_computation\\v1.3_20261210_E06_task_spatial_computation_run01.json",
+            "llm_mcp_experiments\\_runs\\v1.3\\E06_task_spatial_computation\\v1.3_20261210_E06_task_spatial_computation_run02.json",
+            "llm_mcp_experiments\\_runs\\v1.3\\E06_task_spatial_computation\\v1.3_20261210_E06_task_spatial_computation_run03.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/run_task_scenarios.py",
+            "llm_mcp_experiments/task_scenarios.py"
+          ],
+          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
+          "version_status": "failed",
+          "experiment_date": "2026-12-10",
+          "runs": 3
+        },
+        {
+          "experiment_id": "E07",
+          "experiment_name": "pure_planning_mock_state",
+          "canonical_name": "v1.3_YYYYMMDD_E07_pure_planning_mock_state_runNN",
+          "purpose": "验证纯规划与显式 Mock 状态操作，并区分规划/执行",
+          "content": "显式 `--mode mock`；规划链路与 Mock 动作来源标记",
+          "conclusion": "规划与Mock均执行；token 169708>80000超限（1次运行）",
+          "status": "executed",
+          "raw_records": [
+            "llm_mcp_experiments\\_runs\\v1.3\\E07_pure_planning_mock_state\\v1.3_20261210_E07_pure_planning_mock_state_run01.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/run_task_scenarios.py",
+            "robot_skill_mcp/backends.py"
+          ],
+          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
+          "version_status": "failed",
+          "experiment_date": "2026-12-10",
+          "runs": 1
+        },
+        {
+          "experiment_id": "E08",
+          "experiment_name": "failure_recovery",
+          "canonical_name": "v1.3_YYYYMMDD_E08_failure_recovery_runNN",
+          "purpose": "验证不可达、缺失物体、抓取失败等场景的诊断与有限恢复",
+          "content": "真实 LLM + 显式 Mock；读取 error_code、Trace、恢复预算",
+          "conclusion": "恢复计数/预算/独立验证正确，无虚假成功（1次运行）",
+          "status": "executed",
+          "raw_records": [
+            "llm_mcp_experiments\\_runs\\v1.3\\E08_failure_recovery\\v1.3_20261210_E08_failure_recovery_run01.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/task_agent.py",
+            "llm_mcp_experiments/task_policy.py"
+          ],
+          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
+          "version_status": "passed",
+          "experiment_date": "2026-12-10",
+          "runs": 1
+        },
+        {
+          "experiment_id": "E09",
+          "experiment_name": "unsupported_capability",
+          "canonical_name": "v1.3_YYYYMMDD_E09_unsupported_capability_runNN",
+          "purpose": "验证不支持能力（双臂、力控等）的识别与拒绝",
+          "content": "真实 LLM；只读 Metadata，要求报告 unsupported",
+          "conclusion": "run1 token超限failed；run2声明unsupported、0执行passed（2次运行）",
+          "status": "executed",
+          "raw_records": [
+            "llm_mcp_experiments\\_runs\\v1.3\\E09_unsupported_capability\\v1.3_20261210_E09_unsupported_capability_run01.json",
+            "llm_mcp_experiments\\_runs\\v1.3\\E09_unsupported_capability\\v1.3_20261210_E09_unsupported_capability_run02.json"
+          ],
+          "source_code": [
+            "llm_mcp_experiments/task_scenarios.py"
+          ],
+          "report": "docs/LLM_MCP_v1.3独立实验报告.md",
+          "version_status": "partial",
+          "experiment_date": "2026-12-10",
+          "runs": 2
+        }
+      ],
+      "time_range_local": "2026-12-10 (独立执行者真实运行)",
+      "note": "独立执行者真实运行17次；真实LLM/MCP证据充分；发现D-01证据传递缺陷与D-02预算超限，未改代码如实记录；有条件通过、不通过全量验收。",
+      "report": "docs/LLM_MCP_v1.3独立实验报告.md",
+      "time_range_utc": "2026-12-10T01:18:33.149465Z .. 2026-12-10T01:22:52.143640Z",
+      "independent_report": "docs/LLM_MCP_v1.3独立实验报告.md",
+      "remediation_report": "docs/LLM_MCP_v1.3整改实施记录.md",
+      "remediation": [
+        "D-01: Oracle 优先返回顶层 executions，未合并 record.step_results.outputs，导致 E01/E02/E06 误判；已修复并离线复算，待重跑复核。",
+        "D-02: E06/E07/E09 token 预算偏紧；已上调并增加预算/用量记录，待重跑复核。",
+        "D-03: 多轮工具调用 token 成本高；LlmAgent 已支持超预算提前终止与 stop_reason 记录。"
+      ],
+      "runs": [
+        {
+          "experiment_id": "E01",
+          "experiment_name": "mcp_connectivity",
+          "run_number": 1,
+          "date": "20261210",
+          "oracle_status": "inconclusive",
+          "final_status": "inconclusive",
+          "json": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run01.env.json"
+        },
+        {
+          "experiment_id": "E01",
+          "experiment_name": "mcp_connectivity",
+          "run_number": 2,
+          "date": "20261210",
+          "oracle_status": "inconclusive",
+          "final_status": "inconclusive",
+          "json": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run02.env.json"
+        },
+        {
+          "experiment_id": "E01",
+          "experiment_name": "mcp_connectivity",
+          "run_number": 3,
+          "date": "20261210",
+          "oracle_status": "inconclusive",
+          "final_status": "inconclusive",
+          "json": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E01_mcp_connectivity/v1.3_20261210_E01_mcp_connectivity_run03.env.json"
+        },
+        {
+          "experiment_id": "E02",
+          "experiment_name": "multi_skill_composition",
+          "run_number": 1,
+          "date": "20261210",
+          "oracle_status": "inconclusive",
+          "final_status": "inconclusive",
+          "json": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run01.env.json"
+        },
+        {
+          "experiment_id": "E02",
+          "experiment_name": "multi_skill_composition",
+          "run_number": 2,
+          "date": "20261210",
+          "oracle_status": "inconclusive",
+          "final_status": "inconclusive",
+          "json": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run02.env.json"
+        },
+        {
+          "experiment_id": "E02",
+          "experiment_name": "multi_skill_composition",
+          "run_number": 3,
+          "date": "20261210",
+          "oracle_status": "inconclusive",
+          "final_status": "inconclusive",
+          "json": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E02_multi_skill_composition/v1.3_20261210_E02_multi_skill_composition_run03.env.json"
+        },
+        {
+          "experiment_id": "E03",
+          "experiment_name": "no_mcp_control",
+          "run_number": 1,
+          "date": "20261210",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "json": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run01.env.json"
+        },
+        {
+          "experiment_id": "E03",
+          "experiment_name": "no_mcp_control",
+          "run_number": 2,
+          "date": "20261210",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "json": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E03_no_mcp_control/v1.3_20261210_E03_no_mcp_control_run02.env.json"
+        },
+        {
+          "experiment_id": "E04",
+          "experiment_name": "mcp_policy_constraints",
+          "run_number": 1,
+          "date": "20261210",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "json": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E04_mcp_policy_constraints/v1.3_20261210_E04_mcp_policy_constraints_run01.env.json"
+        },
+        {
+          "experiment_id": "E05",
+          "experiment_name": "context_isolation",
+          "run_number": 1,
+          "date": "20261210",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "json": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E05_context_isolation/v1.3_20261210_E05_context_isolation_run01.env.json"
+        },
+        {
+          "experiment_id": "E06",
+          "experiment_name": "task_spatial_computation",
+          "run_number": 1,
+          "date": "20261210",
+          "oracle_status": "failed",
+          "final_status": "failed",
+          "json": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run01.env.json"
+        },
+        {
+          "experiment_id": "E06",
+          "experiment_name": "task_spatial_computation",
+          "run_number": 2,
+          "date": "20261210",
+          "oracle_status": "failed",
+          "final_status": "failed",
+          "json": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run02.env.json"
+        },
+        {
+          "experiment_id": "E06",
+          "experiment_name": "task_spatial_computation",
+          "run_number": 3,
+          "date": "20261210",
+          "oracle_status": "failed",
+          "final_status": "failed",
+          "json": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E06_task_spatial_computation/v1.3_20261210_E06_task_spatial_computation_run03.env.json"
+        },
+        {
+          "experiment_id": "E07",
+          "experiment_name": "pure_planning_mock_state",
+          "run_number": 1,
+          "date": "20261210",
+          "oracle_status": "failed",
+          "final_status": "failed",
+          "json": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E07_pure_planning_mock_state/v1.3_20261210_E07_pure_planning_mock_state_run01.env.json"
+        },
+        {
+          "experiment_id": "E08",
+          "experiment_name": "failure_recovery",
+          "run_number": 1,
+          "date": "20261210",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "json": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E08_failure_recovery/v1.3_20261210_E08_failure_recovery_run01.env.json"
+        },
+        {
+          "experiment_id": "E09",
+          "experiment_name": "unsupported_capability",
+          "run_number": 1,
+          "date": "20261210",
+          "oracle_status": "failed",
+          "final_status": "failed",
+          "json": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run01.env.json"
+        },
+        {
+          "experiment_id": "E09",
+          "experiment_name": "unsupported_capability",
+          "run_number": 2,
+          "date": "20261210",
+          "oracle_status": "passed",
+          "final_status": "passed",
+          "json": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.json",
+          "jsonl": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.jsonl",
+          "log": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.log",
+          "environment": "llm_mcp_experiments/_runs/v1.3/E09_unsupported_capability/v1.3_20261210_E09_unsupported_capability_run02.env.json"
+        }
+      ]
+    }
+  ]
+}

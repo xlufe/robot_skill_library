@@ -2,11 +2,11 @@
 from .skills import (
     ComputeGraspPoseSkill, SolveConstrainedIKSkill, PlanTrajectorySkill,
     ComputeLiftPoseSkill, ComputeTargetPoseSkill, ComputePlacementPoseSkill,
-    PlanCartesianTrajectorySkill,
+    PlanCartesianTrajectorySkill, CheckCollisionSkill,
 )
 
 __all__ = [
     "ComputeGraspPoseSkill", "SolveConstrainedIKSkill", "PlanTrajectorySkill",
     "ComputeLiftPoseSkill", "ComputeTargetPoseSkill", "ComputePlacementPoseSkill",
-    "PlanCartesianTrajectorySkill",
+    "PlanCartesianTrajectorySkill", "CheckCollisionSkill",
 ]

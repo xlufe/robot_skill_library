@@ -79,6 +79,18 @@ t_target_source = pose.position
 > 链式组合只做纯数学矩阵乘法：**不**实现 ROS TF lookup、动态坐标树或外部状态管理；
 > Pose 只携带 target frame 名称，中间 frame 名称需调用方自行保证一致。
 
+## 包围盒碰撞（`common.geometry.collision`）
+
+不作为独立注册技能，供 `planning.check_collision` 与 `feedback.detect_collision_event` 复用：
+
+- `obb_from_object`：`ObjectState.dimensions`（全边长）与 `pose`（盒中心）→ OBB。
+- `obb_intersects`：有向包围盒分离轴定理（3+3+9 轴），`padding_m` 向外扩张两个盒子。
+- `sphere_intersects_obb`：末端球体与包围盒最近点距离判定。
+- `collision_pairs` / `end_effector_collisions`：稳定排序的碰撞对/物体列表。
+- `common_frame`：要求所有物体处于同一坐标系。
+
+局限：只做包围盒近似，不处理机器人连杆网格、三角面片或真实碰撞引擎。
+
 ## 测试
 
 - `tests/unit/test_common_math.py` — 基础回归

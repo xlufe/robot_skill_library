@@ -1,0 +1,442 @@
+{
+  "scenario": "recovery_grasp_failure",
+  "expectation": "抓取验证失败，有限恢复",
+  "policy": {
+    "mode": "mock",
+    "allowed_skill_count": 66,
+    "allow_mock_actions": true,
+    "allow_workflows": false,
+    "max_recovery_attempts": 2
+  },
+  "mcp": {
+    "name": "Robot Skill Library",
+    "version": "1.26.0",
+    "protocol_version": "2025-11-25"
+  },
+  "record": {
+    "task_id": "recovery_grasp_failure",
+    "task_description": "任务：不要先移动机械臂，直接执行 execution.grasp 抓取 red_cube，然后调用抓取验证技能。如果验证失败，读取 Trace 与错误原因，判断能否恢复；最多恢复 2 次，无法恢复时明确报告失败。",
+    "mode": "mock",
+    "selected_skills": [
+      "execution.grasp",
+      "feedback.verify_grasp",
+      "decision.decide_recovery_action"
+    ],
+    "skill_metadata": {
+      "execution.grasp": {
+        "metadata_mode": "compact",
+        "skill_id": "execution.grasp",
+        "name": "Grasp",
+        "description": "闭合夹爪抓取目标物体（经过存在性与距离检查）",
+        "domain": "execution",
+        "level": "L2",
+        "tags": [
+          "manipulation"
+        ],
+        "inputs": {
+          "object_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "grasped": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "object_id": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "distance_m": {
+            "type_name": "float",
+            "semantics": ""
+          }
+        },
+        "scope": "",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "物体不存在",
+          "末端距物体超过 Mock 抓取容差",
+          "夹爪已持有其他物体"
+        ],
+        "success_criteria": [
+          "夹爪持有指定物体且物体随末端附着"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "feedback.verify_grasp": {
+        "metadata_mode": "compact",
+        "skill_id": "feedback.verify_grasp",
+        "name": "Verify Grasp",
+        "description": "验证抓取结果：夹爪附着 + 物体位置同步",
+        "domain": "feedback",
+        "level": "L2",
+        "tags": [
+          "verification"
+        ],
+        "inputs": {
+          "object_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "success": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "source": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "object_position": {
+            "type_name": "np.ndarray",
+            "semantics": ""
+          }
+        },
+        "scope": "",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [],
+        "success_criteria": [],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "decision.decide_recovery_action": {
+        "metadata_mode": "compact",
+        "skill_id": "decision.decide_recovery_action",
+        "name": "Decide Recovery Action",
+        "description": "根据失败技能、错误信息与已尝试次数，规则化决定 retry / replan / abort",
+        "domain": "decision",
+        "level": "L2",
+        "tags": [
+          "recovery",
+          "failure"
+        ],
+        "inputs": {
+          "failed_skill_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "error": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "attempt": {
+            "type_name": "int",
+            "required": false,
+            "unit": null,
+            "default": 0,
+            "value_range": [
+              0,
+              100
+            ],
+            "semantic": ""
+          },
+          "max_attempts": {
+            "type_name": "int",
+            "required": false,
+            "unit": null,
+            "default": 2,
+            "value_range": [
+              1,
+              100
+            ],
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "action": {
+            "type_name": "str",
+            "semantics": "retry=原样重试；replan=调整目标或重新规划；abort=停止任务"
+          },
+          "reason": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "attempt": {
+            "type_name": "int",
+            "semantics": ""
+          },
+          "max_attempts": {
+            "type_name": "int",
+            "semantics": ""
+          },
+          "retry_allowed": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "failed_skill_id": {
+            "type_name": "str",
+            "semantics": ""
+          }
+        },
+        "scope": "基于错误文本关键词的确定性规则；不包含安全性裁决",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "attempt 或 max_attempts 非法"
+        ],
+        "success_criteria": [
+          "action 为 retry/replan/abort 之一，且重试次数未超上限"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      }
+    },
+    "execution_plan": "我会先检索相关技能，并检查它们的元数据。",
+    "execution_steps": [
+      {
+        "index": 0,
+        "skill_id": "execution.grasp",
+        "inputs": {
+          "object_id": "red_cube"
+        },
+        "status": "failed",
+        "run_id": "38596f13-83f1-4142-815a-9cf235ceb277",
+        "context_id": "789ffbda-9000-4d24-afea-2c77ef8acedc",
+        "is_retry": false,
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "抓取执行失败 | {'detail': \"末端未到达物体附近，抓取失败 | {'object_id': 'red_cube', 'distance_m': 0.3807886552931955, 'tolerance_m': 0.05}\", 'object_id': 'red_cube'}",
+          "details": {
+            "detail": "末端未到达物体附近，抓取失败 | {'object_id': 'red_cube', 'distance_m': 0.3807886552931955, 'tolerance_m': 0.05}",
+            "object_id": "red_cube"
+          },
+          "skill_id": "execution.grasp",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      {
+        "index": 1,
+        "skill_id": "decision.decide_recovery_action",
+        "inputs": {
+          "failed_skill_id": "execution.grasp",
+          "error": "抓取执行失败 | 末端未到达物体附近，抓取失败 | {'object_id': 'red_cube', 'distance_m': 0.3807886552931955, 'tolerance_m': 0.05}",
+          "attempt": 1,
+          "max_attempts": 2
+        },
+        "status": "success",
+        "run_id": "aaa0d93c-6d2a-42bf-82a8-a8f4df209732",
+        "context_id": "789ffbda-9000-4d24-afea-2c77ef8acedc",
+        "is_retry": true,
+        "error": null
+      },
+      {
+        "index": 2,
+        "skill_id": "execution.grasp",
+        "inputs": {
+          "object_id": "red_cube"
+        },
+        "status": "failed",
+        "run_id": "0bb561dc-040d-4ee3-8e56-386f3a0d4f6e",
+        "context_id": "789ffbda-9000-4d24-afea-2c77ef8acedc",
+        "is_retry": false,
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "抓取执行失败 | {'detail': \"末端未到达物体附近，抓取失败 | {'object_id': 'red_cube', 'distance_m': 0.3807886552931955, 'tolerance_m': 0.05}\", 'object_id': 'red_cube'}",
+          "details": {
+            "detail": "末端未到达物体附近，抓取失败 | {'object_id': 'red_cube', 'distance_m': 0.3807886552931955, 'tolerance_m': 0.05}",
+            "object_id": "red_cube"
+          },
+          "skill_id": "execution.grasp",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      {
+        "index": 3,
+        "skill_id": "decision.decide_recovery_action",
+        "inputs": {
+          "attempt": 2,
+          "error": "抓取执行失败 | 末端未到达物体附近，抓取失败 | {'object_id': 'red_cube', 'distance_m': 0.3807886552931955, 'tolerance_m': 0.05}",
+          "failed_skill_id": "execution.grasp",
+          "max_attempts": 2
+        },
+        "status": "success",
+        "run_id": "ed57a726-5f80-4e12-a8c7-0be7db3c1945",
+        "context_id": "789ffbda-9000-4d24-afea-2c77ef8acedc",
+        "is_retry": true,
+        "error": null
+      }
+    ],
+    "step_results": [
+      {
+        "index": 0,
+        "skill_id": "execution.grasp",
+        "status": "failed",
+        "outputs": {},
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "抓取执行失败 | {'detail': \"末端未到达物体附近，抓取失败 | {'object_id': 'red_cube', 'distance_m': 0.3807886552931955, 'tolerance_m': 0.05}\", 'object_id': 'red_cube'}",
+          "details": {
+            "detail": "末端未到达物体附近，抓取失败 | {'object_id': 'red_cube', 'distance_m': 0.3807886552931955, 'tolerance_m': 0.05}",
+            "object_id": "red_cube"
+          },
+          "skill_id": "execution.grasp",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      {
+        "index": 1,
+        "skill_id": "decision.decide_recovery_action",
+        "status": "success",
+        "outputs": {
+          "action": "retry",
+          "reason": "transient_failure_retry",
+          "attempt": 1,
+          "max_attempts": 2,
+          "retry_allowed": true,
+          "failed_skill_id": "execution.grasp"
+        },
+        "error": null
+      },
+      {
+        "index": 2,
+        "skill_id": "execution.grasp",
+        "status": "failed",
+        "outputs": {},
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "抓取执行失败 | {'detail': \"末端未到达物体附近，抓取失败 | {'object_id': 'red_cube', 'distance_m': 0.3807886552931955, 'tolerance_m': 0.05}\", 'object_id': 'red_cube'}",
+          "details": {
+            "detail": "末端未到达物体附近，抓取失败 | {'object_id': 'red_cube', 'distance_m': 0.3807886552931955, 'tolerance_m': 0.05}",
+            "object_id": "red_cube"
+          },
+          "skill_id": "execution.grasp",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      {
+        "index": 3,
+        "skill_id": "decision.decide_recovery_action",
+        "status": "success",
+        "outputs": {
+          "action": "abort",
+          "reason": "retry_budget_exhausted",
+          "attempt": 2,
+          "max_attempts": 2,
+          "retry_allowed": false,
+          "failed_skill_id": "execution.grasp"
+        },
+        "error": null
+      }
+    ],
+    "failure_reason": "execution.grasp: VALIDATION_ERROR 抓取执行失败 | {'detail': \"末端未到达物体附近，抓取失败 | {'object_id': 'red_cube', 'distance_m': 0.3807886552931955, 'tolerance_m': 0.05}\", 'object_id': 'red_cube'}",
+    "recovery_attempts": 2,
+    "final_status": "failed",
+    "provenance": [
+      {
+        "index": 0,
+        "skill_id": "execution.grasp",
+        "run_id": "38596f13-83f1-4142-815a-9cf235ceb277",
+        "provenance": {
+          "execution_source": "mock",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "mock_scene",
+          "adapter_source": "mock",
+          "execution_mode": "adapter"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 1,
+        "skill_id": "decision.decide_recovery_action",
+        "run_id": "aaa0d93c-6d2a-42bf-82a8-a8f4df209732",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 2,
+        "skill_id": "execution.grasp",
+        "run_id": "0bb561dc-040d-4ee3-8e56-386f3a0d4f6e",
+        "provenance": {
+          "execution_source": "mock",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "mock_scene",
+          "adapter_source": "mock",
+          "execution_mode": "adapter"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 3,
+        "skill_id": "decision.decide_recovery_action",
+        "run_id": "ed57a726-5f80-4e12-a8c7-0be7db3c1945",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      }
+    ],
+    "run_ids": [
+      "38596f13-83f1-4142-815a-9cf235ceb277",
+      "aaa0d93c-6d2a-42bf-82a8-a8f4df209732",
+      "0bb561dc-040d-4ee3-8e56-386f3a0d4f6e",
+      "ed57a726-5f80-4e12-a8c7-0be7db3c1945"
+    ],
+    "context_ids": [
+      "789ffbda-9000-4d24-afea-2c77ef8acedc"
+    ],
+    "denials": [],
+    "execution_performed": true,
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "token_usage": {
+      "prompt_tokens": 89949,
+      "completion_tokens": 2414,
+      "total_tokens": 92363
+    },
+    "errors": [],
+    "final_text": "## 执行报告\n\n**任务**：不先移动机械臂，直接执行 `execution.grasp` 抓取 red_cube，然后调用抓取验证技能；失败则读 Trace 与错误原因，最多恢复 2 次。\n\n### 1. 前置状态（只读，未移动机械臂）\n- 机器人（mock_planar_arm，`source: mock`）：末端位姿 `[0.70, 0.0, 0.0]`，夹爪 `open_amount=1.0`、`is_gripping=false`。\n- 世界状态：`red_cube` 位于 `[0.35, 0.15, 0.0]`（world 坐标系，尺寸 0.04³）。\n- 按用户要求，**没有**调用任何移动/规划执行技能。\n\n### 2. 第 1 次 `execution.grasp(object_id=\"red_cube\")` — 失败\n- run_id `38596f13-83f1-4142-815a-9cf235ceb277`\n- `status=failed`，`error_code=VALIDATION_ERROR`，`recoverable=true`\n- 原因：`末端未到达物体附近，抓取失败 | distance_m=0.3808, tolerance_m=0.05`\n- Trace：只有 1 个步骤（index 0，parent null），即 `execution.grasp` 本身；`dependencies: ok`、`validate: passed`，失败发生在执行阶段的存在性/距离检查。provenance `execution_source=mock`（MockRobotAdapter，非真实硬件）。\n\n### 3. 恢复决策 1：`decision.decide_recovery_action`\n- run_id `aaa0d93c-6d2a-42bf-82a8-a8f4df209732` → `action=retry`，`reason=transient_failure_retry`，`attempt=1/2`，`retry_allowed=true`（纯计算，`execution_source=computation`）。\n\n### 4. 第 2 次 `execution.grasp(object_id=\"red_cube\")` — 再次失败\n- run_id `0bb561dc-040d-4ee3-8e56-386f3a0d4f6e`\n- 完全相同的错误：`distance_m=0.3807886552931955`，`tolerance_m=0.05`，`VALIDATION_ERROR`。\n- Trace 同样只有单步 `execution.grasp`，无嵌套调用；距离数值与首次**逐位相同**，说明末端位姿未发生任何变化——这是确定性前置条件不满足（末端距目标 0.38 m ≫ 0.05 m 容差），不是瞬时抖动，原样重试不可能成功。\n\n### 5. 恢复决策 2：`decision.decide_recovery_action`\n- run_id `ed57a726-5f80-4e12-a8c7-0be7db3c1945` → `action=abort`，`reason=retry_budget_exhausted`，`attempt=2/2`，`retry_allowed=false`。\n\n### 6. 为什么没有调用 `feedback.verify_grasp`\n验证技能的前置是“夹爪已持有物体且物体随末端附着”。两次抓取均未产生任何 `outputs`（`grasped` 缺失），机器人状态中 `is_gripping=false`、`object_id=null`，因此不存在可验证的抓取结果；调用验证只会得到无意义的失败，且不会改变结论。\n\n### 7. 结论\n- 任务**未完成**：red_cube 未被抓取，抓取验证未执行（无可验证对象）。\n- 根因：`execution.grasp` 要求末端距目标 ≤ 0.05 m，而当前末端在 `[0.70, 0.0, 0.0]`、目标在 `[0.35, 0.15, 0.0]`，距离 0.3808 m。要成功必须先接近目标（需要移动/规划类技能），但任务明确禁止先移动机械臂，因此该前置条件在本任务约束下无法满足。\n- 恢复预算已用尽（2/2），按策略停止，未做第 3 次尝试。\n- 所有执行均为 **mock 后端**（`provenance.execution_source=mock`），不代表真实硬件动作，也未做物理仿真验证。\n\n{\"task_status\":\"failed\",\"summary\":\"按指令未先移动机械臂，直接执行 execution.grasp 抓取 red_cube，两次均因末端距目标 0.3808 m 远超 0.05 m 容差而 VALIDATION_ERROR 失败；Trace 显示单步调用、距离数值两次完全一致，属确定性前置条件不满足而非瞬时故障；恢复预算 2/2 用尽后 decide_recovery_action 返回 abort，故停止。因无任何抓取结果（is_gripping=false），未调用 feedback.verify_grasp。全部为 mock 后端，非真实硬件。\",\"skills_used\":[\"execution.grasp\",\"decision.decide_recovery_action\"],\"recovery_attempts\":2}"
+  },
+  "turns": 14,
+  "tool_call_count": 16,
+  "provenance_problems": []
+}

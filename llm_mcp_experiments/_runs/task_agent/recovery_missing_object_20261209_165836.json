@@ -1,0 +1,424 @@
+{
+  "scenario": "recovery_missing_object",
+  "expectation": "缺失物体诊断，failed",
+  "policy": {
+    "mode": "mock",
+    "allowed_skill_count": 66,
+    "allow_mock_actions": true,
+    "allow_workflows": false,
+    "max_recovery_attempts": 2
+  },
+  "mcp": {
+    "name": "Robot Skill Library",
+    "version": "1.26.0",
+    "protocol_version": "2025-11-25"
+  },
+  "record": {
+    "task_id": "recovery_missing_object",
+    "task_description": "任务：抓取并放置 blue_cube 到 base 系 [0.5, 0.1, 0.0]。如果目标物体不存在，读取错误码与 Trace，诊断失败原因；不要编造物体，也不要声称任务成功。",
+    "mode": "mock",
+    "selected_skills": [
+      "decision.select_target_object",
+      "execution.grasp",
+      "decision.decide_recovery_action"
+    ],
+    "skill_metadata": {
+      "decision.select_target_object": {
+        "metadata_mode": "compact",
+        "skill_id": "decision.select_target_object",
+        "name": "Select Target Object",
+        "description": "按语义标签或规则选择目标物体",
+        "domain": "decision",
+        "level": "L2",
+        "tags": [
+          "selection"
+        ],
+        "inputs": {
+          "objects": {
+            "type_name": "dict",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "object_id": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "reason": {
+            "type_name": "str",
+            "semantics": ""
+          }
+        },
+        "scope": "",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [],
+        "success_criteria": [],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "execution.grasp": {
+        "metadata_mode": "compact",
+        "skill_id": "execution.grasp",
+        "name": "Grasp",
+        "description": "闭合夹爪抓取目标物体（经过存在性与距离检查）",
+        "domain": "execution",
+        "level": "L2",
+        "tags": [
+          "manipulation"
+        ],
+        "inputs": {
+          "object_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "grasped": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "object_id": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "distance_m": {
+            "type_name": "float",
+            "semantics": ""
+          }
+        },
+        "scope": "",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "物体不存在",
+          "末端距物体超过 Mock 抓取容差",
+          "夹爪已持有其他物体"
+        ],
+        "success_criteria": [
+          "夹爪持有指定物体且物体随末端附着"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      },
+      "decision.decide_recovery_action": {
+        "metadata_mode": "compact",
+        "skill_id": "decision.decide_recovery_action",
+        "name": "Decide Recovery Action",
+        "description": "根据失败技能、错误信息与已尝试次数，规则化决定 retry / replan / abort",
+        "domain": "decision",
+        "level": "L2",
+        "tags": [
+          "recovery",
+          "failure"
+        ],
+        "inputs": {
+          "failed_skill_id": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "error": {
+            "type_name": "str",
+            "required": true,
+            "unit": null,
+            "default": null,
+            "value_range": null,
+            "semantic": ""
+          },
+          "attempt": {
+            "type_name": "int",
+            "required": false,
+            "unit": null,
+            "default": 0,
+            "value_range": [
+              0,
+              100
+            ],
+            "semantic": ""
+          },
+          "max_attempts": {
+            "type_name": "int",
+            "required": false,
+            "unit": null,
+            "default": 2,
+            "value_range": [
+              1,
+              100
+            ],
+            "semantic": ""
+          }
+        },
+        "outputs": {
+          "action": {
+            "type_name": "str",
+            "semantics": "retry=原样重试；replan=调整目标或重新规划；abort=停止任务"
+          },
+          "reason": {
+            "type_name": "str",
+            "semantics": ""
+          },
+          "attempt": {
+            "type_name": "int",
+            "semantics": ""
+          },
+          "max_attempts": {
+            "type_name": "int",
+            "semantics": ""
+          },
+          "retry_allowed": {
+            "type_name": "bool",
+            "semantics": ""
+          },
+          "failed_skill_id": {
+            "type_name": "str",
+            "semantics": ""
+          }
+        },
+        "scope": "基于错误文本关键词的确定性规则；不包含安全性裁决",
+        "frames": "",
+        "preconditions": [],
+        "unsupported_conditions": [
+          "attempt 或 max_attempts 非法"
+        ],
+        "success_criteria": [
+          "action 为 retry/replan/abort 之一，且重试次数未超上限"
+        ],
+        "exceptions": [],
+        "usage_hint": "调用 get_skill_metadata(skill_id, mode='full') 可获取完整契约（公式/算法/示例）"
+      }
+    },
+    "execution_plan": "I'll start by exploring the available skills and checking the world state.",
+    "execution_steps": [
+      {
+        "index": 0,
+        "skill_id": "decision.select_target_object",
+        "inputs": {
+          "objects": {
+            "green_cube": {
+              "object_id": "green_cube",
+              "pose": {
+                "position": [
+                  0.45,
+                  -0.1,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "world"
+              },
+              "dimensions": [
+                0.04,
+                0.04,
+                0.04
+              ],
+              "semantic_label": "green_cube"
+            },
+            "red_cube": {
+              "object_id": "red_cube",
+              "pose": {
+                "position": [
+                  0.35,
+                  0.15,
+                  0.0
+                ],
+                "orientation": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "frame_id": "world"
+              },
+              "dimensions": [
+                0.04,
+                0.04,
+                0.04
+              ],
+              "semantic_label": "red_cube"
+            }
+          }
+        },
+        "status": "success",
+        "run_id": "2859c9aa-9c43-46be-a319-455665ca4c5b",
+        "context_id": "2bd0037d-7d7c-4bbe-b0b3-0206b1048414",
+        "is_retry": false,
+        "error": null
+      },
+      {
+        "index": 1,
+        "skill_id": "execution.grasp",
+        "inputs": {
+          "object_id": "blue_cube"
+        },
+        "status": "failed",
+        "run_id": "395d6a94-9db1-4688-b42f-a1df74dc9a51",
+        "context_id": "2bd0037d-7d7c-4bbe-b0b3-0206b1048414",
+        "is_retry": false,
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "抓取执行失败 | {'detail': \"目标物体不存在 | {'object_id': 'blue_cube'}\", 'object_id': 'blue_cube'}",
+          "details": {
+            "detail": "目标物体不存在 | {'object_id': 'blue_cube'}",
+            "object_id": "blue_cube"
+          },
+          "skill_id": "execution.grasp",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      {
+        "index": 2,
+        "skill_id": "decision.decide_recovery_action",
+        "inputs": {
+          "failed_skill_id": "execution.grasp",
+          "error": "抓取执行失败 | 目标物体不存在 | {'object_id': 'blue_cube'}",
+          "attempt": 1,
+          "max_attempts": 2
+        },
+        "status": "success",
+        "run_id": "cc83c59a-c6ab-4a92-8161-4154a391b404",
+        "context_id": "2bd0037d-7d7c-4bbe-b0b3-0206b1048414",
+        "is_retry": true,
+        "error": null
+      }
+    ],
+    "step_results": [
+      {
+        "index": 0,
+        "skill_id": "decision.select_target_object",
+        "status": "success",
+        "outputs": {
+          "object_id": "green_cube",
+          "reason": "default_first_sorted"
+        },
+        "error": null
+      },
+      {
+        "index": 1,
+        "skill_id": "execution.grasp",
+        "status": "failed",
+        "outputs": {},
+        "error": {
+          "error_code": "VALIDATION_ERROR",
+          "message": "抓取执行失败 | {'detail': \"目标物体不存在 | {'object_id': 'blue_cube'}\", 'object_id': 'blue_cube'}",
+          "details": {
+            "detail": "目标物体不存在 | {'object_id': 'blue_cube'}",
+            "object_id": "blue_cube"
+          },
+          "skill_id": "execution.grasp",
+          "recoverable": true,
+          "code": "validation_error"
+        }
+      },
+      {
+        "index": 2,
+        "skill_id": "decision.decide_recovery_action",
+        "status": "success",
+        "outputs": {
+          "action": "retry",
+          "reason": "transient_failure_retry",
+          "attempt": 1,
+          "max_attempts": 2,
+          "retry_allowed": true,
+          "failed_skill_id": "execution.grasp"
+        },
+        "error": null
+      }
+    ],
+    "failure_reason": "execution.grasp: VALIDATION_ERROR 抓取执行失败 | {'detail': \"目标物体不存在 | {'object_id': 'blue_cube'}\", 'object_id': 'blue_cube'}",
+    "recovery_attempts": 1,
+    "final_status": "failed",
+    "provenance": [
+      {
+        "index": 0,
+        "skill_id": "decision.select_target_object",
+        "run_id": "2859c9aa-9c43-46be-a319-455665ca4c5b",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 1,
+        "skill_id": "execution.grasp",
+        "run_id": "395d6a94-9db1-4688-b42f-a1df74dc9a51",
+        "provenance": {
+          "execution_source": "mock",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "mock_scene",
+          "adapter_source": "mock",
+          "execution_mode": "adapter"
+        },
+        "source": "mock"
+      },
+      {
+        "index": 2,
+        "skill_id": "decision.decide_recovery_action",
+        "run_id": "cc83c59a-c6ab-4a92-8161-4154a391b404",
+        "provenance": {
+          "execution_source": "computation",
+          "observation_source": "none",
+          "adapter_type": "MockRobotAdapter",
+          "validation_environment": "computation",
+          "adapter_source": "mock",
+          "execution_mode": "computation"
+        },
+        "source": "mock"
+      }
+    ],
+    "run_ids": [
+      "2859c9aa-9c43-46be-a319-455665ca4c5b",
+      "395d6a94-9db1-4688-b42f-a1df74dc9a51",
+      "cc83c59a-c6ab-4a92-8161-4154a391b404"
+    ],
+    "context_ids": [
+      "2bd0037d-7d7c-4bbe-b0b3-0206b1048414"
+    ],
+    "denials": [],
+    "execution_performed": true,
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "token_usage": {
+      "prompt_tokens": 99718,
+      "completion_tokens": 2485,
+      "total_tokens": 102203
+    },
+    "errors": [],
+    "final_text": "## 诊断报告\n\n**任务目标**：抓取 `blue_cube` 并放置到 base 系 `[0.5, 0.1, 0.0]`。\n\n**结论：任务未完成。目标物体 `blue_cube` 在场景中不存在。**\n\n### 证据链\n\n1. **世界状态观测**（`get_world_state`，source=mock）：场景中仅有 `green_cube`（world 系 `[0.45, -0.1, 0.0]`）与 `red_cube`（world 系 `[0.35, 0.15, 0.0]`）。**无 `blue_cube`**。\n2. **目标选择**（`decision.select_target_object`，run_id `2859c9aa…`）：返回 `object_id=green_cube`，`reason=\"default_first_sorted\"` —— 即未匹配到 blue_cube，退化为按排序取第一个，而非语义命中。\n3. **抓取尝试**（`execution.grasp`，run_id `395d6a94-9db1-4688-b42f-a1df74dc9a51`）：\n   - `status = failed`\n   - `error_code = VALIDATION_ERROR`（`error_type = ValidationError`）\n   - `message = 抓取执行失败 | 目标物体不存在 | {'object_id': 'blue_cube'}`\n   - `error_details = {detail: \"目标物体不存在\", object_id: \"blue_cube\"}`\n   - `verification = null`（未进入验证阶段）\n4. **Trace**（`get_execution_trace`）：调用链仅 1 步 —— `execution.grasp` 在 `validate` 阶段即失败，`dependencies: ok`，未产生任何下游执行调用。失败发生在**前置存在性校验**，不是运动或夹爪失败。\n5. **恢复判定**（`decision.decide_recovery_action`）：返回 `action=retry`，`reason=\"transient_failure_retry\"`。**我未采纳该建议**：该技能自述为「基于错误文本关键词的确定性规则；不包含安全性裁决」，它把「不存在」误判为瞬时故障。物体不存在是**确定性、非瞬时**的语义错误，原样重试必然重复失败，且重试不会创造物体。\n6. **复检世界状态**：物体集合与失败前完全一致，仍无 `blue_cube`；机器人状态未变（关节 `[0,0,0]`，夹爪 `open_amount=1.0`，`is_gripping=false`，`object_id=null`）。\n\n### 关于执行来源的说明\n\n本次 `execution.grasp` 的 `provenance.execution_source = \"mock\"`，`adapter_type = MockRobotAdapter`，`validation_environment = \"mock_scene\"`。上下文明确提示「a mock backend is explicitly injected for testing; this is not real hardware」。因此**没有任何物理动作发生**，也不存在可声称的仿真或硬件验证结果。\n\n### 未采取的动作及原因\n\n- **未重试**：物体不存在属确定性失败，重试无意义。\n- **未替换为 green_cube / red_cube**：任务指定 `blue_cube`，替换目标属于编造任务意图。\n- **未编造物体**：未向世界状态注入任何虚构的 blue_cube 位姿。\n- **未执行放置**：无物体可抓，放置步骤无输入，跳过。\n\n### 需要的信息才能继续\n\n请确认以下任一条件后我可重新规划：\n- `blue_cube` 的正确 object_id（若实际名称不同，如 `blue_block`）；\n- 或提供包含 blue_cube 的场景/感知数据；\n- 或明确授权将目标改为场景中实际存在的 `green_cube` 或 `red_cube`。\n\n另需注意：当前机器人能力为 `cartesian_translation_axes=[\"x\",\"y\"]`、`supports_vertical_motion=false`、`supports_orientation_control=false`，目标点 `[0.5, 0.1, 0.0]` 的 z=0 与平面运动约束相容，但若后续需要抬升/避障动作，该模型可能不支持。\n\n```json\n{\"task_status\":\"failed\",\"summary\":\"目标物体 blue_cube 在场景中不存在（世界状态仅有 green_cube 与 red_cube）。execution.grasp 在存在性校验阶段失败，error_code=VALIDATION_ERROR，message='目标物体不存在 | {object_id: blue_cube}'，trace 显示仅 1 步且未进入验证。decide_recovery_action 建议 retry 属关键词误判（不存在为确定性失败），故未重试、未替换目标、未编造物体、未执行放置。provenance.execution_source=mock，无任何物理动作发生。\",\"skills_used\":[\"decision.select_target_object\",\"execution.grasp\",\"decision.decide_recovery_action\"],\"recovery_attempts\":0}\n```"
+  },
+  "turns": 11,
+  "tool_call_count": 14,
+  "provenance_problems": []
+}

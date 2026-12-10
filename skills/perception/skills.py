@@ -407,3 +407,219 @@ class DepthToPointCloudSkill(BaseSkill):
         ok = (isinstance(pc, np.ndarray) and pc.ndim == 2 and pc.shape[1] == 3
               and np.all(np.isfinite(pc)) and result.get("valid_count") == len(pc))
         return VerificationInfo(ok, {"point_cloud_valid": ok})
+
+
+class SegmentObjectSkill(BaseSkill):
+    """点云欧氏聚类分割（基于空间哈希邻域，不依赖视觉后端）。"""
+
+    @classmethod
+    def build_metadata(cls):
+        return SkillMetadata(
+            skill_id="perception.segment_object", name="Segment Object",
+            description="对调用方提供的 (N,3) 点云做欧氏聚类分割，输出簇、标签与噪声点",
+            category=SkillCategory.PERCEPTION, level=SkillLevel.L2,
+            inputs={"points": "np.ndarray"},
+            parameter_specs=(
+                SkillParameter("cluster_tolerance_m", "float", required=False, default=0.02,
+                               unit="m", value_range=(1e-6, 1.0),
+                               description="同一簇内相邻点的最大欧氏距离"),
+                SkillParameter("min_cluster_size", "int", required=False, default=10,
+                               value_range=(1, 100000), description="簇的最少点数"),
+                SkillParameter("max_clusters", "int", required=False, default=50,
+                               value_range=(1, 10000), description="返回簇数量上限"),
+            ),
+            outputs={"clusters": "list", "labels": "np.ndarray", "cluster_count": "int",
+                     "noise_count": "int", "point_count": "int"},
+            output_semantics={
+                "clusters": "簇列表，每项含 label/size/centroid/points/bounding_box_min/max",
+                "labels": "(N,) 整数标签；-1 为噪声或未保留簇",
+                "cluster_count": "保留的簇数量",
+                "noise_count": "labels == -1 的点数",
+                "point_count": "输入点数",
+            },
+            units={"cluster_tolerance_m": "m", "points": "m",
+                   "clusters.centroid": "m", "clusters.bounding_box_min": "m",
+                   "clusters.bounding_box_max": "m"},
+            frame_requirement="所有点必须在同一坐标系中；本技能不做坐标变换。",
+            unsupported_conditions=("points 不是 (N,3) 有限数组", "容差/簇大小/上限非法"),
+            success_criteria=("labels 形状为 (N,)，每个保留簇的点数不少于 min_cluster_size",),
+            scope="几何欧氏聚类；不做语义分类，不依赖 RGB/深度采集后端。",
+            math_formula="邻接: ||p_i-p_j||_2 <= tolerance；BFS 连通分量即簇",
+            algorithm="空间哈希分桶后对 27 个邻域桶做 BFS，按首次出现顺序编号并截取前 max_clusters 个簇。",
+            exceptions=("VALIDATION_ERROR: 点云/参数非法",),
+            examples=({"inputs": {"points": [[0, 0, 0], [0.01, 0, 0], [1, 0, 0], [1.01, 0, 0]],
+                                  "cluster_tolerance_m": 0.05, "min_cluster_size": 2},
+                       "outputs": {"cluster_count": 2}},
+                      ),
+            implementation_type=ImplementationType.SOLVER,
+            tags=["vision", "segmentation", "pointcloud"],
+        )
+
+    def execute(self, inputs, context):
+        points = np.asarray(inputs["points"], dtype=float)
+        if points.ndim != 2 or points.shape[1] != 3 or points.shape[0] < 1:
+            raise ValidationError("points 必须为 (N,3) 数组且 N>=1", shape=points.shape)
+        if not np.all(np.isfinite(points)):
+            raise ValidationError("points 必须全为有限值")
+        tolerance = float(inputs.get("cluster_tolerance_m", 0.02))
+        min_size = int(inputs.get("min_cluster_size", 10))
+        max_clusters = int(inputs.get("max_clusters", 50))
+        if not np.isfinite(tolerance) or tolerance <= 0:
+            raise ValidationError("cluster_tolerance_m 必须为正且有限")
+        if min_size < 1:
+            raise ValidationError("min_cluster_size 必须 >= 1")
+        if max_clusters < 1:
+            raise ValidationError("max_clusters 必须 >= 1")
+
+        labels = self._cluster(points, tolerance)
+        components: dict[int, list[int]] = {}
+        for index, label in enumerate(labels):
+            if label >= 0:
+                components.setdefault(int(label), []).append(index)
+        kept = [
+            (label, indices) for label, indices in components.items()
+            if len(indices) >= min_size
+        ]
+        kept.sort(key=lambda item: item[1][0])
+        kept = kept[:max_clusters]
+
+        final_labels = np.full(len(points), -1, dtype=int)
+        clusters = []
+        for new_label, (_, indices) in enumerate(kept):
+            final_labels[indices] = new_label
+            cluster_points = points[indices]
+            clusters.append({
+                "label": new_label, "size": len(indices),
+                "centroid": cluster_points.mean(axis=0),
+                "points": cluster_points.copy(),
+                "bounding_box_min": cluster_points.min(axis=0),
+                "bounding_box_max": cluster_points.max(axis=0),
+            })
+        return {
+            "clusters": clusters, "labels": final_labels,
+            "cluster_count": len(clusters),
+            "noise_count": int(np.count_nonzero(final_labels == -1)),
+            "point_count": len(points),
+        }
+
+    @staticmethod
+    def _cluster(points: np.ndarray, tolerance: float) -> np.ndarray:
+        cells: dict[tuple[int, int, int], list[int]] = {}
+        keys = np.floor(points / tolerance).astype(np.int64)
+        for index, key in enumerate(keys):
+            cells.setdefault(tuple(int(v) for v in key), []).append(index)
+        labels = np.full(len(points), -1, dtype=int)
+        current = 0
+        offsets = [
+            (dx, dy, dz) for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1)
+        ]
+        for start in range(len(points)):
+            if labels[start] != -1:
+                continue
+            labels[start] = current
+            queue = [start]
+            while queue:
+                index = queue.pop()
+                key = tuple(int(v) for v in keys[index])
+                candidates = []
+                for dx, dy, dz in offsets:
+                    candidates.extend(
+                        cells.get((key[0] + dx, key[1] + dy, key[2] + dz), ()))
+                for other in candidates:
+                    if labels[other] == -1 and float(
+                            np.linalg.norm(points[other] - points[index])) <= tolerance:
+                        labels[other] = current
+                        queue.append(other)
+            current += 1
+        return labels
+
+    def verify(self, result, context=None):
+        labels = result.get("labels")
+        clusters = result.get("clusters")
+        ok = (isinstance(labels, np.ndarray) and labels.ndim == 1
+              and isinstance(clusters, list)
+              and result.get("cluster_count") == len(clusters)
+              and result.get("point_count") == len(labels)
+              and result.get("noise_count") == int(np.count_nonzero(labels == -1)))
+        return VerificationInfo(bool(ok), {"segmentation_consistent": bool(ok)})
+
+
+class DetectContactSkill(BaseSkill):
+    """对调用方提供的六维力/力矩读数做接触阈值判定（不采集传感器、不做控制）。"""
+
+    @classmethod
+    def build_metadata(cls):
+        return SkillMetadata(
+            skill_id="perception.detect_contact", name="Detect Contact",
+            description="对调用方提供的六维力/力矩读数做接触阈值判定",
+            category=SkillCategory.PERCEPTION, level=SkillLevel.L2,
+            inputs={"wrench": "np.ndarray"},
+            parameter_specs=(
+                SkillParameter("force_threshold_n", "float", required=False, default=1.0,
+                               unit="N", value_range=(1e-9, 1e9),
+                               description="判定接触的力范数阈值"),
+                SkillParameter("torque_threshold_nm", "float", required=False, default=None,
+                               allows_none=True, unit="N·m", value_range=(1e-9, 1e9),
+                               description="可选的力矩范数阈值；None 时只看力"),
+                SkillParameter("frame_id", "str", required=False, default="sensor",
+                               description="读数所在坐标系名称，仅用于回显"),
+            ),
+            outputs={"contact": "bool", "force_norm_n": "float", "torque_norm_nm": "float",
+                     "force_threshold_n": "float", "torque_threshold_nm": "float",
+                     "frame_id": "str"},
+            output_semantics={
+                "contact": "力范数 >= 力阈值，或（提供了力矩阈值时）力矩范数 >= 力矩阈值",
+                "force_norm_n": "wrench[0:3] 的欧氏范数，单位 N",
+                "torque_norm_nm": "wrench[3:6] 的欧氏范数，单位 N·m",
+                "force_threshold_n": "本次使用的力阈值",
+                "torque_threshold_nm": "本次使用的力矩阈值；未提供为 null",
+                "frame_id": "读数所在坐标系回显",
+            },
+            units={"force_norm_n": "N", "torque_norm_nm": "N·m",
+                   "force_threshold_n": "N", "torque_threshold_nm": "N·m"},
+            frame_requirement="wrench 前三维为力、后三维为力矩，均在同一传感器坐标系表达。",
+            unsupported_conditions=("wrench 不是长度 6 的有限数组", "阈值非法"),
+            success_criteria=("contact 为 bool，两个范数有限且与输入一致",),
+            scope="纯阈值计算；不采集力觉/触觉传感器，不执行柔顺或力控。",
+            math_formula="contact = (||f|| >= f_thr) or (tau_thr is not None and ||tau|| >= tau_thr)",
+            algorithm="计算六维读数的力范数与力矩范数，与阈值比较。",
+            exceptions=("VALIDATION_ERROR: wrench 或阈值非法",),
+            examples=({"inputs": {"wrench": [0, 0, 5, 0, 0, 0], "force_threshold_n": 1.0},
+                       "outputs": {"contact": True}},
+                      ),
+            implementation_type=ImplementationType.RULE,
+            tags=["force", "contact", "threshold"],
+        )
+
+    def execute(self, inputs, context):
+        wrench = np.asarray(inputs["wrench"], dtype=float)
+        if wrench.shape != (6,) or not np.all(np.isfinite(wrench)):
+            raise ValidationError("wrench 必须为长度 6 的有限数组 [fx,fy,fz,tx,ty,tz]")
+        force_threshold = float(inputs.get("force_threshold_n", 1.0))
+        torque_threshold = inputs.get("torque_threshold_nm")
+        if torque_threshold is not None:
+            torque_threshold = float(torque_threshold)
+        if not np.isfinite(force_threshold) or force_threshold <= 0:
+            raise ValidationError("force_threshold_n 必须为正且有限")
+        if torque_threshold is not None and (
+                not np.isfinite(torque_threshold) or torque_threshold <= 0):
+            raise ValidationError("torque_threshold_nm 必须为正且有限或 None")
+        frame = inputs.get("frame_id", "sensor")
+        if not isinstance(frame, str) or not frame.strip():
+            raise ValidationError("frame_id 必须为非空字符串")
+        force_norm = float(np.linalg.norm(wrench[:3]))
+        torque_norm = float(np.linalg.norm(wrench[3:]))
+        contact = bool(force_norm >= force_threshold or (
+            torque_threshold is not None and torque_norm >= torque_threshold))
+        return {
+            "contact": contact, "force_norm_n": force_norm,
+            "torque_norm_nm": torque_norm,
+            "force_threshold_n": force_threshold,
+            "torque_threshold_nm": torque_threshold, "frame_id": frame,
+        }
+
+    def verify(self, result, context=None):
+        ok = (isinstance(result.get("contact"), (bool, np.bool_))
+              and np.isfinite(result.get("force_norm_n", np.nan))
+              and np.isfinite(result.get("torque_norm_nm", np.nan)))
+        return VerificationInfo(bool(ok), {"contact_assessment_consistent": bool(ok)})

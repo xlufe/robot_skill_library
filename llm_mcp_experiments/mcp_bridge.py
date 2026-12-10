@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 from contextlib import AsyncExitStack
 from dataclasses import dataclass, field
 from typing import Any
@@ -27,16 +28,19 @@ class ToolCallRecord:
 class McpBridge:
     """管理一个真实的 MCP stdio 连接，暴露 9 个工具的调用方法。"""
 
-    def __init__(self) -> None:
+    def __init__(self, server_args: list[str] | None = None) -> None:
         self._stack: AsyncExitStack | None = None
         self._session: ClientSession | None = None
+        self.server_args = list(server_args or ["-m", "robot_skill_mcp"])
         self.server_info: dict = {}
         self.tools: list[dict] = []
+        # 每次工具调用的原始记录（含延迟/错误），供实验审计与断连诊断使用。
+        self.call_records: list[ToolCallRecord] = []
 
     async def __aenter__(self) -> "McpBridge":
         parameters = StdioServerParameters(
             command=PYTHON_EXE,
-            args=["-m", "robot_skill_mcp"],
+            args=self.server_args,
             cwd=str(PROJECT_ROOT),
             env=mcp_server_environment(),
         )
@@ -69,10 +73,23 @@ class McpBridge:
         return self._session
 
     async def call(self, name: str, arguments: dict) -> dict:
-        """调用一个 MCP 工具，返回解析后的载荷。"""
+        """调用一个 MCP 工具，返回解析后的载荷；同时保留调用记录。"""
+        started = time.perf_counter()
+        arguments = dict(arguments or {})
         if name not in {tool["name"] for tool in self.tools}:
+            self.call_records.append(ToolCallRecord(
+                name=name, arguments=arguments, is_error=True,
+                duration_s=0.0, error="unknown_tool"))
             return {"status": "error", "error": {"code": "unknown_tool", "message": name}}
-        result = await self.session.call_tool(name, arguments)
+        try:
+            result = await self.session.call_tool(name, arguments)
+        except Exception as exc:  # noqa: BLE001 - 记录后原样抛出
+            duration = time.perf_counter() - started
+            self.call_records.append(ToolCallRecord(
+                name=name, arguments=arguments, is_error=True, duration_s=duration,
+                error=f"{type(exc).__name__}: {redact(str(exc))[:300]}"))
+            raise
+        duration = time.perf_counter() - started
         text = "\n".join(
             getattr(item, "text", "") for item in result.content if getattr(item, "text", None)
         )
@@ -81,8 +98,14 @@ class McpBridge:
             payload = json.loads(text) if text else None
         except json.JSONDecodeError:
             payload = text
-        if getattr(result, "isError", False):
-            return {"status": "error", "error": {"code": "protocol_error", "message": redact(str(payload))}}
+        is_error = bool(getattr(result, "isError", False))
+        if is_error:
+            payload = {"status": "error",
+                       "error": {"code": "protocol_error",
+                                 "message": redact(str(payload))}}
+        self.call_records.append(ToolCallRecord(
+            name=name, arguments=arguments, result=payload, is_error=is_error,
+            duration_s=duration))
         return payload
 
     # ---- 工具级快捷方法 ----

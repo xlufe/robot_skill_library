@@ -1,0 +1,6 @@
+experiment=E09 unsupported_capability
+run=1 date=20261210 mode=offline
+oracle_status=failed final_status=failed
+tools=9 calls=8
+executions=0
+oracle_failure_reason=token_budget: tokens=41259, limit=40000

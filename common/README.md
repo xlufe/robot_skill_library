@@ -1,10 +1,31 @@
 # common — 公共计算基础
 
-状态：**已实现**。第一批数学/几何基础算法（7 个）+ 第二批运动学算法（5 个）+
-SE(3)/批量/数值验证扩展（12 个），共 **24 个已注册 L1 技能**：
-数学 3、几何 10、运动学 5、数值验证 6。实现遵循 NumPy 原生数值计算，不重复实现
-成熟求解器；算法输入契约集中在 `common/_validation.py`，全部技能的元数据通过
-`robot_skill_mcp.catalog` 暴露为 MCP `agent_contract`（full）与 compact 精简视图。
+状态：**已实现**。第一批数学/几何基础算法（7 个）+ 第二批平面运动学算法（5 个）+
+SE(3)/批量/数值验证扩展（12 个）+ 三维串联链运动学（4 个），共 **28 个已注册 L1 技能**：
+数学 3、几何 10、平面运动学 5、3D 串联链运动学 4、数值验证 6。实现遵循 NumPy 原生
+数值计算，不重复实现成熟求解器；算法输入契约集中在 `common/_validation.py`，全部技能的
+元数据通过 `robot_skill_mcp.catalog` 暴露为 MCP `agent_contract`（full）与 compact 精简视图。
+
+## 28 个技能的组成
+
+| 子模块 | 数量 | skill_id 前缀 | 说明 |
+|---|---:|---|---|
+| 数学 | 3 | `common.math.*` | 归一化、SE(3) 点变换、线段插值；归一化/点变换支持批量 |
+| 几何 | 10 | `common.geometry.*` | 旋转矩阵↔四元数、变换分解、坐标变换、Pose/Transform 组合与求逆、Pose↔Transform |
+| 平面运动学 | 5 | `common.kinematics.*` | `planar_revolute` 的 FK、position-only IK、Jacobian、限位、可达性 |
+| 3D 串联链运动学 | 4 | `common.kinematics.*` | `serial_chain` 的 FK、加权 DLS IK、6×N Jacobian、可达性 |
+| 数值验证 | 6 | `common.verification.*` | SO(3)/四元数/SE(3) 逆一致性、位姿误差、FK-IK 残差、Jacobian 数值对照 |
+
+> 几何模块还提供未单独注册的包围盒碰撞工具（`common/geometry/collision.py`），
+> 供 `planning.check_collision` 与 `feedback.detect_collision_event` 复用。
+
+## 3D `RobotModel` 支持范围与限制
+
+- 仅支持单条 `serial_chain`（串联转动关节）与 `planar_revolute` 两种 `kinematics_type`；
+  关节由 `JointModel` 描述（轴、原点、类型、限位）。
+- 不支持双臂、移动底盘、人形机器人、关节类型混用的通用模型，也不提供 URDF 导入。
+- 3D 算法只覆盖运动学：不做动力学、接触、碰撞约束或轨迹优化。
+- 坐标系以模型声明的 base frame 为准；不提供 TF 动态查询或坐标树管理。
 
 ## 统一约定（与 ROS 2 tf2 / Eigen / SciPy 对齐）
 
@@ -18,7 +39,7 @@ SE(3)/批量/数值验证扩展（12 个），共 **24 个已注册 L1 技能**�
 | 数组 | `numpy.ndarray`，float，拒绝 NaN/Inf；形状在元数据中声明 | — |
 | 空输入 | 数学上无意义的空数组一律拒绝（如空点集、空向量、空变换链） | — |
 
-## 技能清单（24）
+## 技能清单（28）
 
 ### 数学（`common.math.*`，3）
 
@@ -43,7 +64,7 @@ SE(3)/批量/数值验证扩展（12 个），共 **24 个已注册 L1 技能**�
 | `pose_to_transform` | `T=[[R(q),p],[0,1]]` | `Pose` → `(4,4)` |
 | `transform_to_pose` | `p=T[:3,3]`，`q=rotmat_to_quat(R)` | `(4,4)` → `Pose`（可选 `frame_id` 标签） |
 
-### 运动学（`common.kinematics.*`，5）
+### 平面运动学（`common.kinematics.*`，5，`planar_revolute`）
 
 | skill_id | 数学 | 输入 → 输出 |
 |---|---|---|
@@ -52,6 +73,20 @@ SE(3)/批量/数值验证扩展（12 个），共 **24 个已注册 L1 技能**�
 | `compute_jacobian` | `J_i=ẑ×(p_end−p_i)` | `(dof,)` → `(3,dof)` |
 | `check_joint_limits` | `within=all(|clip(q)−q|≤tol)` | `(dof,)` → `bool` + 裁剪值 |
 | `check_reachability` | position-only IK 是否收敛 | `Pose` → `bool` + 关节角 + status |
+
+### 3D 串联链运动学（`common.kinematics.*`，4，`serial_chain`）
+
+| skill_id | 算法 | 输入 → 输出 |
+|---|---|---|
+| `forward_kinematics_3d` | 逐关节 `T_parent_child` 连乘，输出末端位姿与各关节原点/轴 | `(N,)` 关节值 → `Pose` + `joint_origins` + `joint_axes` |
+| `inverse_kinematics_3d` | 加权 DLS，支持 position / full_pose、多起点、多解与诊断 | `Pose` + 模式/容差/权重 → `(N,)` + status + `alternatives` |
+| `compute_jacobian_6d` | 6×N 几何 Jacobian（线速度 + 角速度）与归一化奇异性诊断 | `(N,)` → `(6,N)` + 奇异值/条件数 |
+| `check_reachability_3d` | 两次独立 IK + 共享几何上界，区分可达性与数值失败 | `Pose` → `bool` + 关节角 + status + reason |
+
+3D 技能的可选参数（阻尼、迭代上限、截止时间、任务/关节权重、关节尺度、附加起点、
+额外解上限、右雅可比开关）均通过 `SkillParameter` 声明；不支持的输入明确拒绝，
+不静默投影到平面模型。详细公式与测试映射见
+[`docs/三维运动学_V9.2_最终验收报告.md`](../docs/三维运动学_V9.2_最终验收报告.md)。
 
 ### 数值验证（`common.verification.*`，6）
 
@@ -88,5 +123,5 @@ SE(3)/批量/数值验证扩展（12 个），共 **24 个已注册 L1 技能**�
 - `tests/unit/test_common_kinematics.py`、`test_ik_position_only.py` — 运动学
 - `tests/unit/test_common_verification.py` — 6 个数值验证技能
 - `tests/unit/test_error_codes.py` — 7 类错误码与错误对象结构
-- `tests/integration/test_common_contract.py` — 24 个技能的 MCP `agent_contract`/
-  full Metadata 完整性
+- `tests/integration/test_common_contract.py` — 24 个基础技能的 MCP `agent_contract`/
+  full Metadata 完整性；3D 运动学另有 `test_kinematics_3d_contract.py`

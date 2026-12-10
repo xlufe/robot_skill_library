@@ -371,21 +371,64 @@ class PlanningConstraints:
     def from_robot_model(cls, model: "RobotModel", **kwargs: Any) -> "PlanningConstraints":
         return cls(**kwargs).for_model(model)
 
+    def effective_velocity_mask(self) -> Optional[np.ndarray]:
+        """返回 ``max_velocity`` 的有效关节掩码；None 表示没有速度约束。
+
+        由 :meth:`for_model` 产生的结果会保留逐关节掩码：部分关节没有模型速度
+        限制且请求未覆盖时，其速度值为 NaN 且掩码为 False，不得按 0/Inf 使用。
+        调用者自行构造的完整 ``max_velocity`` 数组视为全部关节有效。
+        """
+        if self.max_velocity is None:
+            return None
+        mask = getattr(self, "_velocity_mask", None)
+        if mask is None:
+            return np.ones(np.shape(self.max_velocity), dtype=bool)
+        return np.asarray(mask, dtype=bool).copy()
+
     def for_model(self, model: "RobotModel") -> "PlanningConstraints":
-        """按当前请求生成独立的有效约束，模型限位不能被放宽。"""
-        effective = replace(self)  # 调用者可能在构造后修改了约束，重新校验。
-        for name in ("max_velocity", "max_acceleration"):
-            value = getattr(effective, name)
-            if value is not None and value.shape != (model.dof,):
-                raise ValidationError(f"{name} 长度必须等于模型 dof")
+        """按当前请求生成独立的有效约束，模型限位与速度限制不能被放宽。"""
+        requested_velocity = (None if self.max_velocity is None
+                              else np.array(self.max_velocity, dtype=float, copy=True))
+        if requested_velocity is not None and requested_velocity.shape != (model.dof,):
+            raise ValidationError("max_velocity 长度必须等于模型 dof")
+        requested_mask = getattr(self, "_velocity_mask", None)
+        # 先复制并校验其余字段；velocity 由模型逐关节合并，避免 NaN 占位值
+        # （部分关节未约束）触发构造期校验。
+        effective = replace(self, max_velocity=None)
+        if (effective.max_acceleration is not None
+                and effective.max_acceleration.shape != (model.dof,)):
+            raise ValidationError("max_acceleration 长度必须等于模型 dof")
         effective.joint_lower, effective.joint_upper = model.effective_joint_limits(
             effective.joint_lower, effective.joint_upper)
-        if model.max_velocity is not None:
-            speed = model.max_velocity
-            if speed.shape != (model.dof,) or not np.all(np.isfinite(speed) & (speed > 0)):
-                raise ValidationError("模型 max_velocity 必须与 dof 匹配且为有限正数")
-            effective.max_velocity = (speed.copy() if effective.max_velocity is None
-                                      else np.minimum(speed, effective.max_velocity))
+        velocity_limits = getattr(model, "velocity_limits", None)
+        if callable(velocity_limits):
+            velocity, mask = velocity_limits(requested_velocity, requested_mask)
+        else:
+            # 兼容仅实现旧接口的模型替身：只有模型级 max_velocity 可用。
+            model_speed = getattr(model, "max_velocity", None)
+            if model_speed is None:
+                velocity = requested_velocity
+                mask = (None if velocity is None
+                        else np.ones(model.dof, dtype=bool)
+                        if requested_mask is None
+                        else np.asarray(requested_mask, dtype=bool).copy())
+                if velocity is not None and not np.all(
+                        np.isfinite(velocity[mask]) & (velocity[mask] > 0)):
+                    raise ValidationError("max_velocity 必须为有限正数")
+            else:
+                model_speed = np.asarray(model_speed, dtype=float)
+                if (model_speed.shape != (model.dof,)
+                        or not np.all(np.isfinite(model_speed) & (model_speed > 0))):
+                    raise ValidationError("模型 max_velocity 必须与 dof 匹配且为有限正数")
+                velocity = (model_speed.copy() if requested_velocity is None
+                            else np.minimum(model_speed, requested_velocity))
+                mask = np.ones(model.dof, dtype=bool)
+        if mask is not None and bool(np.any(mask)):
+            object.__setattr__(effective, "max_velocity", velocity)
+            object.__setattr__(effective, "_velocity_mask", mask)
+        else:
+            # 模型与请求都没有速度约束：保持 None，不增加任何伪造约束。
+            object.__setattr__(effective, "max_velocity", None)
         return effective
 
 
@@ -642,15 +685,27 @@ class RobotModel:
             if link.size:
                 raise ValidationError("serial_chain 不允许非空 link_lengths")
             link = np.array([])
+            # JointModel 是 serial_chain 速度限制的权威来源：
+            # - 全部关节有值：派生完整模型级数组；
+            # - 全部/部分关节缺失：模型级数组为 None，逐关节值仍保留在 JointModel，
+            #   由 velocity_limits() 按有效掩码暴露，不伪造 0 或 Inf。
+            per_joint_velocity = np.array([
+                np.nan if j.max_velocity is None else float(j.max_velocity) for j in joints
+            ], dtype=float)
             if raw_velocity is None:
-                if all(j.max_velocity is not None for j in joints):
-                    velocity = np.array([float(j.max_velocity) for j in joints])
-                else:
-                    velocity = None
+                velocity = (per_joint_velocity.copy()
+                            if np.all(np.isfinite(per_joint_velocity)) else None)
             else:
                 velocity = np.asarray(raw_velocity, dtype=float)
                 if velocity.shape != (self.dof,):
                     raise ValidationError("max_velocity 长度必须等于 dof")
+                defined = np.isfinite(per_joint_velocity)
+                if not np.all(defined):
+                    raise ValidationError(
+                        "joints 未定义的关节速度不得由模型级 max_velocity 补写",
+                        undefined_joints=[j.name for j, ok in zip(joints, defined) if not ok])
+                if not np.allclose(velocity, per_joint_velocity, atol=1e-12, rtol=0):
+                    raise ValidationError("RobotModel.max_velocity 与 joints 定义不一致")
             object.__setattr__(self, "joints", joints)
             object.__setattr__(self, "joint_names", names)
         else:
@@ -683,6 +738,8 @@ class RobotModel:
                 raise ValidationError("max_velocity 长度必须等于 dof")
             if not np.all(np.isfinite(velocity)):
                 raise ValidationError("max_velocity 含 NaN 或 Inf")
+            if np.any(velocity <= 0):
+                raise ValidationError("max_velocity 必须为有限正数")
         if self.joint_names and len(self.joint_names) != self.dof:
             raise ValidationError("关节名称数量必须等于 dof")
         if not isinstance(self.base_frame, str) or not self.base_frame.strip():
@@ -773,6 +830,53 @@ class RobotModel:
             base_frame=base_frame, end_effector_frame=end_effector_frame,
             end_effector_offset=offset,
         )
+
+    def velocity_limits(self, requested=None,
+                        requested_mask=None) -> tuple[np.ndarray, np.ndarray]:
+        """返回逐关节有效速度限制与有效掩码。
+
+        掩码为 ``False`` 的关节在速度数组中为 NaN，表示**未约束**，调用方必须
+        按掩码使用，不得把它当作 0 或 Inf。``serial_chain`` 以
+        ``JointModel.max_velocity`` 为权威来源；``planar_revolute`` 使用模型级
+        ``max_velocity``。
+
+        合并规则：请求只能收紧模型限制。请求覆盖某关节时取两者较小值；模型
+        未定义而请求覆盖时采用请求值；两者都未定义时保持未约束。
+        ``requested_mask`` 用于把已合并的有效约束再次传入（幂等）。
+        """
+        if self.kinematics_type == "serial_chain":
+            model_velocity = np.array([
+                np.nan if joint.max_velocity is None else float(joint.max_velocity)
+                for joint in self.joints
+            ], dtype=float)
+        elif self.max_velocity is None:
+            model_velocity = np.full(self.dof, np.nan)
+        else:
+            model_velocity = np.array(self.max_velocity, dtype=float, copy=True)
+        model_mask = np.isfinite(model_velocity)
+        if requested is None:
+            return model_velocity, model_mask
+
+        req = np.asarray(requested, dtype=float)
+        if req.shape != (self.dof,):
+            raise ValidationError("max_velocity 长度必须等于模型 dof")
+        if requested_mask is None:
+            if not np.all(np.isfinite(req) & (req > 0)):
+                raise ValidationError("max_velocity 必须为有限正数")
+            valid = np.ones(self.dof, dtype=bool)
+        else:
+            valid = np.asarray(requested_mask, dtype=bool).copy()
+            if valid.shape != (self.dof,):
+                raise ValidationError("max_velocity 掩码长度必须等于模型 dof")
+            if not np.all(np.isfinite(req[valid]) & (req[valid] > 0)):
+                raise ValidationError("max_velocity 必须为有限正数")
+
+        effective = model_velocity.copy()
+        known = valid & model_mask
+        effective[known] = np.minimum(model_velocity[known], req[known])
+        unknown = valid & ~model_mask
+        effective[unknown] = req[unknown]
+        return effective, model_mask | valid
 
     def effective_joint_limits(self, lower=None, upper=None) -> tuple[np.ndarray, np.ndarray]:
         """按关节合并请求与硬限位；省略的一侧沿用模型限位。"""

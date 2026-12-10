@@ -12,16 +12,25 @@
 
 Cube Lift、Pick-and-Place 和 Cube Stack 保留为组合示例、集成测试和实验基线。未来生成的程序可使用不同的步骤和恢复策略。[详细架构](docs/项目说明.md) · [组合示例](workflows/README.md) · [技能描述接口](runtime/registry/README.md)
 
-## 当前阶段（第一阶段 MVP — 已完成）
-- 只实现技能库本身，**未引入 LLM / Agent / 自动技能生成 / VLA / 强化学习**。
-- 已实现统一数据类型、技能注册与执行接口、Mock 适配器、公共计算技能、五大能力域技能和三个基线工作流。
-- 可通过 `registry.list_all()` 查询当前注册的技能。
-- 仿真平台规划为 MuJoCo，具体环境与任务由用户提供后接入；当前全部结果 `source=mock`。
-- 目标机器人由用户提供后建立具体 RobotModel，当前使用平面测试模型。
+## 当前状态（按实际实现，不按历史批次）
+
+- **注册技能 71 个**（唯一 Skill ID）：
+  - **Common L1 28 个**：数学 3、几何 10、平面运动学 5、3D 串联链运动学 4、数值验证 6。
+  - **五大能力域 L2 原子技能 40 个**：感知 9、决策 5、规划 8、执行 7、反馈 11。
+  - **L3 基线工作流 3 个**：Cube Lift、Pick-and-Place、Cube Stack。
+- 提供统一数据类型、技能注册/检索/执行接口、Mock 适配器、MCP stdio 接口与示例。
+- 当前执行结果 `source=mock`；**没有 MuJoCo 物理仿真验证，也没有真实硬件验证**。
+- 核心技能库**没有集成自主 LLM Agent**；`llm_mcp_experiments/` 是独立的实验模块。
+  其中的任务级 Agent（`task_agent.py`）通过 MCP 完成技能检索、Metadata 读取、
+  多技能编排、失败诊断与有限恢复，默认只开放纯计算技能，Mock 动作需显式 opt-in；
+  它不修改技能算法，也不属于核心库的 L3 自动生成能力。
 
 ## Common 算法与 MCP 检索接口扩展（第三批）
-- Common L1 技能 12 → **24**：新增 SE(3) 组合/求逆/转换 6 个、数值验证 6 个；
-  `normalize_vector`/`transform_points` 支持单条与批量 Shape 兼容（批量调用把 N 次
+
+- Common L1 技能 12 → **28**：新增 SE(3) 组合/求逆/转换 6 个、数值验证 6 个、
+  3D 串联链运动学 4 个（`forward_kinematics_3d`、`inverse_kinematics_3d`、
+  `compute_jacobian_6d`、`check_reachability_3d`）。
+- `normalize_vector`/`transform_points` 支持单条与批量 Shape 兼容（批量调用把 N 次
   MCP 往返降为 1 次）。
 - `search_skills` 支持 skill_id/name/description/tags 加权检索、category 筛选、
   相关性排序与 top_k，空 query 不返回全部技能、无匹配明确返回空结果。
@@ -29,45 +38,72 @@ Cube Lift、Pick-and-Place 和 Cube Stack 保留为组合示例、集成测试�
   （含 message/details/skill_id/recoverable）。
 - 性能与接口对比见 `docs/Common算法与MCP接口优化报告.md`，测试结果见 `docs/测试报告.md`。
 
-## Skills 层 L2 原子技能补全（第四批）
-- 五大能力域原子技能 19 → **35**（注册表总数 50 → 66）：新增感知 4、决策 2、
-  规划 3、执行 3、反馈 4，均按现有 Mock/规则/纯计算能力实现并注册，不引入占位函数。
-- 感知：`estimate_object_dimensions`、`estimate_robot_state`、`pixel_to_world_point`、
-  `depth_to_point_cloud`。
-- 决策：`select_skill`（注册表加权检索）、`decide_recovery_action`（retry/replan/abort）。
-- 规划：`compute_target_pose`、`compute_placement_pose`、`plan_cartesian_trajectory`
-  （五阶位置插值 + 四元数 slerp）。
-- 执行：`move_to_joints`、`open_gripper`、`close_gripper` 原语。
-- 反馈：`compare_scene_changes`、`verify_target_pose`、`evaluate_task_success`、
-  `detect_object_slippage`。
-- 未实现的视觉分割、力控、碰撞检测、装配操作、双臂与 VLA 在 `docs/项目说明.md`
-  未实现清单与各子域 README 中显式列出。
+## Skills 层 L2 原子技能（40 个）
+
+- 感知（9）：`detect_object`、`estimate_object_pose`、`get_scene_state`、
+  `estimate_object_dimensions`、`estimate_robot_state`、`pixel_to_world_point`、
+  `depth_to_point_cloud`、`segment_object`、`detect_contact`。
+- 决策（5）：`select_target_object`、`select_grasp_strategy`、`generate_task_sequence`、
+  `select_skill`、`decide_recovery_action`。
+- 规划（8）：`compute_grasp_pose`、`solve_constrained_ik`、`plan_trajectory`、
+  `compute_lift_pose`、`compute_target_pose`、`compute_placement_pose`、
+  `plan_cartesian_trajectory`、`check_collision`。
+- 执行（7）：`move_to_pose`、`execute_trajectory`、`grasp`、`place`、
+  `move_to_joints`、`open_gripper`、`close_gripper`。
+- 反馈（11）：`verify_grasp`、`verify_placement`、`verify_stack`、`verify_lift`、
+  `diagnose_failure`、`compare_scene_changes`、`verify_target_pose`、
+  `evaluate_task_success`、`detect_object_slippage`、`detect_collision_event`、
+  `verify_insertion`。
+
+最近新增的 5 个可行技能均为纯计算/几何/Mock 观察实现，不修改 `RobotAdapter`：
+
+| 技能 | 实际能力 | 明确边界 |
+|---|---|---|
+| `perception.segment_object` | 对调用方提供的 `(N,3)` 点云做欧氏聚类（空间哈希 + BFS） | 不是 RGB 图像语义/实例分割 |
+| `perception.detect_contact` | 对调用方提供的六维力/力矩读数做阈值判定 | 不采集力觉/触觉传感器 |
+| `planning.check_collision` | 物体级 OBB 两两 SAT + 可选末端球体检查 | 不检查机器人连杆网格、自碰撞或真实避障 |
+| `feedback.detect_collision_event` | 比较执行前后物体包围盒碰撞对，报告新增/解除/持续 | 不是真实碰撞传感器事件流 |
+| `feedback.verify_insertion` | 按同轴度、横向偏移与插入深度做几何验证 | 不执行 push/pull/insert 装配动作 |
 
 ## 快速开始
+
 ```bash
 cd robot_skill_library
-python3 tests/run_tests.py           # 运行测试并生成报告
-python3 -m examples.registry_example       # 注册与检索示例
-python3 -m examples.mock_adapter_example   # Mock 适配器示例
-python3 -m examples.fk_ik_example          # FK/IK 示例
-python3 -m examples.pick_and_place_example # 复合技能示例
+python3 -m pip install -e ".[test]"   # 含 mcp + openai，用于完整测试
+python3 tests/run_tests.py            # 运行测试并生成报告
+python3 -m examples.registry_example        # 注册与检索示例
+python3 -m examples.mock_adapter_example    # Mock 适配器示例
+python3 -m examples.fk_ik_example           # FK/IK 示例
+python3 -m examples.pick_and_place_example  # 复合技能示例
 ```
 
-> 注意：必须从项目根目录运行（用 `python3 -m examples.xxx`），否则相对导入会失败。
+- 仅需运行技能库与基础测试时，安装 `pip install -e .` 即可（numpy + PyYAML）。
+- MCP Server 额外依赖 `mcp`；LLM-MCP 实验额外依赖 `openai`，见 `llm_mcp_experiments/requirements.txt`。
+- 测试运行器优先使用已安装的 PyYAML；仅当确认无法导入时才注入
+  `llm_mcp_experiments/_yaml_shim`，并在报告中记录本次采用的来源。
+- 必须从项目根目录运行（用 `python3 -m examples.xxx`），否则相对导入会失败。
 
 ## 目录导览
+
 - `core/` — 统一数据类型与异常（全局契约）
 - `skills/` — 五大能力域技能实现
-- `common/` — 跨领域复用的基础计算
-- `runtime/` — 机器人适配、注册与执行，以及为技能演化预留的扩展位置
+- `common/` — 跨领域复用的基础计算（28 个 L1 技能），含 `kinematics/core_3d.py` 与 `kinematics/skills_3d.py`
+- `runtime/` — 机器人适配、注册与执行
+- `robot_skill_mcp/` — MCP stdio 服务、catalog、codec 与执行上下文
 - `workflows/` — 三个 Python 组合示例与实验基线
-- `configs/` — 机器人配置与技能元数据
-- `tests/` — 单元 / 集成 / 仿真测试
-- `examples/` — 可运行任务示例
-- `docs/` — 架构说明与技能开发规范
+- `configs/` — 扩展位（机器人/技能 YAML 配置尚未实现）
+- `tests/` — 单元 / 集成 / LLM-MCP 实验测试
+- `examples/` — 可运行任务示例；`examples/experiments/` 为实验版本归档与 manifest
+- `docs/` — 架构说明、审计与测试报告
 
-## 说明
-第一阶段代码已全部实现并测试通过。严禁以空函数或占位实现冒充已完成功能；已实现 / 待实现 / 仅 Mock 验证 / 仿真验证 / 硬件验证须清晰区分。
+## 验证状态说明
 
-详细交付清单、核心接口说明、未实现清单与下一阶段建议见 `docs/项目说明.md`。
+| 状态 | 当前情况 |
+|---|---|
+| 接口已实现 | 数据类型、注册/检索/执行、Mock Adapter、MCP 9 个工具 |
+| 算法已实现并有数值测试 | Common 数学/几何/运动学/验证、平面 IK/FK/Jacobian、轨迹时间参数化 |
+| Mock 验证 | 五大域技能、三个工作流、执行层安全校验；均 `source=mock` |
+| 物理仿真验证 | **未开展**（无 MuJoCo Adapter） |
+| 真实硬件验证 | **未开展**（无真实适配器与标定数据） |
 
+严禁以空函数或占位实现冒充已完成功能；已实现、已测试、仅 Mock 验证、仿真验证、硬件验证在上述表格与各子目录 README 中明确区分。详细交付清单、核心接口说明与未实现清单见 `docs/项目说明.md`。

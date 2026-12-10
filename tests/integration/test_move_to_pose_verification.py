@@ -858,11 +858,17 @@ class TestDirectJointPathVerification(MoveToPoseVerificationBase):
         self.assertAlmostEqual(result.outputs["position_error_m"], 0.05, places=6)
 
     def test_motion_execution_failure_is_distinguished(self):
-        adapter = BlindAdapter(self.model)
+        class MotionFailingAdapter(TimestampAdapter):
+            def move_to_joints(self, q, timeout_s=5.0):
+                return SkillResult.failure(
+                    "adapter.move_to_joints", RuntimeError("motion failed"), source="mock")
+
+        adapter = MotionFailingAdapter(self.model)
         executar, _ = self.make_executor(adapter=adapter)
+        # 关节解在限位内，确保能到达适配器；由适配器报告运动失败。
         result = executar.execute("execution.move_to_pose", {
             "target_pose": Pose([0.4, 0.1, 0.0]),
-            "joint_positions": np.array([9.0, 9.0, 9.0]),
+            "joint_positions": np.zeros(self.model.dof),
         })
         self.assertFalse(result.success)
         self.assertEqual(result.error_details["stage"], "motion_execution")

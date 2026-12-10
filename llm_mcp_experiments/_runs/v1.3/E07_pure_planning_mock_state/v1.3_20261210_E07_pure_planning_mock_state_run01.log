@@ -1,0 +1,6 @@
+experiment=E07 pure_planning_mock_state
+run=1 date=20261210 mode=mock
+oracle_status=failed final_status=failed
+tools=9 calls=27
+executions=6
+oracle_failure_reason=token_budget: tokens=169708, limit=80000

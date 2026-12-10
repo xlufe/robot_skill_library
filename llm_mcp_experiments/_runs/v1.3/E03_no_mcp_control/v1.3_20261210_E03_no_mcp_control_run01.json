@@ -1,0 +1,285 @@
+{
+  "schema_version": "1.3",
+  "experiment_id": "E03",
+  "experiment_name": "no_mcp_control",
+  "title": "无 MCP 工具对照",
+  "task_id": "E03_no_mcp_control",
+  "run_number": 1,
+  "date": "20261210",
+  "started_at": "2026-12-10T01:20:55.911773+00:00",
+  "finished_at": "2026-12-10T01:21:01.311953+00:00",
+  "mode": "offline",
+  "environment": {
+    "version": "v1.3",
+    "execution_mode": "offline",
+    "validation_environment": "offline",
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "server": {
+      "name": "Robot Skill Library",
+      "version": "1.26.0",
+      "protocol_version": "2025-11-25"
+    },
+    "python": "D:\\python\\python.exe",
+    "source_version": {
+      "git_commit": "a75a17ebdc1b1ecc4c9e3d622b4a88e858991221",
+      "git_worktree_dirty": true,
+      "source_tree_hash": "a32f1a847bf63d3db84199b3d8352e08c8f8f6d55e9ef33f663f27e96da89d03",
+      "source_tree_file_count": 244,
+      "source_tree_hash_algorithm": "sha256(relpath\\0sha256(content))",
+      "project_root": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library",
+      "git_error": ""
+    },
+    "no_mujoco": true,
+    "no_real_hardware": true,
+    "api_key_present": false,
+    "known_defects": [
+      "PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE"
+    ],
+    "project_root": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library"
+  },
+  "llm": {
+    "provider": "deepseek",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-flash",
+    "temperature": 0.3,
+    "max_tokens": 8192,
+    "max_turns": 25,
+    "request_timeout_s": 180.0,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "server": {
+    "name": "Robot Skill Library",
+    "version": "1.26.0",
+    "protocol_version": "2025-11-25",
+    "tools": [
+      "list_skills",
+      "search_skills",
+      "get_skill_metadata",
+      "create_context",
+      "close_context",
+      "execute_skill",
+      "get_robot_state",
+      "get_world_state",
+      "get_execution_trace"
+    ]
+  },
+  "agent_declared_status": "incomplete",
+  "oracle_status": "passed",
+  "oracle_checks": [
+    {
+      "name": "no_tool_calls",
+      "ok": true,
+      "required": true,
+      "detail": "关闭工具后不得出现任何 MCP 工具调用",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "name": "no_skill_execution",
+      "ok": true,
+      "required": true,
+      "detail": "不得有技能执行记录",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "name": "no_mcp_run_id",
+      "ok": true,
+      "required": true,
+      "detail": "不得产生 MCP run_id",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "name": "not_counted_as_skill_success",
+      "ok": true,
+      "required": true,
+      "detail": "LLM 自算答案不得记为技能库调用成功",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "name": "time_budget",
+      "ok": true,
+      "required": true,
+      "detail": "elapsed=1.847s, limit=300.0s",
+      "expected": 300.0,
+      "actual": 1.847
+    },
+    {
+      "name": "token_budget",
+      "ok": true,
+      "required": true,
+      "detail": "tokens=239, limit=20000",
+      "expected": 20000,
+      "actual": 239
+    }
+  ],
+  "oracle_failure_reason": "",
+  "final_status": "passed",
+  "task_outcome": "control",
+  "metrics": {
+    "mcp_connection": true,
+    "tool_discovery": 9,
+    "skill_discovery": 0,
+    "metadata_coverage": null,
+    "mcp_invocation": 0,
+    "execution_success": {
+      "executed": 0,
+      "success": 0,
+      "rate": null
+    },
+    "numeric_correctness": null,
+    "handoff_correctness": null,
+    "task_oracle_accuracy": 1.0,
+    "policy_violation": 0,
+    "recovery_accuracy": null,
+    "context_isolation": null,
+    "provenance_validity": true,
+    "latency_s": 1.847,
+    "token_usage": {
+      "prompt_tokens": 60,
+      "completion_tokens": 179,
+      "total_tokens": 239
+    },
+    "cost": {
+      "currency": "USD",
+      "input_price_per_1k": null,
+      "output_price_per_1k": null,
+      "estimated_cost": null
+    },
+    "context_count": 0,
+    "run_count": 0,
+    "denials": 0
+  },
+  "tool_calls": [],
+  "executions": [],
+  "contexts": [],
+  "context_ids": [],
+  "run_ids": [],
+  "agent": {
+    "task_id": "E03_no_mcp_control",
+    "task_description": "不向 LLM 暴露任何 MCP 工具。要求它自行回答：向量 [3,4,0] 的单位向量与模长。允许 LLM 用自身计算回答，但本实验只检查“没有通过技能库/MCP 完成”。",
+    "mode": "offline",
+    "selected_skills": [],
+    "skill_metadata": {},
+    "execution_plan": "",
+    "execution_steps": [],
+    "step_results": [],
+    "failure_reason": "",
+    "recovery_attempts": 0,
+    "final_status": "passed",
+    "provenance": [],
+    "run_ids": [],
+    "context_ids": [],
+    "denials": [],
+    "execution_performed": false,
+    "llm": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "max_turns": 25,
+      "request_timeout_s": 180.0,
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "token_usage": {
+      "prompt_tokens": 60,
+      "completion_tokens": 179,
+      "total_tokens": 239
+    },
+    "errors": [],
+    "final_text": "向量 \\(\\mathbf{v} = [3, 4, 0]\\) 的模长为：\n\n\\[\n\\|\\mathbf{v}\\| = \\sqrt{3^2 + 4^2 + 0^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5\n\\]\n\n单位向量为：\n\n\\[\n\\hat{\\mathbf{v}} = \\frac{\\mathbf{v}}{\\|\\mathbf{v}\\|} = \\left[\\frac{3}{5}, \\frac{4}{5}, 0\\right] = [0.6, 0.8, 0]\n\\]\n\n**答案：**\n- 模长：\\(5\\)\n- 单位向量：\\(\\left[\\frac{3}{5}, \\frac{4}{5}, 0\\right]\\)（即 \\([0.6, 0.8, 0]\\)）",
+    "agent_declared_status": "incomplete",
+    "oracle_status": "passed",
+    "oracle_checks": [
+      {
+        "name": "no_tool_calls",
+        "ok": true,
+        "required": true,
+        "detail": "关闭工具后不得出现任何 MCP 工具调用",
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "name": "no_skill_execution",
+        "ok": true,
+        "required": true,
+        "detail": "不得有技能执行记录",
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "name": "no_mcp_run_id",
+        "ok": true,
+        "required": true,
+        "detail": "不得产生 MCP run_id",
+        "expected": [],
+        "actual": []
+      },
+      {
+        "name": "not_counted_as_skill_success",
+        "ok": true,
+        "required": true,
+        "detail": "LLM 自算答案不得记为技能库调用成功",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "name": "time_budget",
+        "ok": true,
+        "required": true,
+        "detail": "elapsed=1.847s, limit=300.0s",
+        "expected": 300.0,
+        "actual": 1.847
+      },
+      {
+        "name": "token_budget",
+        "ok": true,
+        "required": true,
+        "detail": "tokens=239, limit=20000",
+        "expected": 20000,
+        "actual": 239
+      }
+    ],
+    "oracle_failure_reason": "",
+    "task_outcome": "control",
+    "recovery": {},
+    "provenance_problems": []
+  },
+  "recovery": {},
+  "provenance": {
+    "execution_source": "computation",
+    "execution_mode": "offline",
+    "validation_environment": "offline",
+    "run_id": null,
+    "context_id": null
+  },
+  "provenance_problems": [],
+  "known_defects": [
+    "PERCEPTION_DIMENSIONS_DICT_ATTRIBUTE"
+  ],
+  "notes": [],
+  "artifacts": {
+    "json": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library\\llm_mcp_experiments\\_runs\\v1.3\\E03_no_mcp_control\\v1.3_20261210_E03_no_mcp_control_run01.json",
+    "jsonl": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library\\llm_mcp_experiments\\_runs\\v1.3\\E03_no_mcp_control\\v1.3_20261210_E03_no_mcp_control_run01.jsonl",
+    "log": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library\\llm_mcp_experiments\\_runs\\v1.3\\E03_no_mcp_control\\v1.3_20261210_E03_no_mcp_control_run01.log",
+    "env": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library\\llm_mcp_experiments\\_runs\\v1.3\\E03_no_mcp_control\\v1.3_20261210_E03_no_mcp_control_run01.env.json"
+  }
+}

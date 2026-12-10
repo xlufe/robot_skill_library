@@ -279,6 +279,26 @@ class TestIKControl(unittest.TestCase):
         self.assertEqual(seen[0], 0.1)
         self.assertIn("SEED_STALL", result["seed_status_counts"])
 
+    def test_final_damping_is_step_lambda(self):
+        """final_damping 必须记录生成该试步的 λ，而不是接受后衰减的 λ。"""
+        from common.kinematics import forward_kinematics_3d
+        model = spatial_3dof()
+        target = forward_kinematics_3d(
+            np.array([0.3, -0.2, 0.1]), model).end_effector_pose
+        seen = []
+
+        def recording(J, b, damping):
+            seen.append(float(damping))
+            return _dls_solve(J, b, damping)
+
+        with patch("common.kinematics.core_3d._dls_solve", side_effect=recording):
+            result = inverse_kinematics_3d(
+                target, model, mode="position", random_starts=0, max_iterations=50)
+        self.assertEqual(result["status"], "CONVERGED")
+        self.assertGreater(result["iterations"], 0)
+        self.assertTrue(seen)
+        self.assertAlmostEqual(result["final_damping"], seen[-1], places=15)
+
     def test_32_underactuated_initial(self):
         """V9.2 test 32：欠驱动初始满足目标，b=0 时 full_row_rank=false、exact=true。"""
         model = spatial_3dof()

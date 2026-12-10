@@ -1,0 +1,6 @@
+experiment=E06 task_spatial_computation
+run=2 date=20261210 mode=offline
+oracle_status=failed final_status=failed
+tools=9 calls=15
+executions=3
+oracle_failure_reason=target_position_numeric: 目标位置必须与独立复算一致

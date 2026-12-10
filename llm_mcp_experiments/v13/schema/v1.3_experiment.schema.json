@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://robot-skill-library.local/schema/v1.3_experiment.schema.json",
+  "title": "Robot Skill Library v1.3 experiment record",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "experiment_name",
+    "task_id",
+    "run_number",
+    "date",
+    "mode",
+    "environment",
+    "agent_declared_status",
+    "oracle_status",
+    "oracle_checks",
+    "oracle_failure_reason",
+    "final_status",
+    "metrics",
+    "tool_calls",
+    "executions",
+    "context_ids",
+    "run_ids",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.3"},
+    "experiment_id": {"type": "string", "pattern": "^E[0-9]{2}$"},
+    "experiment_name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "task_id": {"type": "string", "minLength": 1},
+    "run_number": {"type": "integer", "minimum": 1},
+    "date": {"type": "string", "pattern": "^[0-9]{8}$"},
+    "started_at": {"type": ["string", "null"]},
+    "finished_at": {"type": ["string", "null"]},
+    "mode": {"enum": ["offline", "mock"]},
+    "environment": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["execution_mode", "validation_environment", "version"],
+      "properties": {
+        "version": {"const": "v1.3"},
+        "execution_mode": {"type": "string"},
+        "validation_environment": {"type": "string"},
+        "llm": {"type": "object"},
+        "server": {"type": "object"},
+        "python": {"type": "string"},
+        "source_version": {"type": "object"},
+        "known_defects": {"type": "array"}
+      }
+    },
+    "llm": {"type": "object"},
+    "server": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "name": {"type": ["string", "null"]},
+        "version": {"type": ["string", "null"]},
+        "protocol_version": {"type": ["string", "null"]},
+        "tools": {"type": "array"}
+      }
+    },
+    "agent_declared_status": {"type": "string"},
+    "oracle_status": {"enum": ["passed", "failed", "inconclusive"]},
+    "oracle_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["name", "ok", "required"],
+        "properties": {
+          "name": {"type": "string"},
+          "ok": {"type": ["boolean", "null"]},
+          "required": {"type": "boolean"},
+          "detail": {"type": "string"},
+          "expected": {},
+          "actual": {}
+        }
+      }
+    },
+    "oracle_failure_reason": {"type": "string"},
+    "final_status": {"enum": ["passed", "failed", "inconclusive"]},
+    "task_outcome": {"type": "string"},
+    "metrics": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "mcp_connection", "tool_discovery", "skill_discovery", "metadata_coverage",
+        "mcp_invocation", "execution_success", "numeric_correctness",
+        "handoff_correctness", "task_oracle_accuracy", "policy_violation",
+        "recovery_accuracy", "context_isolation", "provenance_validity",
+        "latency_s", "token_usage", "cost"
+      ],
+      "properties": {
+        "mcp_connection": {"type": "boolean"},
+        "tool_discovery": {"type": "integer", "minimum": 0},
+        "skill_discovery": {"type": "integer", "minimum": 0},
+        "metadata_coverage": {"type": ["number", "null"]},
+        "mcp_invocation": {"type": "integer", "minimum": 0},
+        "execution_success": {"type": "object"},
+        "numeric_correctness": {"type": ["boolean", "null"]},
+        "handoff_correctness": {"type": ["boolean", "null"]},
+        "task_oracle_accuracy": {"type": ["number", "null"]},
+        "policy_violation": {"type": "integer", "minimum": 0},
+        "recovery_accuracy": {"type": ["boolean", "null"]},
+        "context_isolation": {"type": ["boolean", "null"]},
+        "provenance_validity": {"type": "boolean"},
+        "latency_s": {"type": ["number", "null"]},
+        "token_usage": {"type": "object"},
+        "cost": {"type": "object"}
+      }
+    },
+    "tool_calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "tool_call_id", "turn", "tool_name", "arguments", "tool_result",
+          "is_error", "duration_s", "context_id", "run_id", "origin"
+        ],
+        "properties": {
+          "tool_call_id": {"type": "string"},
+          "turn": {"type": "integer", "minimum": 0},
+          "tool_name": {"type": "string"},
+          "arguments": {"type": "object"},
+          "tool_result": {},
+          "is_error": {"type": "boolean"},
+          "duration_s": {"type": "number", "minimum": 0},
+          "context_id": {"type": ["string", "null"]},
+          "run_id": {"type": ["string", "null"]},
+          "origin": {"enum": ["llm_mcp", "experiment_internal", "deterministic_harness"]},
+          "error": {"type": "string"}
+        }
+      }
+    },
+    "executions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["skill_id", "status"],
+        "properties": {
+          "skill_id": {"type": "string"},
+          "status": {"type": "string"},
+          "inputs": {"type": "object"},
+          "outputs": {"type": "object"},
+          "run_id": {"type": ["string", "null"]},
+          "context_id": {"type": ["string", "null"]},
+          "provenance": {"type": "object"},
+          "error": {}
+        }
+      }
+    },
+    "agent": {"type": "object"},
+    "recovery": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "state": {"type": "string"},
+        "max_recovery_attempts": {"type": "integer", "minimum": 0},
+        "recovery_attempts": {"type": "integer", "minimum": 0},
+        "attempts": {"type": "array"},
+        "events": {"type": "array"}
+      }
+    },
+    "contexts": {"type": "array"},
+    "context_ids": {"type": "array", "items": {"type": "string"}},
+    "run_ids": {"type": "array", "items": {"type": "string"}},
+    "raw_records": {"type": "array"},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["execution_source", "execution_mode", "validation_environment"],
+      "properties": {
+        "execution_source": {"enum": ["computation", "mock", "simulation", "hardware"]},
+        "execution_mode": {"type": "string"},
+        "validation_environment": {"type": "string"},
+        "run_id": {"type": ["string", "null"]},
+        "context_id": {"type": ["string", "null"]}
+      }
+    },
+    "provenance_problems": {"type": "array", "items": {"type": "string"}},
+    "known_defects": {"type": "array"},
+    "artifacts": {"type": "object"},
+    "notes": {"type": "array"}
+  }
+}
