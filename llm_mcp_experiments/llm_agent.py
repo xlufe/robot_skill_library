@@ -227,6 +227,28 @@ class AgentRun:
     token_estimation: dict = field(default_factory=dict)
 
 
+def tool_result_is_error(result: Any) -> bool:
+    """Detect top-level tool errors and nested SkillResult failures.
+
+    ``execute_skill`` returns ``{"result": {"status": "failed"}, ...}``; checking
+    only the top-level ``status`` would miss those execution failures.  The raw
+    result is never modified.
+    """
+    if not isinstance(result, dict):
+        return False
+    if result.get("status") == "error":
+        return True
+    if result.get("is_error") is True:
+        return True
+    inner = result.get("result")
+    if isinstance(inner, dict) and inner.get("status") == "failed":
+        return True
+    err = result.get("error")
+    if isinstance(err, dict) and (err.get("error_code") or err.get("message")):
+        return True
+    return False
+
+
 class LlmAgent:
     """带 MCP 工具的对话循环；每一轮都真实调用 LLM 与 MCP。"""
 
@@ -410,7 +432,7 @@ class LlmAgent:
                 started_call = time.perf_counter()
                 try:
                     result = await bridge.call(name, arguments)
-                    is_error = isinstance(result, dict) and result.get("status") == "error"
+                    is_error = tool_result_is_error(result)
                     error_text = ""
                 except Exception as exc:  # noqa: BLE001
                     result = None
