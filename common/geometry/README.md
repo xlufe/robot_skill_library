@@ -97,3 +97,6 @@ t_target_source = pose.position
 - `tests/unit/test_common_geometry.py` — 四分支覆盖、SE(3) 校验、方向语义、异常
 - `tests/unit/test_common_se3.py` — 组合/求逆/链式顺序/往返/异常（非 SE(3)、空链、超长链）
 
+## 标定相机
+
+camera.py 使用光学系 +Z 朝前、+X 朝右、+Y 朝下。camera_pose 表示 T_target_camera。project_points 用逆变换将目标系点送回光学系，unproject_pixels 使用正变换。两个方向复用 Common 齐次变换和 Pose 运算。单像素、深度图以及批量反投影共用 pinhole_xyz。

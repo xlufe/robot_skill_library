@@ -9,7 +9,7 @@ Mock 适配器、技能注册、执行调度与上下文；技能自动生成和
 | `adapters/mock/` | 已实现 | `MockRobotAdapter`：关节/末端读写、运动、夹爪、轨迹、急停、来源标记 |
 | `registry/` | 已实现 | `SkillRegistry`：注册/检索/describe/依赖检查/环检测 |
 | `executor/` | 已实现 | `SkillContext`、`SkillExecutor`：校验/依赖/异常归一/计时/日志 |
-| `robot_models/` | 已实现 | `RobotModel` 的两种运动学类型（实际定义在 `core/types.py`） |
+| `robot_models/` | 已实现 | `RobotModel` 的两种运动学类型及 [URDF/MJCF 串联链导入](robot_models/README.md) |
 | `adapters/mujoco/` | 未实现 | 扩展位，无 MuJoCo 适配器 |
 | `evaluation/` | 未实现 | 技能生命周期验证状态机仅为设想 |
 | `synthesis/` | 未实现 | 技能自动生成与演化仅为设想 |

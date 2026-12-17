@@ -1,0 +1,4 @@
+base dims [4.0, 3.0, 2.0] eigs [4.0, 2.25, 1.0] rms 1.0 rel 0.5 valid True
+V1 dims[2]=0 no resolution check= True passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': True} all_checks_passed= True
+V2 resolution 0.01, rms=100 check= True passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': True} all_checks_passed= True
+V3 eigenvalues all zero check= True passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': True} all_checks_passed= True

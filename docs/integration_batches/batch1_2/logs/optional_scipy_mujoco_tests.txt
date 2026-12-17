@@ -1,0 +1,15 @@
+test_missing_scipy_is_explicit_validation_error_not_success (tests.unit.test_scipy_backend.ScipyBackendFailurePathTests.test_missing_scipy_is_explicit_validation_error_not_success) ... ok
+test_duplicate_points_and_equal_distance_neighbors (tests.unit.test_scipy_backend.ScipyBackendNumericTests.test_duplicate_points_and_equal_distance_neighbors) ... ok
+test_near_threshold_samples (tests.unit.test_scipy_backend.ScipyBackendNumericTests.test_near_threshold_samples) ... ok
+test_scaling_and_frame_metadata (tests.unit.test_scipy_backend.ScipyBackendNumericTests.test_scaling_and_frame_metadata) ... ok
+test_sizes_100_1000_10000 (tests.unit.test_scipy_backend.ScipyBackendNumericTests.test_sizes_100_1000_10000) ... ok
+test_degree_default_nested_hinge_slide_and_nonunit_base (tests.integration.test_mjcf_mujoco_oracle.MjcfMuJoCoOracleTests.test_degree_default_nested_hinge_slide_and_nonunit_base) ... ok
+test_explicit_degree_and_zyx_eulerseq (tests.integration.test_mjcf_mujoco_oracle.MjcfMuJoCoOracleTests.test_explicit_degree_and_zyx_eulerseq) ... ok
+test_quaternion_sign_equivalence (tests.integration.test_mjcf_mujoco_oracle.MjcfMuJoCoOracleTests.test_quaternion_sign_equivalence) ... ok
+test_radian_compiler_axisangle_and_quat (tests.integration.test_mjcf_mujoco_oracle.MjcfMuJoCoOracleTests.test_radian_compiler_axisangle_and_quat) ... ok
+test_world_base_reference_includes_base_transform (tests.integration.test_mjcf_mujoco_oracle.MjcfMuJoCoOracleTests.test_world_base_reference_includes_base_transform) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.667s
+
+OK

@@ -1,0 +1,4 @@
+base check True valid True
+V1 dims[2]=0 no resolution check= False passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': False} all_checks_passed= False
+V2 resolution 0.01, rms=100 check= False passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': False} all_checks_passed= False
+V3 eigenvalues all zero check= False passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': False} all_checks_passed= False

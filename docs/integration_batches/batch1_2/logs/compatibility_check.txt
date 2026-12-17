@@ -1,0 +1,11 @@
+skills current 78
+levels {'L2': 46, 'L3': 4, 'L1': 28}
+ids identical to batch1 True
+levels identical to batch1 True
+MCP tools count 9 names match True
+MCP tool inputSchema identical to batch1 True
+signatures identical to batch1 True
+metadata hashes differing from batch1 snapshot ['perception.estimate_object_geometry_from_points', 'perception.segment_plane']
+legacy 71 metadata hashes unchanged from batch1 True
+perception.estimate_object_geometry_from_points inputs ['frame_id', 'points'] outputs count 27 outputs ['ambiguity_reasons', 'centroid_m', 'continuous_ambiguity', 'covariance_m2', 'degeneracy_type', 'dimensions_m', 'effective_rank', 'eigenvalues_m2', 'failure_reason', 'frame_id', 'geometry_reliable', 'independent_point_count', 'measurement_resolution_m', 'method', 'min_observable_thickness_m', 'numerical_rank', 'obb_center_m', 'orientation_ambiguous', 'quaternion_xyzw', 'rank', 'relative_gaps', 'relative_thickness', 'relative_thickness_floor', 'rms_thickness_m', 'rotation_matrix', 'thickness_observability', 'valid']
+perception.segment_plane inputs ['distance_threshold_m', 'frame_id', 'points'] outputs count 12 outputs ['degenerate_sample_count', 'duplicate_point_count', 'failure_detail', 'failure_reason', 'frame_id', 'inlier_indices', 'normal', 'outlier_indices', 'plane', 'rms_m', 'unique_point_count', 'valid']

@@ -1,0 +1,7 @@
+real plane output: {'valid': True, 'failure_reason': '', 'failure_detail': '', 'frame_id': 'base', 'plane': [0.0, 0.0, 1.0, -1.0], 'normal': [0.0, 0.0, 1.0], 'inlier_indices': [0, 1, 2], 'outlier_indices': [], 'rms_m': 0.0, 'unique_point_count': 3, 'duplicate_point_count': 0, 'degenerate_sample_count': 0}
+counterexample 1 (valid=True, failure_reason='no_consensus'): check= True passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': True} all_checks_passed= True
+real 2-point reject: {'valid': False, 'failure_reason': 'insufficient_points', 'failure_detail': 'fewer_than_three_points', 'frame_id': 'base', 'plane': None, 'normal': None, 'inlier_indices': [], 'outlier_indices': [0, 1], 'rms_m': None, 'unique_point_count': 2, 'duplicate_point_count': 0, 'degenerate_sample_count': 0}
+counterexample 2 (2 points, unique_point_count=99): check= True passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': True} all_checks_passed= True
+real geo output valid: True dims: [4.0, 3.0, 2.0] rel: 0.5 floor: 4.2146848510894035e-08 res: None
+counterexample 3 (valid=True, relative_thickness=0): check= True passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': True} all_checks_passed= True
+counterexample 4 (valid=True, measurement_resolution_m > dimensions_m[2]): check= True passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': True} all_checks_passed= True

@@ -23,7 +23,7 @@ SE(3)/批量/数值验证扩展（12 个）+ 三维串联链运动学（4 个）
 
 - 仅支持单条 `serial_chain`（串联转动关节）与 `planar_revolute` 两种 `kinematics_type`；
   关节由 `JointModel` 描述（轴、原点、类型、限位）。
-- 不支持双臂、移动底盘、人形机器人、关节类型混用的通用模型，也不提供 URDF 导入。
+- 只覆盖单臂运动学。串联链支持转动与移动关节组合，文件导入见 [runtime/robot_models](../runtime/robot_models/README.md)。
 - 3D 算法只覆盖运动学：不做动力学、接触、碰撞约束或轨迹优化。
 - 坐标系以模型声明的 base frame 为准；不提供 TF 动态查询或坐标树管理。
 
@@ -125,3 +125,5 @@ SE(3)/批量/数值验证扩展（12 个）+ 三维串联链运动学（4 个）
 - `tests/unit/test_error_codes.py` — 7 类错误码与错误对象结构
 - `tests/integration/test_common_contract.py` — 24 个基础技能的 MCP `agent_contract`/
   full Metadata 完整性；3D 运动学另有 `test_kinematics_3d_contract.py`
+
+相机投影与[点云运算](pointcloud/README.md)作为无状态内核供感知技能使用，不单独重复注册 L1。

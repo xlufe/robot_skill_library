@@ -1,0 +1,18 @@
+skills current 78 ref 78
+levels {'L2': 46, 'L3': 4, 'L1': 28} ref {'L1': 28, 'L2': 46, 'L3': 4}
+ids identical True
+levels identical True
+tools identical True count 9
+signatures identical True
+changed metadata contracts ['perception.estimate_object_geometry_from_points', 'perception.segment_plane']
+legacy 71 unchanged True
+--- perception.estimate_object_geometry_from_points ---
+inputs: {'points': 'np.ndarray', 'frame_id': 'str'}
+parameter_specs: [('points', True, None, False), ('frame_id', True, None, False), ('ambiguity_ratio', False, 0.05, False), ('measurement_resolution_m', False, None, True)]
+outputs: ['ambiguity_reasons', 'centroid_m', 'continuous_ambiguity', 'covariance_m2', 'degeneracy_type', 'dimensions_m', 'effective_rank', 'eigenvalues_m2', 'failure_reason', 'frame_id', 'geometry_reliable', 'independent_point_count', 'measurement_resolution_m', 'method', 'min_observable_thickness_m', 'numerical_rank', 'obb_center_m', 'orientation_ambiguous', 'quaternion_xyzw', 'rank', 'relative_gaps', 'relative_thickness', 'relative_thickness_floor', 'rms_thickness_m', 'rotation_matrix', 'thickness_observability', 'valid']
+description: 对已分离的可见点云用 PCA 估计有向包围盒，区分数值秩、几何退化、可观测厚度与姿态歧义
+--- perception.segment_plane ---
+inputs: {'points': 'np.ndarray', 'frame_id': 'str', 'distance_threshold_m': 'float'}
+parameter_specs: [('points', True, None, False), ('frame_id', True, None, False), ('distance_threshold_m', True, None, False), ('iterations', False, 128, False), ('seed', False, 0, False)]
+outputs: ['degenerate_sample_count', 'duplicate_point_count', 'failure_detail', 'failure_reason', 'frame_id', 'inlier_indices', 'normal', 'outlier_indices', 'plane', 'rms_m', 'unique_point_count', 'valid']
+description: 按显式种子在去重后的唯一点集中采样三点拟合平面，取最大共识集后用 SVD 重拟合

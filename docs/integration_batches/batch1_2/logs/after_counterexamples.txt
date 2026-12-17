@@ -1,0 +1,4 @@
+counterexample 1 (valid=True, failure_reason='no_consensus') check= False passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': False} all_checks_passed= False
+counterexample 2 (2 points, unique_point_count=99) check= False passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': False} all_checks_passed= False
+counterexample 3 (valid=True, relative_thickness=0) check= False passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': False} all_checks_passed= False
+counterexample 4 (valid=True, measurement_resolution_m > dimensions_m[2]) check= False passed= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': False} all_checks_passed= False

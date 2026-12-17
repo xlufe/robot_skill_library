@@ -1,0 +1,683 @@
+{
+  "python": "3.12.0",
+  "numpy": "2.2.4",
+  "pca": [
+    {
+      "case": "three_non_collinear",
+      "input_points": 3,
+      "kwargs": {},
+      "valid": false,
+      "rank": 2,
+      "numerical_rank": 2,
+      "effective_rank": 2,
+      "independent_point_count": 3,
+      "relative_thickness": 0.0,
+      "relative_thickness_floor": 2.5809568279517847e-08,
+      "rms_thickness_m": 0.0,
+      "degeneracy_type": "coplanar",
+      "failure_reason": "rank_deficient",
+      "thickness_observability": "degenerate_rank",
+      "continuous_ambiguity": true,
+      "dimensions_m": [
+        1.414213562373095,
+        0.7071067811865475,
+        0.0
+      ],
+      "centroid_m": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.0
+      ]
+    },
+    {
+      "case": "exact_coplanar",
+      "input_points": 100,
+      "kwargs": {},
+      "valid": false,
+      "rank": 2,
+      "numerical_rank": 2,
+      "effective_rank": 2,
+      "independent_point_count": 100,
+      "relative_thickness": 0.0,
+      "relative_thickness_floor": 1.4901161193847656e-07,
+      "rms_thickness_m": 0.0,
+      "degeneracy_type": "coplanar",
+      "failure_reason": "rank_deficient",
+      "thickness_observability": "degenerate_rank",
+      "continuous_ambiguity": true,
+      "dimensions_m": [
+        2.0,
+        2.0,
+        0.0
+      ],
+      "centroid_m": [
+        0.0,
+        0.0,
+        0.5
+      ]
+    },
+    {
+      "case": "noisy_plane_1e-9",
+      "input_points": 400,
+      "kwargs": {},
+      "valid": false,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 400,
+      "relative_thickness": 1.6061076719635985e-09,
+      "relative_thickness_floor": 2.980232238769531e-07,
+      "rms_thickness_m": 9.722275272060749e-10,
+      "degeneracy_type": "coplanar",
+      "failure_reason": "thickness_below_numerical_floor",
+      "thickness_observability": "below_numerical_floor",
+      "continuous_ambiguity": true,
+      "dimensions_m": [
+        2.666526127676939,
+        2.718870766559596,
+        6.7149316619792724e-09
+      ],
+      "centroid_m": [
+        -0.010922965781386242,
+        -0.01479162244831121,
+        0.5000000000371575
+      ]
+    },
+    {
+      "case": "noisy_plane_1e-6_no_res",
+      "input_points": 400,
+      "kwargs": {},
+      "valid": true,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 400,
+      "relative_thickness": 1.6955579541782279e-06,
+      "relative_thickness_floor": 2.980232238769531e-07,
+      "rms_thickness_m": 9.949441919960742e-07,
+      "degeneracy_type": "none",
+      "failure_reason": "",
+      "thickness_observability": "above_numerical_floor",
+      "continuous_ambiguity": false,
+      "dimensions_m": [
+        2.6960814760442426,
+        2.5495229357004234,
+        5.608586361194938e-06
+      ],
+      "centroid_m": [
+        -0.031575834003372515,
+        0.020804003524226997,
+        0.5000000268062018
+      ]
+    },
+    {
+      "case": "noisy_plane_1e-6_res_1e-4",
+      "input_points": 400,
+      "kwargs": {
+        "measurement_resolution_m": 0.0001
+      },
+      "valid": false,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 400,
+      "relative_thickness": 1.8608985656370783e-06,
+      "relative_thickness_floor": 2.980232238769531e-07,
+      "rms_thickness_m": 1.0919651641584728e-06,
+      "degeneracy_type": "coplanar",
+      "failure_reason": "thickness_below_measurement_resolution",
+      "thickness_observability": "below_measurement_resolution",
+      "continuous_ambiguity": true,
+      "dimensions_m": [
+        2.696081476044167,
+        2.549522935700618,
+        5.621290249654336e-06
+      ],
+      "centroid_m": [
+        -0.031575834003372515,
+        0.020804003524226997,
+        0.5000000475888315
+      ]
+    },
+    {
+      "case": "exact_collinear",
+      "input_points": 20,
+      "kwargs": {},
+      "valid": false,
+      "rank": 1,
+      "numerical_rank": 1,
+      "effective_rank": 1,
+      "independent_point_count": 20,
+      "relative_thickness": 3.153997953322911e-33,
+      "relative_thickness_floor": 6.664001874625056e-08,
+      "rms_thickness_m": 4.6893133251195664e-33,
+      "degeneracy_type": "collinear",
+      "failure_reason": "rank_deficient",
+      "thickness_observability": "degenerate_rank",
+      "continuous_ambiguity": true,
+      "dimensions_m": [
+        4.898979485566356,
+        9.604435585525093e-17,
+        9.159339953157541e-16
+      ],
+      "centroid_m": [
+        1.1102230246251566e-17,
+        2.2204460492503132e-17,
+        -1.1102230246251566e-17
+      ]
+    },
+    {
+      "case": "perturbed_line_1e-9",
+      "input_points": 100,
+      "kwargs": {},
+      "valid": false,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 100,
+      "relative_thickness": 1.3710329163580178e-09,
+      "relative_thickness_floor": 1.4901161193847656e-07,
+      "rms_thickness_m": 7.995218629015337e-10,
+      "degeneracy_type": "collinear",
+      "failure_reason": "thickness_below_numerical_floor",
+      "thickness_observability": "below_numerical_floor",
+      "continuous_ambiguity": true,
+      "dimensions_m": [
+        1.9999999997467632,
+        4.46167166626252e-09,
+        3.963515080921317e-09
+      ],
+      "centroid_m": [
+        -2.1762937008062978e-10,
+        -1.0342546991088445e-10,
+        -7.453706057198843e-11
+      ]
+    },
+    {
+      "case": "all_coincident",
+      "input_points": 10,
+      "kwargs": {},
+      "valid": false,
+      "rank": 0,
+      "numerical_rank": 0,
+      "effective_rank": 0,
+      "independent_point_count": 1,
+      "relative_thickness": 0.0,
+      "relative_thickness_floor": 4.712160915387242e-08,
+      "rms_thickness_m": 0.0,
+      "degeneracy_type": "coincident",
+      "failure_reason": "rank_deficient",
+      "thickness_observability": "degenerate_rank",
+      "continuous_ambiguity": true,
+      "dimensions_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "centroid_m": [
+        1.5,
+        -2.0,
+        0.29999999999999993
+      ]
+    },
+    {
+      "case": "normal_box",
+      "input_points": 8,
+      "kwargs": {},
+      "valid": true,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 8,
+      "relative_thickness": 0.5,
+      "relative_thickness_floor": 4.2146848510894035e-08,
+      "rms_thickness_m": 1.0,
+      "degeneracy_type": "none",
+      "failure_reason": "",
+      "thickness_observability": "above_numerical_floor",
+      "continuous_ambiguity": false,
+      "dimensions_m": [
+        4.0,
+        3.0,
+        2.0
+      ],
+      "centroid_m": [
+        1.0,
+        -2.0,
+        0.5
+      ]
+    },
+    {
+      "case": "rotated_box",
+      "input_points": 8,
+      "kwargs": {},
+      "valid": true,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 8,
+      "relative_thickness": 0.5000000000000001,
+      "relative_thickness_floor": 4.2146848510894035e-08,
+      "rms_thickness_m": 1.0000000000000002,
+      "degeneracy_type": "none",
+      "failure_reason": "",
+      "thickness_observability": "above_numerical_floor",
+      "continuous_ambiguity": false,
+      "dimensions_m": [
+        3.9999999999999996,
+        2.9999999999999996,
+        2.0
+      ],
+      "centroid_m": [
+        7.000000000000001,
+        -3.0,
+        2.0
+      ]
+    },
+    {
+      "case": "thin_slab_no_res",
+      "input_points": 242,
+      "kwargs": {},
+      "valid": true,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 242,
+      "relative_thickness": 0.00158113883008419,
+      "relative_thickness_floor": 2.3180766680991717e-07,
+      "rms_thickness_m": 0.0005000000000000001,
+      "degeneracy_type": "none",
+      "failure_reason": "",
+      "thickness_observability": "above_numerical_floor",
+      "continuous_ambiguity": true,
+      "dimensions_m": [
+        1.0,
+        1.0,
+        0.001
+      ],
+      "centroid_m": [
+        -7.340317518182853e-18,
+        3.9912976505119267e-17,
+        -1.4336557652700885e-20
+      ]
+    },
+    {
+      "case": "thin_slab_res_1e-4",
+      "input_points": 242,
+      "kwargs": {
+        "measurement_resolution_m": 0.0001
+      },
+      "valid": true,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 242,
+      "relative_thickness": 0.00158113883008419,
+      "relative_thickness_floor": 2.3180766680991717e-07,
+      "rms_thickness_m": 0.0005000000000000001,
+      "degeneracy_type": "none",
+      "failure_reason": "",
+      "thickness_observability": "above_measurement_resolution",
+      "continuous_ambiguity": true,
+      "dimensions_m": [
+        1.0,
+        1.0,
+        0.001
+      ],
+      "centroid_m": [
+        -7.340317518182853e-18,
+        3.9912976505119267e-17,
+        -1.4336557652700885e-20
+      ]
+    },
+    {
+      "case": "thin_slab_res_1e-2",
+      "input_points": 242,
+      "kwargs": {
+        "measurement_resolution_m": 0.01
+      },
+      "valid": false,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 242,
+      "relative_thickness": 0.00158113883008419,
+      "relative_thickness_floor": 2.3180766680991717e-07,
+      "rms_thickness_m": 0.0005000000000000001,
+      "degeneracy_type": "coplanar",
+      "failure_reason": "thickness_below_measurement_resolution",
+      "thickness_observability": "below_measurement_resolution",
+      "continuous_ambiguity": true,
+      "dimensions_m": [
+        1.0,
+        1.0,
+        0.001
+      ],
+      "centroid_m": [
+        -7.340317518182853e-18,
+        3.9912976505119267e-17,
+        -1.4336557652700885e-20
+      ]
+    },
+    {
+      "case": "sphere",
+      "input_points": 300,
+      "kwargs": {},
+      "valid": true,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 300,
+      "relative_thickness": 0.9999445699008104,
+      "relative_thickness_floor": 2.580956827951785e-07,
+      "rms_thickness_m": 0.5773386620602106,
+      "degeneracy_type": "none",
+      "failure_reason": "",
+      "thickness_observability": "above_numerical_floor",
+      "continuous_ambiguity": true,
+      "dimensions_m": [
+        1.9871866464897674,
+        1.9938385985227183,
+        1.9885353357229376
+      ],
+      "centroid_m": [
+        -5.014287939073459e-05,
+        -0.00017299171041093106,
+        -3.6267285471088446e-17
+      ]
+    },
+    {
+      "case": "cylinder",
+      "input_points": 256,
+      "kwargs": {},
+      "valid": true,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 256,
+      "relative_thickness": 0.7071067811865471,
+      "relative_thickness_floor": 2.384185791015625e-07,
+      "rms_thickness_m": 0.4999999999999999,
+      "degeneracy_type": "none",
+      "failure_reason": "",
+      "thickness_observability": "above_numerical_floor",
+      "continuous_ambiguity": true,
+      "dimensions_m": [
+        2.0,
+        2.0,
+        1.0
+      ],
+      "centroid_m": [
+        -2.688821387764051e-17,
+        2.913793338554793e-17,
+        0.0
+      ]
+    },
+    {
+      "case": "large_offset_box",
+      "input_points": 8,
+      "kwargs": {},
+      "valid": true,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 8,
+      "relative_thickness": 0.19999999999999996,
+      "relative_thickness_floor": 4.2146848510894035e-08,
+      "rms_thickness_m": 0.010000000009313224,
+      "degeneracy_type": "none",
+      "failure_reason": "",
+      "thickness_observability": "above_numerical_floor",
+      "continuous_ambiguity": false,
+      "dimensions_m": [
+        0.10000000009313226,
+        0.04999999981373548,
+        0.02000000001862645
+      ],
+      "centroid_m": [
+        999999.9999999999,
+        -2000000.0,
+        500000.0
+      ]
+    },
+    {
+      "case": "scaled_box_1e-3",
+      "input_points": 8,
+      "kwargs": {},
+      "valid": true,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 8,
+      "relative_thickness": 0.5000000000000001,
+      "relative_thickness_floor": 4.2146848510894035e-08,
+      "rms_thickness_m": 0.001,
+      "degeneracy_type": "none",
+      "failure_reason": "",
+      "thickness_observability": "above_numerical_floor",
+      "continuous_ambiguity": false,
+      "dimensions_m": [
+        0.004000000000000003,
+        0.0030000000000000014,
+        0.0020000000000000005
+      ],
+      "centroid_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "case": "scaled_box_1e3",
+      "input_points": 8,
+      "kwargs": {},
+      "valid": true,
+      "rank": 3,
+      "numerical_rank": 3,
+      "effective_rank": 3,
+      "independent_point_count": 8,
+      "relative_thickness": 0.5,
+      "relative_thickness_floor": 4.2146848510894035e-08,
+      "rms_thickness_m": 1000.0,
+      "degeneracy_type": "none",
+      "failure_reason": "",
+      "thickness_observability": "above_numerical_floor",
+      "continuous_ambiguity": false,
+      "dimensions_m": [
+        4000.0,
+        3000.0,
+        2000.0
+      ],
+      "centroid_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "ransac": [
+    {
+      "case": "single_duplicate_10000",
+      "input_points": 10000,
+      "valid": true,
+      "failure_reason": "",
+      "failure_detail": "",
+      "unique_point_count": 9999,
+      "duplicate_point_count": 1,
+      "inlier_count": 10000,
+      "outlier_count": 0,
+      "degenerate_sample_count": 0,
+      "rms_m": 1.4997167375414566e-15,
+      "normal_abs_error": 1.1102230246251565e-16,
+      "plane_abs_error": 1.4432899320127035e-15
+    },
+    {
+      "case": "duplicate_rate_10",
+      "input_points": 100,
+      "valid": true,
+      "failure_reason": "",
+      "failure_detail": "",
+      "unique_point_count": 90,
+      "duplicate_point_count": 10,
+      "inlier_count": 100,
+      "outlier_count": 0,
+      "degenerate_sample_count": 0,
+      "rms_m": 9.053594779595604e-17,
+      "normal_abs_error": 1.1102230246251565e-16,
+      "plane_abs_error": 1.1102230246251565e-16
+    },
+    {
+      "case": "duplicate_rate_50",
+      "input_points": 100,
+      "valid": true,
+      "failure_reason": "",
+      "failure_detail": "",
+      "unique_point_count": 50,
+      "duplicate_point_count": 50,
+      "inlier_count": 100,
+      "outlier_count": 0,
+      "degenerate_sample_count": 0,
+      "rms_m": 8.34515588764179e-17,
+      "normal_abs_error": 2.220446049250313e-16,
+      "plane_abs_error": 2.220446049250313e-16
+    },
+    {
+      "case": "duplicate_rate_90",
+      "input_points": 200,
+      "valid": true,
+      "failure_reason": "",
+      "failure_detail": "",
+      "unique_point_count": 20,
+      "duplicate_point_count": 180,
+      "inlier_count": 200,
+      "outlier_count": 0,
+      "degenerate_sample_count": 0,
+      "rms_m": 6.206335383118183e-17,
+      "normal_abs_error": 2.220446049250313e-16,
+      "plane_abs_error": 2.220446049250313e-16
+    },
+    {
+      "case": "all_coincident",
+      "input_points": 10,
+      "valid": false,
+      "failure_reason": "duplicate_points",
+      "failure_detail": "all_points_coincident",
+      "unique_point_count": 1,
+      "duplicate_point_count": 9,
+      "inlier_count": 0,
+      "outlier_count": 10,
+      "degenerate_sample_count": 0,
+      "rms_m": null
+    },
+    {
+      "case": "two_independent",
+      "input_points": 5,
+      "valid": false,
+      "failure_reason": "duplicate_points",
+      "failure_detail": "insufficient_unique_points",
+      "unique_point_count": 2,
+      "duplicate_point_count": 3,
+      "inlier_count": 0,
+      "outlier_count": 5,
+      "degenerate_sample_count": 0,
+      "rms_m": null
+    },
+    {
+      "case": "three_non_collinear",
+      "input_points": 3,
+      "valid": true,
+      "failure_reason": "",
+      "failure_detail": "",
+      "unique_point_count": 3,
+      "duplicate_point_count": 0,
+      "inlier_count": 3,
+      "outlier_count": 0,
+      "degenerate_sample_count": 0,
+      "rms_m": 0.0,
+      "normal_abs_error": 0.2822162605150792,
+      "plane_abs_error": 0.5296395658082014
+    },
+    {
+      "case": "mixed_collinear_plane",
+      "input_points": 105,
+      "valid": true,
+      "failure_reason": "",
+      "failure_detail": "",
+      "unique_point_count": 105,
+      "duplicate_point_count": 0,
+      "inlier_count": 80,
+      "outlier_count": 25,
+      "degenerate_sample_count": 2,
+      "rms_m": 0.0,
+      "expected_plane_z0_error": 0.0
+    },
+    {
+      "case": "duplicate_outlier_500",
+      "input_points": 530,
+      "valid": true,
+      "failure_reason": "",
+      "failure_detail": "",
+      "unique_point_count": 31,
+      "duplicate_point_count": 499,
+      "inlier_count": 30,
+      "outlier_count": 500,
+      "degenerate_sample_count": 0,
+      "rms_m": 0.0,
+      "expected_plane_z0_error": 0.0
+    }
+  ],
+  "scipy": {
+    "executed": false,
+    "reason": "scipy not installed in this environment"
+  },
+  "urdf": {
+    "executed": true,
+    "configs": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.4,
+        -0.1
+      ],
+      [
+        -1.1,
+        0.33
+      ],
+      [
+        1.4,
+        -0.2
+      ],
+      [
+        0.77,
+        0.12
+      ]
+    ],
+    "max_position_error": 8.886119947416683e-17,
+    "mean_position_error": 5.698806549415904e-17,
+    "max_rotation_error": 3.136700999051692e-16,
+    "max_jacobian_fd_error": 2.0107970843952216e-10
+  },
+  "mjcf_independent": {
+    "executed": true,
+    "models": {
+      "degree_default_base_relative": {
+        "max_position_error": 1.6653345369377348e-16,
+        "mean_position_error": 1.4194682290034183e-16,
+        "max_rotation_error": 3.3114473096119243e-16,
+        "max_jacobian_fd_error": 2.711199875715664e-10
+      },
+      "degree_world_base": {
+        "max_position_error": 2.482534153247273e-16,
+        "mean_position_error": 1.6873570274090214e-16,
+        "max_rotation_error": 4.0580975979719887e-16,
+        "max_jacobian_fd_error": 1.5920409435210559e-10
+      }
+    }
+  },
+  "mujoco": {
+    "executed": false,
+    "reason": "mujoco not installed in this environment"
+  }
+}

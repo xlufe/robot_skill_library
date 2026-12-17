@@ -149,6 +149,18 @@ class NormalizeVectorSkill(BaseSkill):
         )
 
 
+def transform_points(transform, points):
+    """Validated rigid transform shared by math and camera computations."""
+    transform = require_homogeneous_transform(transform, "transform")
+    raw = np.asarray(points, dtype=float)
+    if raw.ndim == 1:
+        point = as_vector(points, "points", length=3)
+        return transform[:3, :3] @ point + transform[:3, 3]
+    points = as_point_cloud(points, "points")
+    homogeneous = np.hstack([points, np.ones((len(points), 1))])
+    return (homogeneous @ transform.T)[:, :3]
+
+
 class TransformPointsSkill(BaseSkill):
     """用 SE(3) 刚体变换矩阵把点（单点或点集）从 source 系变换到 target 系。
 
@@ -223,14 +235,7 @@ class TransformPointsSkill(BaseSkill):
 
     def execute(self, inputs, context):
         """执行刚体点变换：单点返回 (3,)，点集返回 (N,3)。"""
-        transform = require_homogeneous_transform(inputs["transform"], "transform")
-        raw = np.asarray(inputs["points"], dtype=float)
-        if raw.ndim == 1:
-            point = as_vector(inputs["points"], "points", length=3)
-            return {"transformed": transform[:3, :3] @ point + transform[:3, 3]}
-        points = as_point_cloud(inputs["points"], "points")
-        homogeneous = np.hstack([points, np.ones((len(points), 1))])
-        return {"transformed": (homogeneous @ transform.T)[:, :3]}
+        return {"transformed": transform_points(inputs["transform"], inputs["points"])}
 
     def verify(self, result, context=None):
         """后置条件：输出为 (3,) 或 (N,3)（N>=1）且全有限。"""

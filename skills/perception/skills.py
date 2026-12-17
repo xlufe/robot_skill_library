@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import numpy as np
+from common.geometry.camera import pinhole_xyz
 
 from core import (
     BaseSkill, SkillMetadata, SkillCategory, SkillLevel, ImplementationType,
@@ -338,9 +339,7 @@ class PixelToWorldPointSkill(BaseSkill):
         if not isinstance(camera_pose, Pose) or not camera_pose.valid:
             raise ValidationError("camera_pose 必须为有效 Pose")
 
-        x = (pixel[0] - cx) * depth / fx
-        y = (pixel[1] - cy) * depth / fy
-        camera_point = np.array([x, y, depth])
+        camera_point = np.array(pinhole_xyz(*pixel, depth, fx, fy, cx, cy))
         world_point = camera_pose.apply(camera_point)
         return {
             "camera_point": camera_point, "world_point": world_point,
@@ -415,7 +414,7 @@ class DepthToPointCloudSkill(BaseSkill):
         u, v = u.ravel().astype(float), v.ravel().astype(float)
         valid = np.isfinite(z) & (z > 0)
         z = z[valid]
-        points = np.column_stack(((u[valid] - cx) * z / fx, (v[valid] - cy) * z / fy, z))
+        points = np.column_stack(pinhole_xyz(u[valid], v[valid], z, fx, fy, cx, cy))
         if camera_pose is not None and len(points):
             points = points @ quat_to_rotmat(camera_pose.orientation).T + camera_pose.position
         frame_id = camera_pose.frame_id if camera_pose is not None else "camera"

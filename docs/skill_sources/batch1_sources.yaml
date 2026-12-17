@@ -1,0 +1,178 @@
+batch: 1
+sources:
+- local: runtime.robot_models.load_urdf
+  implementation: runtime/robot_models/urdf_parser.py
+  legacy_file_function: roboskills/core/urdf.py:35 load_urdf, core/model.py fk_all,
+    core/math3d.py rpy_to_matrix
+  legacy_license: unknown
+  direct_inheritance: unverified
+  upstream_github: unknown
+  upstream_status: unverified
+  upstream_files_read: []
+  upstream_function: unknown
+  upstream_commit: unknown
+  upstream_license: unknown
+  reference_type: 旧工程算法与接口参考后改写
+  changes: 显式端点、查环与固定段连乘，保留速度
+  limitations: 不接受连续关节和缺失位置限位
+  tests:
+  - tests/unit/test_urdf_parser.py
+  - tests/integration/test_robot_model_import_contract.py
+  shared_module: runtime/robot_models/parser_types.py
+- local: runtime.robot_models.load_mjcf
+  implementation: runtime/robot_models/mjcf_parser.py
+  legacy_file_function: roboskills/core/mjcf.py:108 load_mjcf, core/math3d.py quat_to_matrix,
+    core/model.py fk_all
+  legacy_license: unknown
+  direct_inheritance: unverified
+  upstream_github: unknown
+  upstream_status: unverified
+  upstream_files_read: []
+  upstream_function: unknown
+  upstream_commit: unknown
+  upstream_license: unknown
+  reference_type: 旧工程算法与接口参考后改写
+  changes: 度与弧度换算，wxyz 转 xyzw，保留非零锚点，禁用隐式类别
+  limitations: 只读局部树、零 ref、单关节 body
+  tests:
+  - tests/unit/test_mjcf_parser.py
+  - tests/integration/test_robot_model_import_contract.py
+  spec_read: https://mujoco.readthedocs.io/en/stable/XMLreference.html#compiler
+  shared_module: runtime/robot_models/parser_types.py
+- local: perception.project_points
+  implementation: common/geometry/camera.py
+  legacy_file_function: roboskills/perception/camera.py:30 project_points_raw, project_points
+  legacy_license: unknown
+  direct_inheritance: unverified
+  upstream_github: https://github.com/graspnet/graspnetAPI
+  upstream_status: verified_formula_reference
+  upstream_files_read:
+  - graspnetAPI/utils/utils.py
+  - LICENSE
+  upstream_function: batch_rgbdxyz_2_rgbxy_depth
+  upstream_commit: eb57dd2092d8dbe05312a29c3d0c22f3226efbfc
+  upstream_license: MIT
+  reference_type: 公式参考与独立实现
+  changes: 正光轴深度与原行映射
+  limitations: 无畸变模型
+  tests:
+  - tests/unit/test_camera_geometry.py
+  - tests/integration/test_perception_geometry_contract.py
+  - tests/integration/test_mcp_new_skills.py
+  wrapper: skills/perception/geometry.py
+- local: perception.unproject_pixels
+  implementation: common/geometry/camera.py
+  legacy_file_function: roboskills/perception/camera.py:93 unproject_pixels
+  legacy_license: unknown
+  direct_inheritance: unverified
+  upstream_github: https://github.com/graspnet/graspnetAPI
+  upstream_status: verified_formula_reference
+  upstream_files_read:
+  - graspnetAPI/utils/utils.py
+  - LICENSE
+  upstream_function: framexy_depth_2_xyz
+  upstream_commit: eb57dd2092d8dbe05312a29c3d0c22f3226efbfc
+  upstream_license: MIT
+  reference_type: 公式参考与独立实现
+  changes: 复用既有逆投影内核与真实变换，保留索引
+  limitations: 无畸变模型
+  tests:
+  - tests/unit/test_camera_geometry.py
+  - tests/integration/test_perception_geometry_contract.py
+  - tests/integration/test_mcp_new_skills.py
+  wrapper: skills/perception/geometry.py
+- local: perception.voxel_downsample
+  implementation: common/pointcloud/processing.py
+  legacy_file_function: roboskills/perception/camera.py:171 voxel_downsample
+  legacy_license: unknown
+  direct_inheritance: unverified
+  upstream_github: https://github.com/isl-org/Open3D
+  upstream_status: unverified
+  upstream_files_read: []
+  upstream_function: unknown
+  upstream_commit: unknown
+  upstream_license: unknown
+  reference_type: 旧工程算法与接口参考后改写
+  changes: 排序并输出体素反向映射
+  limitations: 等边体素
+  tests:
+  - tests/unit/test_pointcloud_processing.py
+  - tests/integration/test_perception_geometry_contract.py
+  - tests/integration/test_mcp_new_skills.py
+  wrapper: skills/perception/geometry.py
+- local: perception.pass_through_filter
+  implementation: common/pointcloud/processing.py
+  legacy_file_function: roboskills/perception/camera.py:200 pass_through_filter
+  legacy_license: unknown
+  direct_inheritance: unverified
+  upstream_github: https://github.com/PointCloudLibrary/pcl
+  upstream_status: unverified
+  upstream_files_read: []
+  upstream_function: unknown
+  upstream_commit: unknown
+  upstream_license: unknown
+  reference_type: 旧工程算法与接口参考后改写
+  changes: 显式坐标系、边界和保留行
+  limitations: 单轴闭区间
+  tests:
+  - tests/unit/test_pointcloud_processing.py
+  - tests/integration/test_perception_geometry_contract.py
+  - tests/integration/test_mcp_new_skills.py
+  wrapper: skills/perception/geometry.py
+- local: perception.remove_outliers
+  implementation: common/pointcloud/processing.py
+  legacy_file_function: roboskills/perception/camera.py:229 remove_outliers
+  legacy_license: unknown
+  direct_inheritance: unverified
+  upstream_github: https://github.com/PointCloudLibrary/pcl
+  upstream_status: unverified
+  upstream_files_read: []
+  upstream_function: unknown
+  upstream_commit: unknown
+  upstream_license: unknown
+  reference_type: 旧工程算法与接口参考后改写
+  changes: 分块精确搜索，允许可选树后端
+  limitations: 默认时间复杂度 O(N²)
+  tests:
+  - tests/unit/test_pointcloud_processing.py
+  - tests/integration/test_perception_geometry_contract.py
+  - tests/integration/test_mcp_new_skills.py
+  wrapper: skills/perception/geometry.py
+- local: perception.segment_plane
+  implementation: common/pointcloud/processing.py
+  legacy_file_function: roboskills/perception/camera.py:277 segment_plane
+  legacy_license: unknown
+  direct_inheritance: unverified
+  upstream_github: https://github.com/PointCloudLibrary/pcl
+  upstream_status: unverified
+  upstream_files_read: []
+  upstream_function: unknown
+  upstream_commit: unknown
+  upstream_license: unknown
+  reference_type: 旧工程算法与接口参考后改写
+  changes: 固定种子、SVD 重拟合、退化拒绝
+  limitations: 仅几何共识，拒绝重复点
+  tests:
+  - tests/unit/test_pointcloud_processing.py
+  - tests/integration/test_perception_geometry_contract.py
+  - tests/integration/test_mcp_new_skills.py
+  wrapper: skills/perception/geometry.py
+- local: perception.estimate_object_geometry_from_points
+  implementation: common/pointcloud/processing.py
+  legacy_file_function: roboskills/perception/camera.py:346 estimate_object_pose
+  legacy_license: unknown
+  direct_inheritance: unverified
+  upstream_github: https://github.com/isl-org/Open3D
+  upstream_status: unverified
+  upstream_files_read: []
+  upstream_function: unknown
+  upstream_commit: unknown
+  upstream_license: unknown
+  reference_type: 旧工程算法与接口参考后改写
+  changes: 总体协方差、双中心、轴歧义与秩判据
+  limitations: 仅观测范围，轴向不唯一
+  tests:
+  - tests/unit/test_pointcloud_object_geometry.py
+  - tests/integration/test_perception_geometry_contract.py
+  - tests/integration/test_mcp_new_skills.py
+  wrapper: skills/perception/geometry.py

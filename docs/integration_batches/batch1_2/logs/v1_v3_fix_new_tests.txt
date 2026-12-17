@@ -1,0 +1,10 @@
+test_baseline_values_and_normal_outputs (tests.unit.test_geometry_verify_extra_consistency.GeometryVerifyExtraConsistencyTests.test_baseline_values_and_normal_outputs) ... ok
+test_v1_zero_dimension_rejected_without_resolution (tests.unit.test_geometry_verify_extra_consistency.GeometryVerifyExtraConsistencyTests.test_v1_zero_dimension_rejected_without_resolution) ... ok
+test_v2_rms_thickness_bound (tests.unit.test_geometry_verify_extra_consistency.GeometryVerifyExtraConsistencyTests.test_v2_rms_thickness_bound) ... ok
+test_v3_covariance_eigenvalue_trace_consistency (tests.unit.test_geometry_verify_extra_consistency.GeometryVerifyExtraConsistencyTests.test_v3_covariance_eigenvalue_trace_consistency) ... ok
+test_v1_v2_v3_fault_injection_over_real_stdio (tests.integration.test_geometry_verify_mcp_v1_v3.GeometryVerifyMcpV1V3Tests.test_v1_v2_v3_fault_injection_over_real_stdio) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.287s
+
+OK

@@ -1,0 +1,13 @@
+test_acceptance_1000_random_clouds_no_false_rejection (tests.unit.test_geometry_verify_batch1_3.GeometryVerifyBatch13Tests.test_acceptance_1000_random_clouds_no_false_rejection) ... ok
+test_acceptance_coplanar_three_points_pass (tests.unit.test_geometry_verify_batch1_3.GeometryVerifyBatch13Tests.test_acceptance_coplanar_three_points_pass) ... ok
+test_eigenvalues_descending_order (tests.unit.test_geometry_verify_batch1_3.GeometryVerifyBatch13Tests.test_eigenvalues_descending_order) ... ok
+test_reversed_eigenvalues_fail_full_executor_chain (tests.unit.test_geometry_verify_batch1_3.GeometryVerifyBatch13Tests.test_reversed_eigenvalues_fail_full_executor_chain) ... ok
+test_rms_anomaly_still_rejected (tests.unit.test_geometry_verify_batch1_3.GeometryVerifyBatch13Tests.test_rms_anomaly_still_rejected) ... ok
+test_scales_offsets_rotations_and_degenerate_clouds (tests.unit.test_geometry_verify_batch1_3.GeometryVerifyBatch13Tests.test_scales_offsets_rotations_and_degenerate_clouds) ... ok
+test_fault_injection_eigen_order_and_historical_seven (tests.integration.test_geometry_verify_mcp_batch1_3.GeometryVerifyMcpBatch13Tests.test_fault_injection_eigen_order_and_historical_seven) ... ok
+test_normal_three_coplanar_points_default_server_success (tests.integration.test_geometry_verify_mcp_batch1_3.GeometryVerifyMcpBatch13Tests.test_normal_three_coplanar_points_default_server_success) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.036s
+
+OK

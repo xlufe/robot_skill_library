@@ -16,7 +16,7 @@
 
 ## 与注册表/执行器的关系
 
-- `service.default_registry()` 注册 `examples._setup.ALL_CLASSES` 中的 71 个技能。
+- `service.default_registry()` 注册 `examples._setup.ALL_CLASSES` 中的 78 个技能。
 - 每次 `execute_skill` 经 `SkillRegistry` 查找元数据，再交给 `SkillExecutor`；
   `service.py` 的 `RecordingExecutor` 子类只增加 Trace 与后端可用性检查，
   不改变技能算法或执行器契约。
@@ -38,3 +38,5 @@ robot-skill-mcp
 - 可选依赖：`mcp>=1.26,<2`（见根 `pyproject.toml` 的 `mcp` extra）。
 - 客户端连接与工具示例见 [`docs/MCP连接指南.md`](../docs/MCP连接指南.md)。
 - 当前只有 offline 与显式 mock 模式；未提供真实硬件或 MuJoCo 后端。
+
+新增 7 个几何技能通过原 search_skills、get_skill_metadata、execute_skill 和 get_execution_trace 调用。离线模式使用 computation 来源，测试用例见 tests/integration/test_mcp_new_skills.py。模型文件导入只在 Python 侧提供。传输数组要求有限数值。执行成功后仍需检查 valid 或 valid_mask。

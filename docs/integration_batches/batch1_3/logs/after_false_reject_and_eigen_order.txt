@@ -1,0 +1,10 @@
+normal coplanar 3 points: dims2= 1.1102230246251565e-16 rms= 1.1933953349202769e-16 valid= False reason= rank_deficient check= True checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': True} all_checks_passed= True
+reversed eigenvalues [1,2.25,4] : check= False checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': False} all_checks_passed= False
+V2 RMS=100m with resolution 0.01 : check= False checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': False} all_checks_passed= False
+V1 zero thickness no resolution : check= False checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': False} all_checks_passed= False
+V3 zero eigenvalues : check= False checks= {'frame': True, 'contract': True, 'finite': True, 'geometry': False} all_checks_passed= False
+random z= 0.0 false_rejections= 0 /250
+random z= 1e-12 false_rejections= 0 /250
+random z= 1e-06 false_rejections= 0 /250
+random z= 1.0 false_rejections= 0 /250
+random total= 1000 valid= 500 false_rejections= 0

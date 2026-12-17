@@ -1,0 +1,363 @@
+{
+  "contracts": {
+    "common.geometry.coordinate_transform": "edaddb2ed6b507e9c1a32b2db0ff5eada384e39a504c1733293d0d55b5349f3b",
+    "common.geometry.decompose_transform": "78c84ddb7896e5b2cee33e8ebd32723730e8f4416959f95e59940e916ecdd494",
+    "common.geometry.pose_compose": "10637632298566969a9bda536caf95b8d7750c71523339fe4e7b07045f4f2e2e",
+    "common.geometry.pose_inverse": "7e03a1d0da46ba661e76d88f63618fbd5035e8126f042b69178860b1d3f1808d",
+    "common.geometry.pose_to_transform": "b797f2dc8e8cb643a65c71993199e3e09d32d14701b685501e66518876de6568",
+    "common.geometry.quat_to_rotmat": "fe62780fb09a9111a58c86a3d0367e888cead96048f1b5b82fbf860b3bcbf5ff",
+    "common.geometry.rotmat_to_quat": "e66a90b23fe8722c82c2dbe47d3d39cf8c16f800473230b33517679078eada7b",
+    "common.geometry.transform_compose": "1d14881c922d279c7e7394f9e7384eb84203d6b1552bf865f66b0e9a7662a73c",
+    "common.geometry.transform_inverse": "42db1eae2212e0ebb84f8922aeede02a6e455f987bd63e9f8adb149192d1f5ea",
+    "common.geometry.transform_to_pose": "85d47f79dc66785f01132447323b787dd4403c2fed5026c0f4dab2caf5a19a05",
+    "common.kinematics.check_joint_limits": "22b546b8f8975b4023e122f1f84839e574d583cfb102195e8efd7943b6e07eaa",
+    "common.kinematics.check_reachability": "a9adbc5bf4baa7698f47fb6d8265517348ec4ecf3f969afd76c5d69c6fe47d9f",
+    "common.kinematics.check_reachability_3d": "7bde558d61a0556269cdc0d20298a19888be57a9419026d7c2023c2b4684549a",
+    "common.kinematics.compute_jacobian": "ba98e00b8995231837b672f2c7b7108cecead26f40432710d04aefc3af2cfa55",
+    "common.kinematics.compute_jacobian_6d": "a08d3096d65518cf36edc9c26cc41d30409a0b34437fed5e360fc4479bef8433",
+    "common.kinematics.forward_kinematics": "f13ed2b7855e4e2e0011c0d280dee227c6c38b1bd657ed48eef1848f067e758e",
+    "common.kinematics.forward_kinematics_3d": "c4ef7c65feb77908bf817693f6cf3b7776efad72d9b7749ce18a5d2e4dc93e1d",
+    "common.kinematics.inverse_kinematics": "cd360892fe1c7b1405da0f2f0f047835593267570228bd89a509e4438fc3057d",
+    "common.kinematics.inverse_kinematics_3d": "731fa65435d5ab1a412e7ffdcb3a9b918b27b719f38b77ceaf3a1ae7bd2b26d1",
+    "common.math.interpolate_segment": "4d5e029d77724006e4bbc7849919fb0f87e090d0e442adeb7f73c29c101b4c96",
+    "common.math.normalize_vector": "dbcab84b911613099ccaf4f2ec296910f84556a97e5ee0455de4a243ef1a8515",
+    "common.math.transform_points": "a913df13107690fcc6c6a5d917a774a5fa52ec0d8fb0701d80ed04c5429e8130",
+    "common.verification.fk_ik_residual": "d39fb383e2505758b6d34ecec184e10e98d896d61b74b6b8525ff9464db727a9",
+    "common.verification.jacobian_numerical_verification": "38f1ccb4a63ab8556b33ed075f96945cdd4c1e645a8c3fa927990f039a496241",
+    "common.verification.pose_error": "a52aae9c034d68b3a8c3118b3ea91fb8756b6806decab6d92e6bdeeeae9bbc33",
+    "common.verification.quaternion_validity": "95695d78a0b9d82c97404f56e6426d2b949676538c4374c438f2acd2703c880a",
+    "common.verification.rotation_matrix_validity": "53e8d6dede72d2999ce66d5ce995ae2a25b3580ddecbdfa22290f481b6c53b76",
+    "common.verification.transform_inverse_consistency": "6cb0bf8038206a55d7c8e0750521cec7a07d755ede8a5c3e9bb084cc393e623d",
+    "decision.decide_recovery_action": "bcce26d25e9bd64e8556933a8ff21ff66c87335b256380faeb691b63872c0420",
+    "decision.generate_task_sequence": "894ed8a04143a6fb6e2ce5e0e19018fbbc50afc759dde554891ead49aebf8228",
+    "decision.select_grasp_strategy": "62219bdf42d80bbe4ca493c0a8185f07fa1451ddde96e8500e7674ee6b76ba58",
+    "decision.select_skill": "32e2c13cab5f4599380d4f55fa464357a0fde4447e44d8a4c03fc63d9ae8953a",
+    "decision.select_target_object": "5299d23cf2b8d33fe1cfa2bce4da50f410449724f58248af66ef1fdad85ca471",
+    "execution.close_gripper": "0d819ef2be151b6cc985ded4b7d277fa0b1ef0c19fe3f65e62e45db8a04d16fc",
+    "execution.execute_trajectory": "915eb3e39ce6d60235df4cc7b98789e353a38959a817190d09cff96fa45b34a8",
+    "execution.grasp": "2baae71bc2ee106e4b3c1c2573bbc55c7fbcbe3e6952ffa5f80607aa72fbd14b",
+    "execution.move_to_joints": "43b92713bd9d05d6dfbe826767b95b5cc4422a349374d66236997adeb050f1e6",
+    "execution.move_to_pose": "a238fa9a0585b69877ac90a25fb770c0b6a4ac76f25cf7fa83f4701b199c44af",
+    "execution.open_gripper": "7d8d3396238e12e92f6d7042f35155be3276bdd655cb3b2367f909938e8067d5",
+    "execution.place": "f6e58d38539947b4fc9c66997272cb1687f49b058d28f5fc77fd5bfd64444b14",
+    "feedback.compare_scene_changes": "7718fdd788860a9a10ca2ca8ede3de1a354c289fe4cea6547559d54c37681dba",
+    "feedback.detect_collision_event": "36cf48656a9c867bf570f022733332f0823214a9d37be8b5e87594aba4b12258",
+    "feedback.detect_object_slippage": "ac402866a3102128d6ee7b938d59e4f2cb36f3dbf2f902d80810fe6dd70ca88b",
+    "feedback.diagnose_failure": "3ff2eba890b0a57b8064199c6d1719f6707de30a293a7c7c0478e91c6b94f3e3",
+    "feedback.evaluate_task_success": "614f78982f6c3bfe1402a5ff4dd47d6fadb1f45aaf0b38f25607a798c1f94867",
+    "feedback.verify_grasp": "f2ed246f2b24d4900ef53706b3e47506b06b1dd4a65303aaf5d57693a3ef44d4",
+    "feedback.verify_insertion": "117d8ec133d6b697ac5c632c05e6ca51a33132043a9ac3feda9c191aa62c6d36",
+    "feedback.verify_lift": "3dc3baf100e97b694db7275152c02bee11d0f4e423f2ef0ed0dd7394ae9a1163",
+    "feedback.verify_placement": "6d9bee82b2c8c9ac78973059077161d5bdf6b1bfd94fe2d87dc921bde11f607c",
+    "feedback.verify_stack": "34dae80fc9e64c58cadf51be88982eeac4decc4634d49b7e00873bd553ba40d8",
+    "feedback.verify_target_pose": "37fbde3f09eee3f6e7f11707b5638fffadef6a0db076a9cc17486ea55b10bd2b",
+    "perception.depth_to_point_cloud": "e72fa04494a32e8ce8c5f91a1b46f4e5fdb70c052df2fb1602c0465e3df95f88",
+    "perception.detect_contact": "641ba18a2f50af9251c5427b99a0b1573ae3bb8f4414d3f39c65c12a4147ea23",
+    "perception.detect_object": "95d31be12cba10215792ed7b9b3cc173b67bc0b473f967331bfd2a0572c8b3f8",
+    "perception.estimate_object_dimensions": "21df9d0a471ad45b2a62e3b1ecd0b92afe3580cb85d4ccdaf83fe7cb0c10a46d",
+    "perception.estimate_object_pose": "27a661b0bbdf46726421c1f92c10390fe3966dc866f1ab7e9d23225c1d75bf4b",
+    "perception.estimate_robot_state": "5ce77b213601a41681e291c4d3aa88b3bd71749e48ead8e9a8d767c4d3f579d7",
+    "perception.get_scene_state": "be68b386bce58427a466ca4e9331c1cf356c4e7888492125b9a611b4a189c1f9",
+    "perception.pixel_to_world_point": "b391f106aed9e14202a1bcd2377541a21d09afae10a1eee74069ba9fbd60b278",
+    "perception.segment_object": "8785bb1f00577f53ac25ab2f1d866ce038b18f3f00eab928db64a4ae54cccb97",
+    "planning.check_collision": "9aba738f65dbffd4ce5348dc7ec105c92fd9ddd88170a05e1511058b90f081c2",
+    "planning.compute_grasp_pose": "eccac09757d9a83849a1d40d1d6837f23edaa5b85db055431965725039724e5c",
+    "planning.compute_lift_pose": "8cbc350d030da1dcc89bb242f807bc6e375e21cd9b0d8c19eae99541c8ac9d00",
+    "planning.compute_placement_pose": "5e703813bad1fa0e4d460ff264d788e3f9b5f38d7abee9962ea7213fb06a19fc",
+    "planning.compute_target_pose": "15169419ec5067b1ab064722b237f02042c91db6bdd02fa7139b1ddc2b60ca71",
+    "planning.plan_cartesian_trajectory": "68697deae13ece4cc381ca22066306d501afaf06a4eb2388ae85e0d712ea7ee2",
+    "planning.plan_trajectory": "5fca51ff5081bef6f4a006a29dd607590334cbe87bdb5837764c65ae41e5707b",
+    "planning.solve_constrained_ik": "e7d646936e45f0ceb9f3165183ff26ee4543c54ae3fe816532c7ce7566dc1e21",
+    "workflow.cube_lift": "f69ea64af54dbdd131282a2b2c22f4125f1ecf470e23c502ffc92f2581ff90ec",
+    "workflow.cube_stack": "d988da2cfc5276827e867b9c56af249e55f511b5968e95f7551571b7b6e5cb2e",
+    "workflow.pick_and_place": "67933dfb5f65f652fe1f7dc7841def8adcee1ab24e29f7694cf4b1774dee3bcb"
+  },
+  "levels": {
+    "common.geometry.coordinate_transform": "L1",
+    "common.geometry.decompose_transform": "L1",
+    "common.geometry.pose_compose": "L1",
+    "common.geometry.pose_inverse": "L1",
+    "common.geometry.pose_to_transform": "L1",
+    "common.geometry.quat_to_rotmat": "L1",
+    "common.geometry.rotmat_to_quat": "L1",
+    "common.geometry.transform_compose": "L1",
+    "common.geometry.transform_inverse": "L1",
+    "common.geometry.transform_to_pose": "L1",
+    "common.kinematics.check_joint_limits": "L1",
+    "common.kinematics.check_reachability": "L1",
+    "common.kinematics.check_reachability_3d": "L1",
+    "common.kinematics.compute_jacobian": "L1",
+    "common.kinematics.compute_jacobian_6d": "L1",
+    "common.kinematics.forward_kinematics": "L1",
+    "common.kinematics.forward_kinematics_3d": "L1",
+    "common.kinematics.inverse_kinematics": "L1",
+    "common.kinematics.inverse_kinematics_3d": "L1",
+    "common.math.interpolate_segment": "L1",
+    "common.math.normalize_vector": "L1",
+    "common.math.transform_points": "L1",
+    "common.verification.fk_ik_residual": "L1",
+    "common.verification.jacobian_numerical_verification": "L1",
+    "common.verification.pose_error": "L1",
+    "common.verification.quaternion_validity": "L1",
+    "common.verification.rotation_matrix_validity": "L1",
+    "common.verification.transform_inverse_consistency": "L1",
+    "decision.decide_recovery_action": "L2",
+    "decision.generate_task_sequence": "L3",
+    "decision.select_grasp_strategy": "L2",
+    "decision.select_skill": "L2",
+    "decision.select_target_object": "L2",
+    "execution.close_gripper": "L2",
+    "execution.execute_trajectory": "L2",
+    "execution.grasp": "L2",
+    "execution.move_to_joints": "L2",
+    "execution.move_to_pose": "L2",
+    "execution.open_gripper": "L2",
+    "execution.place": "L2",
+    "feedback.compare_scene_changes": "L2",
+    "feedback.detect_collision_event": "L2",
+    "feedback.detect_object_slippage": "L2",
+    "feedback.diagnose_failure": "L2",
+    "feedback.evaluate_task_success": "L2",
+    "feedback.verify_grasp": "L2",
+    "feedback.verify_insertion": "L2",
+    "feedback.verify_lift": "L2",
+    "feedback.verify_placement": "L2",
+    "feedback.verify_stack": "L2",
+    "feedback.verify_target_pose": "L2",
+    "perception.depth_to_point_cloud": "L2",
+    "perception.detect_contact": "L2",
+    "perception.detect_object": "L2",
+    "perception.estimate_object_dimensions": "L2",
+    "perception.estimate_object_pose": "L2",
+    "perception.estimate_robot_state": "L2",
+    "perception.get_scene_state": "L2",
+    "perception.pixel_to_world_point": "L2",
+    "perception.segment_object": "L2",
+    "planning.check_collision": "L2",
+    "planning.compute_grasp_pose": "L2",
+    "planning.compute_lift_pose": "L2",
+    "planning.compute_placement_pose": "L2",
+    "planning.compute_target_pose": "L2",
+    "planning.plan_cartesian_trajectory": "L2",
+    "planning.plan_trajectory": "L2",
+    "planning.solve_constrained_ik": "L2",
+    "workflow.cube_lift": "L3",
+    "workflow.cube_stack": "L3",
+    "workflow.pick_and_place": "L3"
+  },
+  "signatures": {
+    "JointModel": {
+      "__init__": "(self, name: 'str', joint_type: 'JointType', axis: 'np.ndarray', origin_position: 'np.ndarray', origin_quaternion: 'np.ndarray', lower: 'float', upper: 'float', home: 'float' = 0.0, max_velocity: 'float | None' = None) -> None"
+    },
+    "Pose": {
+      "__init__": "(self, position: 'np.ndarray', orientation: 'np.ndarray' = <factory>, frame_id: 'str' = 'world', timestamp: 'float' = 0.0, valid: 'bool' = True) -> None",
+      "apply": "(self, point: 'Any') -> 'np.ndarray'",
+      "distance_to": "(self, other: \"'Pose'\") -> 'float'",
+      "from_rotation_matrix": "(R: 'np.ndarray', position: 'Any', frame_id: 'str' = 'world') -> \"'Pose'\"",
+      "from_transform_matrix": "(T: 'np.ndarray', frame_id: 'str' = 'world') -> \"'Pose'\"",
+      "identity": "(frame_id: 'str' = 'world') -> \"'Pose'\"",
+      "inverse": "(self) -> \"'Pose'\"",
+      "to_transform_matrix": "(self) -> 'np.ndarray'"
+    },
+    "RobotAdapter": {
+      "__init__": "(self, /, *args, **kwargs)",
+      "close_gripper": "(self, object_id: 'str | None' = None) -> 'SkillResult'",
+      "emergency_stop": "(self) -> 'SkillResult'",
+      "execute_trajectory": "(self, trajectory: 'Trajectory') -> 'SkillResult'",
+      "get_end_effector_pose": "(self) -> 'Pose'",
+      "get_joint_positions": "(self) -> 'JointVector'",
+      "get_joint_velocities": "(self) -> 'JointVector'",
+      "get_robot_state": "(self) -> 'RobotState'",
+      "move_to_joints": "(self, q: 'Any', timeout_s: 'float' = 5.0) -> 'SkillResult'",
+      "move_to_pose": "(self, target_pose: 'Pose', timeout_s: 'float' = 5.0) -> 'SkillResult'",
+      "open_gripper": "(self) -> 'SkillResult'"
+    },
+    "RobotModel": {
+      "__init__": "(self, name: 'str', dof: 'int', joint_names: 'tuple[str, ...]', joint_lower: 'np.ndarray', joint_upper: 'np.ndarray', link_lengths: 'np.ndarray', home_configuration: 'np.ndarray', max_velocity: 'Optional[np.ndarray]' = None, kinematics_type: 'str' = 'planar_revolute', capabilities: 'Optional[RobotCapabilities]' = None, valid: 'bool' = True, joints: 'tuple[JointModel, ...]' = (), base_frame: 'str' = 'base', end_effector_frame: 'str' = 'ee', end_effector_offset: 'np.ndarray' = <factory>) -> None",
+      "clip_to_limits": "(self, q: 'Any') -> 'np.ndarray'",
+      "create_planar_arm": "(name: 'str' = 'mock_planar_arm', link_lengths: 'Any' = (0.3, 0.25, 0.15), joint_lower: 'Any' = None, joint_upper: 'Any' = None) -> \"'RobotModel'\"",
+      "create_serial_chain": "(name: 'str', joints: 'Any', *, base_frame: 'str' = 'base', end_effector_frame: 'str' = 'ee', end_effector_offset: 'Any' = None, capabilities: 'RobotCapabilities | None' = None) -> \"'RobotModel'\"",
+      "effective_joint_limits": "(self, lower=None, upper=None) -> 'tuple[np.ndarray, np.ndarray]'",
+      "velocity_limits": "(self, requested=None, requested_mask=None) -> 'tuple[np.ndarray, np.ndarray]'",
+      "within_limits": "(self, q: 'Any') -> 'bool'"
+    }
+  },
+  "tools": {
+    "close_context": {
+      "properties": {
+        "context_id": {
+          "title": "Context Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context_id"
+      ],
+      "title": "close_contextArguments",
+      "type": "object"
+    },
+    "create_context": {
+      "properties": {},
+      "title": "create_contextArguments",
+      "type": "object"
+    },
+    "execute_skill": {
+      "properties": {
+        "context_id": {
+          "title": "Context Id",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": true,
+          "title": "Inputs",
+          "type": "object"
+        },
+        "skill_id": {
+          "title": "Skill Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill_id",
+        "inputs",
+        "context_id"
+      ],
+      "title": "execute_skillArguments",
+      "type": "object"
+    },
+    "get_execution_trace": {
+      "properties": {
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id"
+      ],
+      "title": "get_execution_traceArguments",
+      "type": "object"
+    },
+    "get_robot_state": {
+      "properties": {
+        "context_id": {
+          "title": "Context Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context_id"
+      ],
+      "title": "get_robot_stateArguments",
+      "type": "object"
+    },
+    "get_skill_metadata": {
+      "properties": {
+        "mode": {
+          "default": "full",
+          "title": "Mode",
+          "type": "string"
+        },
+        "skill_id": {
+          "title": "Skill Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill_id"
+      ],
+      "title": "get_skill_metadataArguments",
+      "type": "object"
+    },
+    "get_world_state": {
+      "properties": {
+        "context_id": {
+          "title": "Context Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context_id"
+      ],
+      "title": "get_world_stateArguments",
+      "type": "object"
+    },
+    "list_skills": {
+      "properties": {
+        "domain": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Domain"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level"
+        }
+      },
+      "title": "list_skillsArguments",
+      "type": "object"
+    },
+    "search_skills": {
+      "properties": {
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
+        "domain": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Domain"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "top_k": {
+          "default": 10,
+          "title": "Top K",
+          "type": "integer"
+        }
+      },
+      "title": "search_skillsArguments",
+      "type": "object"
+    }
+  }
+}
