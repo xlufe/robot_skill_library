@@ -1,0 +1,4281 @@
+{
+  "schema_version": "astra_1226_ik_fixture_v1",
+  "source": "RLL-agent/runs/astra_1226_170609_with/trace.jsonl",
+  "skill_id": "common.kinematics.inverse_kinematics_3d",
+  "task_fingerprint": "a84a8123bff02946",
+  "task_seed": 42,
+  "solver_random_seed": 7,
+  "total_trace_lines": 326,
+  "total_mcp_calls": 50,
+  "total_ik_calls": 28,
+  "historical_converged": 26,
+  "historical_timeout": 2,
+  "unique_model_count": 5,
+  "audit": {
+    "truncated_count": 0,
+    "redacted_count": 0,
+    "unreplayable_count": 0
+  },
+  "robot_models": {
+    "2e236f57f1a9": {
+      "name": "g1_right_arm_with_body",
+      "dof": 9,
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "kinematics_type": "serial_chain",
+      "joints": [
+        {
+          "name": "idx01_body_joint1",
+          "joint_type": "prismatic",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0.6485
+          ],
+          "origin_quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "lower": 0.0,
+          "upper": 0.55,
+          "home": 0.16996,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx02_body_joint2",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0.131,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": 0.0,
+          "upper": 1.5708,
+          "home": 0.542735,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx61_arm_r_joint1",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.305,
+            -0.213
+          ],
+          "origin_quaternion": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "lower": -3.14,
+          "upper": 3.14,
+          "home": 1.073546,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx62_arm_r_joint2",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ],
+          "lower": -1.48,
+          "upper": 2.09,
+          "home": -0.261072,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx63_arm_r_joint3",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.305,
+            0
+          ],
+          "origin_quaternion": [
+            0.5,
+            -0.5,
+            0.5,
+            0.5
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": -0.279974,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx64_arm_r_joint4",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            0,
+            -0.7071067811865476,
+            0.7071067811865476,
+            0
+          ],
+          "lower": -1.48,
+          "upper": 1.48,
+          "home": 1.28401,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx65_arm_r_joint5",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.1975,
+            0
+          ],
+          "origin_quaternion": [
+            0,
+            -0.7071067811865476,
+            0.7071067811865476,
+            0
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": -0.729981,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx66_arm_r_joint6",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": -1.74,
+          "upper": 1.74,
+          "home": -1.494995,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx67_arm_r_joint7",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.1805,
+            0
+          ],
+          "origin_quaternion": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": 0.188001,
+          "max_velocity": 5.0
+        }
+      ],
+      "end_effector_offset": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.073
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "ea33b58c3baf": {
+      "name": "g1_right_arm_with_body",
+      "dof": 9,
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "kinematics_type": "serial_chain",
+      "joints": [
+        {
+          "name": "idx01_body_joint1",
+          "joint_type": "prismatic",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0.6485
+          ],
+          "origin_quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "lower": 0.0,
+          "upper": 0.55,
+          "home": 0.169961,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx02_body_joint2",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0.131,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": 0.0,
+          "upper": 1.5708,
+          "home": 0.542735,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx61_arm_r_joint1",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.305,
+            -0.213
+          ],
+          "origin_quaternion": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "lower": -3.14,
+          "upper": 3.14,
+          "home": 1.073546,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx62_arm_r_joint2",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ],
+          "lower": -1.48,
+          "upper": 2.09,
+          "home": -0.261073,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx63_arm_r_joint3",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.305,
+            0
+          ],
+          "origin_quaternion": [
+            0.5,
+            -0.5,
+            0.5,
+            0.5
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": -0.279974,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx64_arm_r_joint4",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            0,
+            -0.7071067811865476,
+            0.7071067811865476,
+            0
+          ],
+          "lower": -1.48,
+          "upper": 1.48,
+          "home": 1.284011,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx65_arm_r_joint5",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.1975,
+            0
+          ],
+          "origin_quaternion": [
+            0,
+            -0.7071067811865476,
+            0.7071067811865476,
+            0
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": -0.729981,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx66_arm_r_joint6",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": -1.74,
+          "upper": 1.74,
+          "home": -1.494995,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx67_arm_r_joint7",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.1805,
+            0
+          ],
+          "origin_quaternion": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": 0.188002,
+          "max_velocity": 5.0
+        }
+      ],
+      "end_effector_offset": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.073
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "447b30be3439": {
+      "name": "g1_right_arm_with_body",
+      "dof": 9,
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "kinematics_type": "serial_chain",
+      "joints": [
+        {
+          "name": "idx01_body_joint1",
+          "joint_type": "prismatic",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0.6485
+          ],
+          "origin_quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "lower": 0.0,
+          "upper": 0.55,
+          "home": 0.288157,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx02_body_joint2",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0.131,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": 0.0,
+          "upper": 1.5708,
+          "home": 1.373433,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx61_arm_r_joint1",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.305,
+            -0.213
+          ],
+          "origin_quaternion": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "lower": -3.14,
+          "upper": 3.14,
+          "home": -0.358033,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx62_arm_r_joint2",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ],
+          "lower": -1.48,
+          "upper": 2.09,
+          "home": 0.644691,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx63_arm_r_joint3",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.305,
+            0
+          ],
+          "origin_quaternion": [
+            0.5,
+            -0.5,
+            0.5,
+            0.5
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": 0.64418,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx64_arm_r_joint4",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            0,
+            -0.7071067811865476,
+            0.7071067811865476,
+            0
+          ],
+          "lower": -1.48,
+          "upper": 1.48,
+          "home": 0.175292,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx65_arm_r_joint5",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.1975,
+            0
+          ],
+          "origin_quaternion": [
+            0,
+            -0.7071067811865476,
+            0.7071067811865476,
+            0
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": -0.530456,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx66_arm_r_joint6",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": -1.74,
+          "upper": 1.74,
+          "home": -1.322469,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx67_arm_r_joint7",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.1805,
+            0
+          ],
+          "origin_quaternion": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": -0.843052,
+          "max_velocity": 5.0
+        }
+      ],
+      "end_effector_offset": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.073
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "c97462cfe549": {
+      "name": "g1_right_arm_with_body",
+      "dof": 9,
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "kinematics_type": "serial_chain",
+      "joints": [
+        {
+          "name": "idx01_body_joint1",
+          "joint_type": "prismatic",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0.6485
+          ],
+          "origin_quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "lower": 0.0,
+          "upper": 0.55,
+          "home": 0.288157,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx02_body_joint2",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0.131,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": 0.0,
+          "upper": 1.5708,
+          "home": 1.236952,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx61_arm_r_joint1",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.305,
+            -0.213
+          ],
+          "origin_quaternion": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "lower": -3.14,
+          "upper": 3.14,
+          "home": -0.298272,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx62_arm_r_joint2",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ],
+          "lower": -1.48,
+          "upper": 2.09,
+          "home": 0.656787,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx63_arm_r_joint3",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.305,
+            0
+          ],
+          "origin_quaternion": [
+            0.5,
+            -0.5,
+            0.5,
+            0.5
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": 0.571022,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx64_arm_r_joint4",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            0,
+            -0.7071067811865476,
+            0.7071067811865476,
+            0
+          ],
+          "lower": -1.48,
+          "upper": 1.48,
+          "home": 0.147656,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx65_arm_r_joint5",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.1975,
+            0
+          ],
+          "origin_quaternion": [
+            0,
+            -0.7071067811865476,
+            0.7071067811865476,
+            0
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": -0.601581,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx66_arm_r_joint6",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": -1.74,
+          "upper": 1.74,
+          "home": -1.470686,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx67_arm_r_joint7",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.1805,
+            0
+          ],
+          "origin_quaternion": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": -0.830562,
+          "max_velocity": 5.0
+        }
+      ],
+      "end_effector_offset": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.073
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "dbcc77340190": {
+      "name": "g1_right_arm_with_body",
+      "dof": 9,
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "kinematics_type": "serial_chain",
+      "joints": [
+        {
+          "name": "idx01_body_joint1",
+          "joint_type": "prismatic",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0.6485
+          ],
+          "origin_quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "lower": 0.0,
+          "upper": 0.55,
+          "home": 0.288157,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx02_body_joint2",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0.131,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": 0.0,
+          "upper": 1.5708,
+          "home": 0.861526,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx61_arm_r_joint1",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.305,
+            -0.213
+          ],
+          "origin_quaternion": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "lower": -3.14,
+          "upper": 3.14,
+          "home": -0.782061,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx62_arm_r_joint2",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ],
+          "lower": -1.48,
+          "upper": 2.09,
+          "home": 0.817951,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx63_arm_r_joint3",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.305,
+            0
+          ],
+          "origin_quaternion": [
+            0.5,
+            -0.5,
+            0.5,
+            0.5
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": 0.558519,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx64_arm_r_joint4",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            0,
+            -0.7071067811865476,
+            0.7071067811865476,
+            0
+          ],
+          "lower": -1.48,
+          "upper": 1.48,
+          "home": 0.526486,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx65_arm_r_joint5",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.1975,
+            0
+          ],
+          "origin_quaternion": [
+            0,
+            -0.7071067811865476,
+            0.7071067811865476,
+            0
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": -0.589214,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx66_arm_r_joint6",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            0,
+            0
+          ],
+          "origin_quaternion": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": -1.74,
+          "upper": 1.74,
+          "home": -1.065378,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx67_arm_r_joint7",
+          "joint_type": "revolute",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "origin_position": [
+            0,
+            -0.1805,
+            0
+          ],
+          "origin_quaternion": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": -0.470786,
+          "max_velocity": 5.0
+        }
+      ],
+      "end_effector_offset": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.073
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "calls": [
+    {
+      "seq": 59,
+      "timestamp_ms": null,
+      "model_id": "2e236f57f1a9",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.665
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.16996,
+          0.542735,
+          1.073546,
+          -0.261072,
+          -0.279974,
+          1.28401,
+          -0.729981,
+          -1.494995,
+          0.188001
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 8009.33,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 10,
+        "position_error_m": 6.68522866634872e-05,
+        "orientation_error_rad": 5.900766713444437e-05,
+        "best_attempt_position_error_m": 6.68522866634872e-05,
+        "best_attempt_orientation_error_rad": 5.900766713444437e-05,
+        "candidate_count": 11,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": true,
+        "final_damping": 0.050805263425290854,
+        "seed_status_counts": {
+          "SEED_MAX_ITERATIONS": 8,
+          "SEED_CONVERGED": 11,
+          "SEED_DEADLINE_INTERRUPTED": 1
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 8.0012,
+        "failure_reason": null,
+        "stage_used": "default",
+        "response_chars": 9049
+      }
+    },
+    {
+      "seq": 60,
+      "timestamp_ms": null,
+      "model_id": "2e236f57f1a9",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.665
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188001
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 8009.31,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 10,
+        "position_error_m": 6.68522866634872e-05,
+        "orientation_error_rad": 5.900766713444437e-05,
+        "best_attempt_position_error_m": 6.68522866634872e-05,
+        "best_attempt_orientation_error_rad": 5.900766713444437e-05,
+        "candidate_count": 13,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": true,
+        "final_damping": 0.050805263425290854,
+        "seed_status_counts": {
+          "SEED_MAX_ITERATIONS": 8,
+          "SEED_CONVERGED": 13,
+          "SEED_DEADLINE_INTERRUPTED": 1
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 8.0018,
+        "failure_reason": null,
+        "stage_used": "default",
+        "response_chars": 9064
+      }
+    },
+    {
+      "seq": 62,
+      "timestamp_ms": null,
+      "model_id": "2e236f57f1a9",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.665
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188002
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx01_body_joint1": 0.16996
+        },
+        "reference_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188002
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 5149.16,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 11,
+        "position_error_m": 0.0004549638277108506,
+        "orientation_error_rad": 0.0004942789871941707,
+        "best_attempt_position_error_m": 0.00010289670130766098,
+        "best_attempt_orientation_error_rad": 7.350568443181283e-05,
+        "candidate_count": 17,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 1e-06,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 17,
+          "SEED_MAX_ITERATIONS": 5
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 5.1396,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 8680
+      }
+    },
+    {
+      "seq": 64,
+      "timestamp_ms": null,
+      "model_id": "2e236f57f1a9",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.665
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188002
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx02_body_joint2": 0.542735
+        },
+        "reference_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188002
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 8005.98,
+        "mcp_success": true,
+        "status": "TIMEOUT",
+        "converged": false,
+        "iterations": 300,
+        "position_error_m": null,
+        "orientation_error_rad": null,
+        "best_attempt_position_error_m": 0.013051797884277967,
+        "best_attempt_orientation_error_rad": 0.3123514848588939,
+        "candidate_count": 0,
+        "returned_alternatives_count": 0,
+        "budget_exhausted": true,
+        "final_damping": 1000.0,
+        "seed_status_counts": {
+          "SEED_MAX_ITERATIONS": 8,
+          "SEED_DEADLINE_INTERRUPTED": 1
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 8.0009,
+        "failure_reason": "budget_exhausted",
+        "stage_used": "constrained",
+        "response_chars": 5281
+      }
+    },
+    {
+      "seq": 72,
+      "timestamp_ms": null,
+      "model_id": "ea33b58c3baf",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.665
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188002
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 8008.21,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 10,
+        "position_error_m": 6.68522866634872e-05,
+        "orientation_error_rad": 5.900766713444437e-05,
+        "best_attempt_position_error_m": 6.68522866634872e-05,
+        "best_attempt_orientation_error_rad": 5.900766713444437e-05,
+        "candidate_count": 11,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": true,
+        "final_damping": 0.050805263425290854,
+        "seed_status_counts": {
+          "SEED_MAX_ITERATIONS": 8,
+          "SEED_CONVERGED": 11,
+          "SEED_DEADLINE_INTERRUPTED": 1
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 8.0018,
+        "failure_reason": null,
+        "stage_used": "default",
+        "response_chars": 9049
+      }
+    },
+    {
+      "seq": 73,
+      "timestamp_ms": null,
+      "model_id": "ea33b58c3baf",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.665
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188002
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 8006.48,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 10,
+        "position_error_m": 6.68522866634872e-05,
+        "orientation_error_rad": 5.900766713444437e-05,
+        "best_attempt_position_error_m": 6.68522866634872e-05,
+        "best_attempt_orientation_error_rad": 5.900766713444437e-05,
+        "candidate_count": 11,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": true,
+        "final_damping": 0.050805263425290854,
+        "seed_status_counts": {
+          "SEED_MAX_ITERATIONS": 8,
+          "SEED_CONVERGED": 11,
+          "SEED_DEADLINE_INTERRUPTED": 1
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 8.001,
+        "failure_reason": null,
+        "stage_used": "default",
+        "response_chars": 9047
+      }
+    },
+    {
+      "seq": 75,
+      "timestamp_ms": null,
+      "model_id": "ea33b58c3baf",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.665
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188002
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx01_body_joint1": 0.169961
+        },
+        "reference_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188002
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 5282.97,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 11,
+        "position_error_m": 0.0004569354705560641,
+        "orientation_error_rad": 0.000496515929993546,
+        "best_attempt_position_error_m": 0.00010289776606822128,
+        "best_attempt_orientation_error_rad": 7.350685586844928e-05,
+        "candidate_count": 16,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 1e-06,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 17,
+          "SEED_MAX_ITERATIONS": 5
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 5.2716,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 8669
+      }
+    },
+    {
+      "seq": 77,
+      "timestamp_ms": null,
+      "model_id": "ea33b58c3baf",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.665
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188002
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx02_body_joint2": 0.542735
+        },
+        "reference_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188002
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 8006.39,
+        "mcp_success": true,
+        "status": "TIMEOUT",
+        "converged": false,
+        "iterations": 300,
+        "position_error_m": null,
+        "orientation_error_rad": null,
+        "best_attempt_position_error_m": 0.013051797884277967,
+        "best_attempt_orientation_error_rad": 0.3123514848588939,
+        "candidate_count": 0,
+        "returned_alternatives_count": 0,
+        "budget_exhausted": true,
+        "final_damping": 1000.0,
+        "seed_status_counts": {
+          "SEED_MAX_ITERATIONS": 8,
+          "SEED_DEADLINE_INTERRUPTED": 1
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 8.0011,
+        "failure_reason": "budget_exhausted",
+        "stage_used": "constrained",
+        "response_chars": 5281
+      }
+    },
+    {
+      "seq": 97,
+      "timestamp_ms": null,
+      "model_id": "447b30be3439",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.665
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          1.373433,
+          -0.358033,
+          0.644691,
+          0.64418,
+          0.175292,
+          -0.530456,
+          -1.322469,
+          -0.843052
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 5795.89,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 3,
+        "position_error_m": 3.517131209210907e-05,
+        "orientation_error_rad": 7.887668471333342e-05,
+        "best_attempt_position_error_m": 3.517131209210907e-05,
+        "best_attempt_orientation_error_rad": 7.887668471333342e-05,
+        "candidate_count": 15,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.0001111111111111111,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 16,
+          "SEED_MAX_ITERATIONS": 6
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 5.7888,
+        "failure_reason": null,
+        "stage_used": "default",
+        "response_chars": 8922
+      }
+    },
+    {
+      "seq": 98,
+      "timestamp_ms": null,
+      "model_id": "447b30be3439",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.665
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          1.373433,
+          -0.358033,
+          0.644691,
+          0.64418,
+          0.175292,
+          -0.530456,
+          -1.322469,
+          -0.843052
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 5.36,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 3,
+        "position_error_m": 3.517131209210907e-05,
+        "orientation_error_rad": 7.887668471333342e-05,
+        "best_attempt_position_error_m": 3.517131209210907e-05,
+        "best_attempt_orientation_error_rad": 7.887668471333342e-05,
+        "candidate_count": 15,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.0001111111111111111,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 16,
+          "SEED_MAX_ITERATIONS": 6
+        },
+        "cache_hit": true,
+        "solver_elapsed_s": 5.7888,
+        "failure_reason": null,
+        "stage_used": "default",
+        "response_chars": 8923
+      }
+    },
+    {
+      "seq": 100,
+      "timestamp_ms": null,
+      "model_id": "447b30be3439",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.665
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          1.373433,
+          -0.358033,
+          0.644691,
+          0.64418,
+          0.175292,
+          -0.530456,
+          -1.322469,
+          -0.843052
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx01_body_joint1": 0.288157
+        },
+        "reference_q": [
+          0.288157,
+          1.373433,
+          -0.358033,
+          0.644691,
+          0.64418,
+          0.175292,
+          -0.530456,
+          -1.322469,
+          -0.843052
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 2234.12,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 3,
+        "position_error_m": 3.358199039199813e-05,
+        "orientation_error_rad": 9.848721334978988e-05,
+        "best_attempt_position_error_m": 3.358199039199813e-05,
+        "best_attempt_orientation_error_rad": 9.848721334978988e-05,
+        "candidate_count": 18,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.0001111111111111111,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 19,
+          "SEED_MAX_ITERATIONS": 3
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 2.2225,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 8595
+      }
+    },
+    {
+      "seq": 102,
+      "timestamp_ms": null,
+      "model_id": "447b30be3439",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.665
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          1.373433,
+          -0.358033,
+          0.644691,
+          0.64418,
+          0.175292,
+          -0.530456,
+          -1.322469,
+          -0.843052
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx02_body_joint2": 1.373433
+        },
+        "reference_q": [
+          0.288157,
+          1.373433,
+          -0.358033,
+          0.644691,
+          0.64418,
+          0.175292,
+          -0.530456,
+          -1.322469,
+          -0.843052
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 4113.41,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 3,
+        "position_error_m": 6.775979127509928e-05,
+        "orientation_error_rad": 0.0002385668410830985,
+        "best_attempt_position_error_m": 2.6581552100229227e-05,
+        "best_attempt_orientation_error_rad": 0.00013481593287139335,
+        "candidate_count": 15,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.0001111111111111111,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 16,
+          "SEED_MAX_ITERATIONS": 6
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 4.105,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 8660
+      }
+    },
+    {
+      "seq": 116,
+      "timestamp_ms": null,
+      "model_id": "447b30be3439",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.77
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          1.373433,
+          -0.358033,
+          0.644691,
+          0.64418,
+          0.175292,
+          -0.530456,
+          -1.322469,
+          -0.843052
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 6472.21,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 6,
+        "position_error_m": 8.071530712888588e-05,
+        "orientation_error_rad": 3.418505893948272e-05,
+        "best_attempt_position_error_m": 8.071530712888588e-05,
+        "best_attempt_orientation_error_rad": 3.418505893948272e-05,
+        "candidate_count": 14,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 4.115226337448559e-06,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 15,
+          "SEED_MAX_ITERATIONS": 7
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 6.465,
+        "failure_reason": null,
+        "stage_used": "default",
+        "response_chars": 8958
+      }
+    },
+    {
+      "seq": 117,
+      "timestamp_ms": null,
+      "model_id": "447b30be3439",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.77
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          1.373433,
+          -0.358033,
+          0.644691,
+          0.64418,
+          0.175292,
+          -0.530456,
+          -1.322469,
+          -0.843052
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 5.77,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 6,
+        "position_error_m": 8.071530712888588e-05,
+        "orientation_error_rad": 3.418505893948272e-05,
+        "best_attempt_position_error_m": 8.071530712888588e-05,
+        "best_attempt_orientation_error_rad": 3.418505893948272e-05,
+        "candidate_count": 14,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 4.115226337448559e-06,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 15,
+          "SEED_MAX_ITERATIONS": 7
+        },
+        "cache_hit": true,
+        "solver_elapsed_s": 6.465,
+        "failure_reason": null,
+        "stage_used": "default",
+        "response_chars": 8957
+      }
+    },
+    {
+      "seq": 119,
+      "timestamp_ms": null,
+      "model_id": "447b30be3439",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.77
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          1.373433,
+          -0.358033,
+          0.644691,
+          0.64418,
+          0.175292,
+          -0.530456,
+          -1.322469,
+          -0.843052
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx01_body_joint1": 0.288157
+        },
+        "reference_q": [
+          0.288157,
+          1.373433,
+          -0.358033,
+          0.644691,
+          0.64418,
+          0.175292,
+          -0.530456,
+          -1.322469,
+          -0.843052
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 4946.1,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 2,
+        "position_error_m": 0.0006929420329697153,
+        "orientation_error_rad": 0.000963083812748843,
+        "best_attempt_position_error_m": 8.303727047217967e-05,
+        "best_attempt_orientation_error_rad": 6.32295568888666e-05,
+        "candidate_count": 16,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.0003333333333333333,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 17,
+          "SEED_MAX_ITERATIONS": 5
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 4.9372,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 8613
+      }
+    },
+    {
+      "seq": 121,
+      "timestamp_ms": null,
+      "model_id": "447b30be3439",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.77
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          1.373433,
+          -0.358033,
+          0.644691,
+          0.64418,
+          0.175292,
+          -0.530456,
+          -1.322469,
+          -0.843052
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx02_body_joint2": 1.373433
+        },
+        "reference_q": [
+          0.288157,
+          1.373433,
+          -0.358033,
+          0.644691,
+          0.64418,
+          0.175292,
+          -0.530456,
+          -1.322469,
+          -0.843052
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 5753.12,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 1,
+        "position_error_m": 8.082564872474332e-06,
+        "orientation_error_rad": 7.1303307104252935e-06,
+        "best_attempt_position_error_m": 8.082564872474332e-06,
+        "best_attempt_orientation_error_rad": 7.1303307104252935e-06,
+        "candidate_count": 14,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.001,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 15,
+          "SEED_MAX_ITERATIONS": 7
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 5.7448,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 8640
+      }
+    },
+    {
+      "seq": 140,
+      "timestamp_ms": null,
+      "model_id": "c97462cfe549",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.77
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          1.236952,
+          -0.298272,
+          0.656787,
+          0.571022,
+          0.147656,
+          -0.601581,
+          -1.470686,
+          -0.830562
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 6799.96,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 3,
+        "position_error_m": 8.323764827651427e-05,
+        "orientation_error_rad": 0.00014973856023881523,
+        "best_attempt_position_error_m": 8.323764827651427e-05,
+        "best_attempt_orientation_error_rad": 0.00014973856023881523,
+        "candidate_count": 14,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.0001111111111111111,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 15,
+          "SEED_MAX_ITERATIONS": 7
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 6.789,
+        "failure_reason": null,
+        "stage_used": "default",
+        "response_chars": 8911
+      }
+    },
+    {
+      "seq": 141,
+      "timestamp_ms": null,
+      "model_id": "c97462cfe549",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.77
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          1.236952,
+          -0.298272,
+          0.656787,
+          0.571022,
+          0.147656,
+          -0.601581,
+          -1.470686,
+          -0.830562
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 6.37,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 3,
+        "position_error_m": 8.323764827651427e-05,
+        "orientation_error_rad": 0.00014973856023881523,
+        "best_attempt_position_error_m": 8.323764827651427e-05,
+        "best_attempt_orientation_error_rad": 0.00014973856023881523,
+        "candidate_count": 14,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.0001111111111111111,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 15,
+          "SEED_MAX_ITERATIONS": 7
+        },
+        "cache_hit": true,
+        "solver_elapsed_s": 6.789,
+        "failure_reason": null,
+        "stage_used": "default",
+        "response_chars": 8912
+      }
+    },
+    {
+      "seq": 143,
+      "timestamp_ms": null,
+      "model_id": "c97462cfe549",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.77
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          1.236952,
+          -0.298272,
+          0.656787,
+          0.571022,
+          0.147656,
+          -0.601581,
+          -1.470686,
+          -0.830562
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx01_body_joint1": 0.288157
+        },
+        "reference_q": [
+          0.288157,
+          1.236952,
+          -0.298272,
+          0.656787,
+          0.571022,
+          0.147656,
+          -0.601581,
+          -1.470686,
+          -0.830562
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 5536.99,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 3,
+        "position_error_m": 3.671872042222734e-05,
+        "orientation_error_rad": 0.00015143174135923734,
+        "best_attempt_position_error_m": 1.0066084913547088e-05,
+        "best_attempt_orientation_error_rad": 1.52182728804007e-05,
+        "candidate_count": 15,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.0001111111111111111,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 16,
+          "SEED_MAX_ITERATIONS": 6
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 5.5282,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 8548
+      }
+    },
+    {
+      "seq": 145,
+      "timestamp_ms": null,
+      "model_id": "c97462cfe549",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.77
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          1.236952,
+          -0.298272,
+          0.656787,
+          0.571022,
+          0.147656,
+          -0.601581,
+          -1.470686,
+          -0.830562
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx02_body_joint2": 1.236952
+        },
+        "reference_q": [
+          0.288157,
+          1.236952,
+          -0.298272,
+          0.656787,
+          0.571022,
+          0.147656,
+          -0.601581,
+          -1.470686,
+          -0.830562
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 4128.04,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 3,
+        "position_error_m": 0.00013830427037989863,
+        "orientation_error_rad": 0.00038221110507616476,
+        "best_attempt_position_error_m": 4.2989345613958525e-05,
+        "best_attempt_orientation_error_rad": 5.853776962506305e-05,
+        "candidate_count": 15,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.0001111111111111111,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 16,
+          "SEED_MAX_ITERATIONS": 6
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 4.1198,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 8641
+      }
+    },
+    {
+      "seq": 172,
+      "timestamp_ms": null,
+      "model_id": "dbcc77340190",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.705
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx02_body_joint2": 0.861526,
+          "idx61_arm_r_joint1": -0.782061,
+          "idx62_arm_r_joint2": 0.817951,
+          "idx63_arm_r_joint3": 0.558519,
+          "idx64_arm_r_joint4": 0.526486,
+          "idx65_arm_r_joint5": -0.589214,
+          "idx66_arm_r_joint6": -1.065378,
+          "idx67_arm_r_joint7": -0.470786
+        },
+        "reference_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 48.05,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 1,
+        "position_error_m": 3.584605786179835e-05,
+        "orientation_error_rad": 0.00015151519276876603,
+        "best_attempt_position_error_m": 3.584605786179835e-05,
+        "best_attempt_orientation_error_rad": 0.00015151519276876603,
+        "candidate_count": 1,
+        "returned_alternatives_count": 0,
+        "budget_exhausted": false,
+        "final_damping": 0.001,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 22
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 0.0415,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 5912
+      }
+    },
+    {
+      "seq": 173,
+      "timestamp_ms": null,
+      "model_id": "dbcc77340190",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.705
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 5454.32,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 1,
+        "position_error_m": 9.116107404182279e-05,
+        "orientation_error_rad": 8.746766187270425e-05,
+        "best_attempt_position_error_m": 9.116107404182279e-05,
+        "best_attempt_orientation_error_rad": 8.746766187270425e-05,
+        "candidate_count": 14,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.001,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 15,
+          "SEED_MAX_ITERATIONS": 7
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 5.4487,
+        "failure_reason": null,
+        "stage_used": "default",
+        "response_chars": 8864
+      }
+    },
+    {
+      "seq": 175,
+      "timestamp_ms": null,
+      "model_id": "dbcc77340190",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.705
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx02_body_joint2": 0.861526
+        },
+        "reference_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 8010.61,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 1,
+        "position_error_m": 5.9583263980439886e-06,
+        "orientation_error_rad": 1.820535348107487e-06,
+        "best_attempt_position_error_m": 5.9583263980439886e-06,
+        "best_attempt_orientation_error_rad": 1.820535348107487e-06,
+        "candidate_count": 13,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": true,
+        "final_damping": 0.001,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 14,
+          "SEED_MAX_ITERATIONS": 7,
+          "SEED_DEADLINE_INTERRUPTED": 1
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 8.0011,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 8641
+      }
+    },
+    {
+      "seq": 177,
+      "timestamp_ms": null,
+      "model_id": "dbcc77340190",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.705
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx01_body_joint1": 0.288157
+        },
+        "reference_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 2189.1,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 2,
+        "position_error_m": 2.5469222093451238e-05,
+        "orientation_error_rad": 2.2484727678414856e-05,
+        "best_attempt_position_error_m": 2.5469222093451238e-05,
+        "best_attempt_orientation_error_rad": 2.2484727678414856e-05,
+        "candidate_count": 18,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.0003333333333333333,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 19,
+          "SEED_MAX_ITERATIONS": 3
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 2.1789,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 8612
+      }
+    },
+    {
+      "seq": 209,
+      "timestamp_ms": null,
+      "model_id": "dbcc77340190",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.71
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx02_body_joint2": 0.861526,
+          "idx61_arm_r_joint1": -0.782061,
+          "idx62_arm_r_joint2": 0.817951,
+          "idx63_arm_r_joint3": 0.558519,
+          "idx64_arm_r_joint4": 0.526486,
+          "idx65_arm_r_joint5": -0.589214,
+          "idx66_arm_r_joint6": -1.065378,
+          "idx67_arm_r_joint7": -0.470786
+        },
+        "reference_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 49.07,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 1,
+        "position_error_m": 3.584605786179835e-05,
+        "orientation_error_rad": 0.00015151519276876603,
+        "best_attempt_position_error_m": 3.584605786179835e-05,
+        "best_attempt_orientation_error_rad": 0.00015151519276876603,
+        "candidate_count": 2,
+        "returned_alternatives_count": 1,
+        "budget_exhausted": false,
+        "final_damping": 0.001,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 22
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 0.0428,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 6152
+      }
+    },
+    {
+      "seq": 210,
+      "timestamp_ms": null,
+      "model_id": "dbcc77340190",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.71
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 5140.66,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 1,
+        "position_error_m": 7.773765739490562e-05,
+        "orientation_error_rad": 7.43835794053042e-05,
+        "best_attempt_position_error_m": 7.773765739490562e-05,
+        "best_attempt_orientation_error_rad": 7.43835794053042e-05,
+        "candidate_count": 14,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.001,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 15,
+          "SEED_MAX_ITERATIONS": 7
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 5.1343,
+        "failure_reason": null,
+        "stage_used": "default",
+        "response_chars": 8873
+      }
+    },
+    {
+      "seq": 212,
+      "timestamp_ms": null,
+      "model_id": "dbcc77340190",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.71
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx02_body_joint2": 0.861526
+        },
+        "reference_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 8009.81,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 1,
+        "position_error_m": 5.059910984691145e-06,
+        "orientation_error_rad": 1.6114921810354835e-06,
+        "best_attempt_position_error_m": 5.059910984691145e-06,
+        "best_attempt_orientation_error_rad": 1.6114921810354835e-06,
+        "candidate_count": 13,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": true,
+        "final_damping": 0.001,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 14,
+          "SEED_MAX_ITERATIONS": 6,
+          "SEED_DEADLINE_INTERRUPTED": 1
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 8.0011,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 8637
+      }
+    },
+    {
+      "seq": 214,
+      "timestamp_ms": null,
+      "model_id": "dbcc77340190",
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "joint_units": [
+        "m",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad",
+        "rad"
+      ],
+      "pose_convention": {
+        "frame_id": "base",
+        "position_unit": "m",
+        "orientation_convention": "xyzw_unit_quaternion"
+      },
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.4999,
+            0.71
+          ],
+          "orientation": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "frame_id": "base"
+        },
+        "mode": "full_pose",
+        "seed_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ],
+        "include_alternatives": true,
+        "max_solutions": 10,
+        "large_rotation_correction": true,
+        "random_starts": 20,
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "timeout_s": 8.0,
+        "fixed_joints": {
+          "idx01_body_joint1": 0.288157
+        },
+        "reference_q": [
+          0.288157,
+          0.861526,
+          -0.782061,
+          0.817951,
+          0.558519,
+          0.526486,
+          -0.589214,
+          -1.065378,
+          -0.470786
+        ]
+      },
+      "input_completeness": {
+        "truncated": false,
+        "redacted": false,
+        "missing_fields": [],
+        "replayable": true
+      },
+      "expected_summary": {
+        "duration_ms": 4126.2,
+        "mcp_success": true,
+        "status": "CONVERGED",
+        "converged": true,
+        "iterations": 2,
+        "position_error_m": 1.8597786613253197e-05,
+        "orientation_error_rad": 1.656906974353785e-05,
+        "best_attempt_position_error_m": 1.8597786613253197e-05,
+        "best_attempt_orientation_error_rad": 1.656906974353785e-05,
+        "candidate_count": 16,
+        "returned_alternatives_count": 10,
+        "budget_exhausted": false,
+        "final_damping": 0.0003333333333333333,
+        "seed_status_counts": {
+          "SEED_CONVERGED": 17,
+          "SEED_MAX_ITERATIONS": 5
+        },
+        "cache_hit": false,
+        "solver_elapsed_s": 4.116,
+        "failure_reason": null,
+        "stage_used": "constrained",
+        "response_chars": 8575
+      }
+    }
+  ]
+}

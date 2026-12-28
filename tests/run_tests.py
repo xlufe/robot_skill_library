@@ -3,8 +3,9 @@
 运行：python tests/run_tests.py
 报告输出：docs/测试报告.md
 
-测试范围：tests/unit、tests/integration，以及 llm_mcp_experiments 的离线测试
-（评价器 / 环境隔离 / 调用追踪）。优先使用宿主已安装的 PyYAML；只有确认无法
+测试范围：tests/unit、tests/integration、tests/simulation（需可选依赖 mujoco，
+缺失时自动 skip），以及 llm_mcp_experiments 的离线测试（评价器 / 环境隔离 /
+调用追踪）。优先使用宿主已安装的 PyYAML；只有确认无法
 导入 PyYAML 时才注入仓库内置 ``_yaml_shim``。报告中的分类状态与数量全部来自
 本次真实 ``unittest.TestResult``。
 
@@ -106,6 +107,7 @@ STATUS_NO_TESTS = "未发现测试"
 CATEGORY_SPECS: tuple[tuple[str, str], ...] = (
     ("单元测试（tests/unit）", "tests/unit"),
     ("集成测试（tests/integration）", "tests/integration"),
+    ("仿真测试（tests/simulation）", "tests/simulation"),
     ("LLM-MCP 实验系统测试（llm_mcp_experiments）", "llm_mcp_experiments"),
 )
 
@@ -243,7 +245,7 @@ def stats_from_result(name: str, result: unittest.TestResult,
 
 def aggregate_stats(categories: Sequence[CategoryReport],
                     name: str = "合计") -> SuiteStats:
-    """把三个分类统计相加；总数与各分类严格一致。"""
+    """把各分类统计相加；总数与各分类严格一致。"""
     return SuiteStats(
         name=name,
         discovered=sum(c.stats.discovered for c in categories),
@@ -325,15 +327,23 @@ def render_report(categories: Sequence[CategoryReport], *,
     names = {c.name: c for c in categories}
     unit = names.get(CATEGORY_SPECS[0][0])
     integ = names.get(CATEGORY_SPECS[1][0])
-    exp = names.get(CATEGORY_SPECS[2][0])
+    sim = names.get(CATEGORY_SPECS[2][0])
+    exp = names.get(CATEGORY_SPECS[3][0])
     unit_count = unit.stats.executed if unit else 0
     integ_count = integ.stats.executed if integ else 0
+    sim_count = sim.stats.executed if sim else 0
+    if sim is not None and sim.stats.executed > 0:
+        simulation_status = (
+            f"{sim.stats.passed} 通过 / {sim.stats.skipped} 跳过（平面臂简化仿真；"
+            "接触摩擦抓取、垂直升降/堆叠与真实硬件未验证）")
+    else:
+        simulation_status = "0（本次未执行；需可选依赖 mujoco）"
 
     lines = [
         "# 自动化测试报告",
         "",
         f"> 生成时间：{timestamp}",
-        "> 本报告只记录本次实际执行的测试；未执行项（MuJoCo 仿真、真实硬件）明确标注为 0。",
+        "> 本报告只记录本次实际执行的测试；未执行项（如缺少 mujoco 时的仿真测试、真实硬件）明确标注。",
         "> 分类状态、通过/失败/错误/跳过数量全部由本次 `unittest.TestResult` 动态生成。",
         "",
         "## 一、测试分类汇总",
@@ -350,7 +360,7 @@ def render_report(categories: Sequence[CategoryReport], *,
         "功能测试（source=mock），非物理仿真 |",
         "| 数学验证 | - | - | - | - | - | - | - | - | "
         "IK/FK 回代、Jacobian 有限差分、五次多项式约束、SE(3) 组合/逆、验证技能 |",
-        "| 物理仿真验证 | - | - | - | - | - | - | - | - | 0（未开展） |",
+        f"| 物理仿真验证 | - | - | - | - | - | - | - | - | {simulation_status} |",
         "| 真实硬件验证 | - | - | - | - | - | - | - | - | 0（未开展） |",
         "",
         f"**总计：执行 {total.executed} 个测试（发现 {total.discovered}），"
@@ -359,7 +369,7 @@ def render_report(categories: Sequence[CategoryReport], *,
         f"意外成功 {total.unexpected_successes}；总体状态：{total.status}**",
         "",
         "> 通过数不包含失败、错误、跳过、预期失败与意外成功；"
-        "总数等于三个分类统计之和。",
+        "总数等于各分类统计之和。",
         "> 失败/错误/跳过等按 TestCase 去重：同一测试方法内多个 subTest 失败只计一个失败用例。"
         "原始输出中的 unittest 汇总（如 `failures=2`）仍按 subTest 事件计数，"
         "两种口径不同但原始事件完整保留。",
@@ -389,7 +399,16 @@ def render_report(categories: Sequence[CategoryReport], *,
         "- MCP 检索与 Metadata：字段检索/相关性排序/category 筛选/top_k/空结果、"
         "compact 与 full 双模式、execute_skill 结构化错误码",
         "",
+        f"### 仿真测试（tests/simulation，{sim_count} 个）",
+        "",
+        "- MuJoCoAdapter：source=simulation、场景物体与来源、FK 与仿真末端一致性、运动精度与时间戳",
+        "- 抓取与释放：weld 附着、随末端移动、释放后落回桌面、远距离拒绝、急停与 reset",
+        "- 复合任务：Pick-and-Place 多物体/多目标、不可达目标、能力边界拒绝",
+        "- MCP 仿真模式：`--mode simulation` 后端上下文与 controller 技能 provenance",
+        "- 说明：需要可选依赖 `mujoco`，缺失时整组自动 skip；平面臂简化仿真，非接触摩擦抓取",
+        "",
         "### LLM-MCP 实验系统测试（llm_mcp_experiments）",
+        "",
         "",
         "- 评价器：预期拒绝与非预期失败分离、多轮记录合并、A/B 组检查逻辑",
         "- 环境隔离：A/B 组变量白名单、密钥不泄露、SkillClient 配置隔离、超时",
@@ -410,10 +429,11 @@ def render_report(categories: Sequence[CategoryReport], *,
     lines.extend([
         "## 四、验证声明",
         "",
-        "- 本阶段所有执行结果 source 均为 mock，未接入真实视觉识别与真实机器人。",
+        "- 默认示例与集成测试使用 source=mock；`tests/simulation` 使用 `source=simulation`。",
         "- IK 解均通过 FK 回代验证；Jacobian 通过有限差分数值对照验证；"
         "SE(3) 组合/逆通过矩阵乘法与恒等往返对照验证。",
-        "- 仿真验证（MuJoCo）与真实硬件验证尚未开展，待用户提供环境与机器人后进行。",
+        "- MuJoCo 仿真仅为平面臂简化仿真（weld 抓取、连杆关闭碰撞、无垂直升降/相机/力控）；"
+        "接触摩擦抓取、三维堆叠/抬升仿真与真实硬件验证尚未开展。",
         "- 宿主缺少 PyYAML 时测试通过仓库内置 `_yaml_shim` 注入导入，技能库算法未修改。"
         f"本次运行采用的 YAML 来源：{YAML_SOURCE}。",
         "- 分类状态由真实 TestResult 生成；原始输出未经过滤，保留 ImportError、"

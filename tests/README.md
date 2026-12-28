@@ -13,6 +13,17 @@
 完整测试依赖 `pip install -e ".[test]"`（含 `mcp` 与 `openai`）。
 
 须清晰区分已实现、已验证、待实现及研究设想；仿真/Mock 结果不得标记为真实机器人验证。
-仿真测试（MuJoCo）依赖外部环境，待用户提供后单独建立，不保留空占位目录。
+
+## 仿真测试（tests/simulation）
+
+MuJoCo 仿真测试需要可选依赖 `mujoco`；未安装时测试自动 skip：
+
+```powershell
+python -m unittest tests.simulation.test_mujoco_adapter -v
+```
+
+当前为平面臂简化仿真（weld 抓取、无垂直升降/接触摩擦/相机），结果与边界见
+[`docs/MuJoCo仿真验证报告.md`](../docs/MuJoCo仿真验证报告.md)。该分类已纳入
+`tests/run_tests.py` 的分类测试报告（缺少 `mujoco` 时整组自动 skip）。
 
 第一批模型导入、几何计算和真实 MCP stdio 测试在隔离副本运行，命令和数量见[测试报告](../docs/integration_batches/batch1/test_report.md)。

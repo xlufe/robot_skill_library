@@ -1,7 +1,8 @@
-"""Launch with python -m robot_skill_mcp [--config PATH] [--mode offline|mock].
+"""Launch with python -m robot_skill_mcp [--config PATH] [--mode offline|mock|simulation].
 
-Default is offline. ``--mode mock`` must be passed explicitly and injects a
-separate in-memory Mock backend; there is no automatic fallback from offline.
+Default is offline. ``--mode mock`` or ``--mode simulation`` must be passed
+explicitly and injects a separate backend per context; there is no automatic
+fallback from offline.
 """
 import argparse
 from configparser import ConfigParser
@@ -66,7 +67,12 @@ def build_server(service):
         "result.source is a legacy compatibility field only; pure computation may report source=mock. "
         "Never infer that a real robot or mock execution occurred from result.source alone. "
         "In offline mode the default model is an offline computation model, NOT a connected robot; "
-        "robot execution requires an explicitly injected backend in mock mode."
+        "robot execution requires an explicitly injected backend via --mode mock or --mode simulation. "
+        "DIAGNOSTICS & CAPABILITY BOUNDARY RULE: check diagnostics.status_layers to distinguish "
+        "mcp_call_succeeded, numerical_converged, controlled_joints_static_limits, "
+        "whole_body_dynamic_safety (not_evaluated offline), and task_completed (not_evaluated offline). "
+        "If search_skills returns capability_boundary.supported=false (for example safety_stop reset), "
+        "do not loop searching; RobotSkillLibrary has no API to clear RLL Runtime protection."
     ))
     for method in (service.list_skills, service.search_skills, service.get_skill_metadata,
                    service.create_context, service.close_context, service.execute_skill,
@@ -79,21 +85,26 @@ def main():
     parser = argparse.ArgumentParser(description="Robot Skill Library MCP server (stdio)")
     parser.add_argument("--config", type=Path, default=Path(__file__).with_name("server.ini"))
     parser.add_argument(
-        "--mode", choices=("offline", "mock"), default=None,
-        help="offline (default) 或显式注入独立 Mock 后端；不会自动回退")
+        "--mode", choices=("offline", "mock", "simulation"), default=None,
+        help="offline (default)、显式注入独立 Mock 后端或显式 MuJoCo 仿真后端；不会自动回退")
     args = parser.parse_args()
     config = ConfigParser()
     config_ok = bool(config.read(args.config, encoding="utf-8")) and (
         config.get("server", "execution_mode", fallback="") == "offline")
     mode = args.mode or "offline"
-    if not config_ok and mode != "mock":
+    if not config_ok and mode not in ("mock", "simulation"):
         parser.error(
             "A [server] configuration with execution_mode = offline is required "
-            "(or pass --mode mock explicitly)")
+            "(or pass --mode mock / --mode simulation explicitly)")
     if mode == "mock":
         # 显式 opt-in：独立 Mock 后端，结果标记 source=mock / execution_mode=mock。
         from .backends import build_mock_backend
         service = SkillService(execution_mode="mock", backend_factory=build_mock_backend)
+    elif mode == "simulation":
+        # 显式 opt-in：独立 MuJoCo 仿真后端，结果标记 source=simulation。
+        from .backends import build_simulation_backend
+        service = SkillService(
+            execution_mode="simulation", backend_factory=build_simulation_backend)
     else:
         service = SkillService(execution_mode="offline")
     build_server(service).run(transport="stdio")

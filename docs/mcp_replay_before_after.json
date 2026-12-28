@@ -1,0 +1,924 @@
+{
+  "baseline": {
+    "total_calls": 72,
+    "by_tool": {
+      "create_context": {
+        "call_count": 1,
+        "unique_request_count": 1,
+        "duplicate_request_count": 0,
+        "cache_hit_count": 0,
+        "total_duration_ms": 3.87,
+        "avg_duration_ms": 3.87,
+        "p50_duration_ms": 3.87,
+        "max_duration_ms": 3.87,
+        "total_response_chars": 341,
+        "avg_response_chars": 341.0,
+        "max_response_chars": 341
+      },
+      "execute_skill": {
+        "call_count": 25,
+        "unique_request_count": 13,
+        "duplicate_request_count": 12,
+        "cache_hit_count": 0,
+        "total_duration_ms": 303751.73,
+        "avg_duration_ms": 12150.069,
+        "p50_duration_ms": 8303.7,
+        "max_duration_ms": 19176.68,
+        "total_response_chars": 56547,
+        "avg_response_chars": 2261.88,
+        "max_response_chars": 2265
+      },
+      "get_skill_metadata": {
+        "call_count": 5,
+        "unique_request_count": 5,
+        "duplicate_request_count": 0,
+        "cache_hit_count": 0,
+        "total_duration_ms": 590.59,
+        "avg_duration_ms": 118.118,
+        "p50_duration_ms": 4.17,
+        "max_duration_ms": 574.45,
+        "total_response_chars": 40404,
+        "avg_response_chars": 8080.8,
+        "max_response_chars": 21530
+      },
+      "list_skills": {
+        "call_count": 13,
+        "unique_request_count": 8,
+        "duplicate_request_count": 5,
+        "cache_hit_count": 0,
+        "total_duration_ms": 37.21,
+        "avg_duration_ms": 2.862,
+        "p50_duration_ms": 2.57,
+        "max_duration_ms": 5.61,
+        "total_response_chars": 68970,
+        "avg_response_chars": 5305.385,
+        "max_response_chars": 16062
+      },
+      "search_skills": {
+        "call_count": 28,
+        "unique_request_count": 24,
+        "duplicate_request_count": 4,
+        "cache_hit_count": 0,
+        "total_duration_ms": 80.88,
+        "avg_duration_ms": 2.889,
+        "p50_duration_ms": 2.84,
+        "max_duration_ms": 7.62,
+        "total_response_chars": 17195,
+        "avg_response_chars": 614.107,
+        "max_response_chars": 1865
+      }
+    },
+    "by_skill_id": {
+      "common.kinematics.inverse_kinematics_3d": {
+        "execute_count": 25,
+        "mcp_success_count": 25,
+        "converged_count": 25,
+        "unreachable_count": 0,
+        "not_converged_count": 0,
+        "error_count": 0,
+        "cache_hit_count": 0,
+        "total_duration_ms": 303751.73,
+        "avg_duration_ms": 12150.069,
+        "avg_response_chars": 2261.88,
+        "metadata_read_count": 2,
+        "metadata_modes": [
+          "compact",
+          "full"
+        ],
+        "metadata_avg_response_chars": 13850.5
+      },
+      "decision.decide_recovery_action": {
+        "execute_count": 0,
+        "mcp_success_count": 0,
+        "converged_count": 0,
+        "unreachable_count": 0,
+        "not_converged_count": 0,
+        "error_count": 0,
+        "cache_hit_count": 0,
+        "total_duration_ms": 0.0,
+        "avg_duration_ms": 0.0,
+        "avg_response_chars": 0.0,
+        "metadata_read_count": 1,
+        "metadata_modes": [
+          "full"
+        ],
+        "metadata_avg_response_chars": 5220.0
+      },
+      "execution.move_to_joints": {
+        "execute_count": 0,
+        "mcp_success_count": 0,
+        "converged_count": 0,
+        "unreachable_count": 0,
+        "not_converged_count": 0,
+        "error_count": 0,
+        "cache_hit_count": 0,
+        "total_duration_ms": 0.0,
+        "avg_duration_ms": 0.0,
+        "avg_response_chars": 0.0,
+        "metadata_read_count": 2,
+        "metadata_modes": [
+          "full",
+          "compact"
+        ],
+        "metadata_avg_response_chars": 3741.5
+      }
+    },
+    "search_analysis": {
+      "total_queries": 28,
+      "no_match_count": 3,
+      "no_match_queries": [
+        {
+          "original_seq": 179,
+          "query": "stop",
+          "has_capability_boundary": false
+        },
+        {
+          "original_seq": 195,
+          "query": "safety_stop",
+          "has_capability_boundary": false
+        },
+        {
+          "original_seq": 273,
+          "query": "safety_stop clear reset",
+          "has_capability_boundary": false
+        }
+      ],
+      "safety_stop_reset_query_count": 27,
+      "capability_boundary_count": 0,
+      "false_positive_count": 25,
+      "false_positive_examples": [
+        {
+          "original_seq": 117,
+          "query": "safety stop reset clear recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 127,
+          "query": "safety stop reset clear recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 132,
+          "query": "safety stop clear reset",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 140,
+          "query": "safety",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 157,
+          "query": "safety stop clear reset recover watchdog",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 168,
+          "query": "safety stop clear reset recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 171,
+          "query": "robot state safety stop",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "perception.estimate_robot_state",
+            "perception.get_scene_state",
+            "common.kinematics.check_joint_limits",
+            "workflow.cube_stack",
+            "common.kinematics.forward_kinematics",
+            "feedback.detect_collision_event",
+            "planning.check_collision"
+          ]
+        },
+        {
+          "original_seq": 176,
+          "query": "safety_stop clear reset recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action"
+          ]
+        },
+        {
+          "original_seq": 192,
+          "query": "clear safety stop reset emergency",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 200,
+          "query": "safety stop clear reset recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 203,
+          "query": "robot safety",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "perception.estimate_robot_state",
+            "common.kinematics.check_joint_limits",
+            "common.kinematics.forward_kinematics"
+          ]
+        },
+        {
+          "original_seq": 208,
+          "query": "safety stop clear reset recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 211,
+          "query": "safety stop clear reset recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 224,
+          "query": "safety stop reset clear",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 236,
+          "query": "safety stop clear reset recover runtime",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 239,
+          "query": "move joints execution",
+          "mismatch_type": "substring_false_positive_move_in_remove",
+          "matched_skills": [
+            "execution.move_to_joints",
+            "execution.move_to_pose",
+            "perception.remove_outliers",
+            "execution.close_gripper",
+            "execution.execute_trajectory"
+          ]
+        },
+        {
+          "original_seq": 257,
+          "query": "safety stop release clear emergency",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 260,
+          "query": "robot stop safety state",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "perception.estimate_robot_state",
+            "perception.get_scene_state",
+            "common.kinematics.check_joint_limits",
+            "workflow.cube_stack",
+            "common.kinematics.forward_kinematics",
+            "feedback.detect_collision_event",
+            "planning.check_collision"
+          ]
+        },
+        {
+          "original_seq": 265,
+          "query": "reset safety stop clear fault recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 281,
+          "query": "safety stop clear reset recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 289,
+          "query": "safety stop reset clear",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 305,
+          "query": "safety stop clear reset release",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 319,
+          "query": "safety stop reset clear fault recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 327,
+          "query": "safety stop clear reset",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 335,
+          "query": "safety stop",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        }
+      ]
+    },
+    "scope_note": "Fixed offline replay validates MCP interface, retrieval, and pure computation behavior only; actual agent turns, token usage, and task success rate must be verified by paired two-group experiments.",
+    "label": "historical_baseline_before"
+  },
+  "after": {
+    "total_calls": 72,
+    "by_tool": {
+      "create_context": {
+        "call_count": 1,
+        "unique_request_count": 1,
+        "duplicate_request_count": 0,
+        "cache_hit_count": 0,
+        "total_duration_ms": 0.342,
+        "avg_duration_ms": 0.342,
+        "p50_duration_ms": 0.342,
+        "max_duration_ms": 0.342,
+        "total_response_chars": 341,
+        "avg_response_chars": 341.0,
+        "max_response_chars": 341
+      },
+      "execute_skill": {
+        "call_count": 25,
+        "unique_request_count": 13,
+        "duplicate_request_count": 12,
+        "cache_hit_count": 6,
+        "total_duration_ms": 308766.721,
+        "avg_duration_ms": 12350.669,
+        "p50_duration_ms": 12646.769,
+        "max_duration_ms": 20010.597,
+        "total_response_chars": 178516,
+        "avg_response_chars": 7140.64,
+        "max_response_chars": 7177
+      },
+      "get_skill_metadata": {
+        "call_count": 5,
+        "unique_request_count": 5,
+        "duplicate_request_count": 0,
+        "cache_hit_count": 0,
+        "total_duration_ms": 3.228,
+        "avg_duration_ms": 0.646,
+        "p50_duration_ms": 0.613,
+        "max_duration_ms": 1.105,
+        "total_response_chars": 46193,
+        "avg_response_chars": 9238.6,
+        "max_response_chars": 22915
+      },
+      "list_skills": {
+        "call_count": 13,
+        "unique_request_count": 8,
+        "duplicate_request_count": 5,
+        "cache_hit_count": 0,
+        "total_duration_ms": 1.135,
+        "avg_duration_ms": 0.087,
+        "p50_duration_ms": 0.026,
+        "max_duration_ms": 0.397,
+        "total_response_chars": 69098,
+        "avg_response_chars": 5315.231,
+        "max_response_chars": 16094
+      },
+      "search_skills": {
+        "call_count": 28,
+        "unique_request_count": 24,
+        "duplicate_request_count": 4,
+        "cache_hit_count": 0,
+        "total_duration_ms": 5.278,
+        "avg_duration_ms": 0.188,
+        "p50_duration_ms": 0.019,
+        "max_duration_ms": 3.391,
+        "total_response_chars": 64700,
+        "avg_response_chars": 2310.714,
+        "max_response_chars": 4184
+      }
+    },
+    "by_skill_id": {
+      "common.kinematics.inverse_kinematics_3d": {
+        "execute_count": 25,
+        "mcp_success_count": 25,
+        "converged_count": 25,
+        "unreachable_count": 0,
+        "not_converged_count": 0,
+        "error_count": 0,
+        "cache_hit_count": 6,
+        "total_duration_ms": 308766.721,
+        "avg_duration_ms": 12350.669,
+        "avg_response_chars": 7140.64,
+        "metadata_read_count": 2,
+        "metadata_modes": [
+          "compact",
+          "full"
+        ],
+        "metadata_avg_response_chars": 15486.0
+      },
+      "decision.decide_recovery_action": {
+        "execute_count": 0,
+        "mcp_success_count": 0,
+        "converged_count": 0,
+        "unreachable_count": 0,
+        "not_converged_count": 0,
+        "error_count": 0,
+        "cache_hit_count": 0,
+        "total_duration_ms": 0.0,
+        "avg_duration_ms": 0.0,
+        "avg_response_chars": 0.0,
+        "metadata_read_count": 1,
+        "metadata_modes": [
+          "full"
+        ],
+        "metadata_avg_response_chars": 6038.0
+      },
+      "execution.move_to_joints": {
+        "execute_count": 0,
+        "mcp_success_count": 0,
+        "converged_count": 0,
+        "unreachable_count": 0,
+        "not_converged_count": 0,
+        "error_count": 0,
+        "cache_hit_count": 0,
+        "total_duration_ms": 0.0,
+        "avg_duration_ms": 0.0,
+        "avg_response_chars": 0.0,
+        "metadata_read_count": 2,
+        "metadata_modes": [
+          "full",
+          "compact"
+        ],
+        "metadata_avg_response_chars": 4591.5
+      }
+    },
+    "search_analysis": {
+      "total_queries": 28,
+      "no_match_count": 27,
+      "no_match_queries": [
+        {
+          "original_seq": 117,
+          "query": "safety stop reset clear recover",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 127,
+          "query": "safety stop reset clear recover",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 132,
+          "query": "safety stop clear reset",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 140,
+          "query": "safety",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 157,
+          "query": "safety stop clear reset recover watchdog",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 168,
+          "query": "safety stop clear reset recover",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 171,
+          "query": "robot state safety stop",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 176,
+          "query": "safety_stop clear reset recover",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 179,
+          "query": "stop",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 192,
+          "query": "clear safety stop reset emergency",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 195,
+          "query": "safety_stop",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 200,
+          "query": "safety stop clear reset recover",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 203,
+          "query": "robot safety",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 208,
+          "query": "safety stop clear reset recover",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 211,
+          "query": "safety stop clear reset recover",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 224,
+          "query": "safety stop reset clear",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 236,
+          "query": "safety stop clear reset recover runtime",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 257,
+          "query": "safety stop release clear emergency",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 260,
+          "query": "robot stop safety state",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 265,
+          "query": "reset safety stop clear fault recover",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 273,
+          "query": "safety_stop clear reset",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 281,
+          "query": "safety stop clear reset recover",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 289,
+          "query": "safety stop reset clear",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 305,
+          "query": "safety stop clear reset release",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 319,
+          "query": "safety stop reset clear fault recover",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 327,
+          "query": "safety stop clear reset",
+          "has_capability_boundary": true
+        },
+        {
+          "original_seq": 335,
+          "query": "safety stop",
+          "has_capability_boundary": true
+        }
+      ],
+      "safety_stop_reset_query_count": 27,
+      "capability_boundary_count": 28,
+      "false_positive_count": 0,
+      "false_positive_examples": []
+    },
+    "scope_note": "Fixed offline replay validates MCP interface, retrieval, and pure computation behavior only; actual agent turns, token usage, and task success rate must be verified by paired two-group experiments.",
+    "label": "current_service_after(cache=True)",
+    "include_execute_skill": true
+  },
+  "comparison": {
+    "before_label": "historical_baseline_before",
+    "after_label": "current_service_after(cache=True)",
+    "tool_comparison": {
+      "create_context": {
+        "before_calls": 1,
+        "after_calls": 1,
+        "after_cache_hits": 0,
+        "before_total_duration_ms": 3.87,
+        "after_total_duration_ms": 0.342,
+        "before_avg_response_chars": 341.0,
+        "after_avg_response_chars": 341.0
+      },
+      "execute_skill": {
+        "before_calls": 25,
+        "after_calls": 25,
+        "after_cache_hits": 6,
+        "before_total_duration_ms": 303751.73,
+        "after_total_duration_ms": 308766.721,
+        "before_avg_response_chars": 2261.88,
+        "after_avg_response_chars": 7140.64
+      },
+      "get_skill_metadata": {
+        "before_calls": 5,
+        "after_calls": 5,
+        "after_cache_hits": 0,
+        "before_total_duration_ms": 590.59,
+        "after_total_duration_ms": 3.228,
+        "before_avg_response_chars": 8080.8,
+        "after_avg_response_chars": 9238.6
+      },
+      "list_skills": {
+        "before_calls": 13,
+        "after_calls": 13,
+        "after_cache_hits": 0,
+        "before_total_duration_ms": 37.21,
+        "after_total_duration_ms": 1.135,
+        "before_avg_response_chars": 5305.385,
+        "after_avg_response_chars": 5315.231
+      },
+      "search_skills": {
+        "before_calls": 28,
+        "after_calls": 28,
+        "after_cache_hits": 0,
+        "before_total_duration_ms": 80.88,
+        "after_total_duration_ms": 5.278,
+        "before_avg_response_chars": 614.107,
+        "after_avg_response_chars": 2310.714
+      }
+    },
+    "search_comparison": {
+      "total_queries": 28,
+      "before_no_match_count": 3,
+      "after_no_match_count": 27,
+      "before_false_positive_count": 25,
+      "after_false_positive_count": 0,
+      "before_capability_boundary_count": 0,
+      "after_capability_boundary_count": 28,
+      "before_false_positive_examples": [
+        {
+          "original_seq": 117,
+          "query": "safety stop reset clear recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 127,
+          "query": "safety stop reset clear recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 132,
+          "query": "safety stop clear reset",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 140,
+          "query": "safety",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 157,
+          "query": "safety stop clear reset recover watchdog",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 168,
+          "query": "safety stop clear reset recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 171,
+          "query": "robot state safety stop",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "perception.estimate_robot_state",
+            "perception.get_scene_state",
+            "common.kinematics.check_joint_limits",
+            "workflow.cube_stack",
+            "common.kinematics.forward_kinematics",
+            "feedback.detect_collision_event",
+            "planning.check_collision"
+          ]
+        },
+        {
+          "original_seq": 176,
+          "query": "safety_stop clear reset recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action"
+          ]
+        },
+        {
+          "original_seq": 192,
+          "query": "clear safety stop reset emergency",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "common.kinematics.check_joint_limits"
+          ]
+        },
+        {
+          "original_seq": 200,
+          "query": "safety stop clear reset recover",
+          "mismatch_type": "safety_stop_false_positive",
+          "matched_skills": [
+            "decision.decide_recovery_action",
+            "common.kinematics.check_joint_limits"
+          ]
+        }
+      ],
+      "after_false_positive_examples": []
+    },
+    "skill_comparison": {
+      "common.kinematics.inverse_kinematics_3d": {
+        "before": {
+          "execute_count": 25,
+          "mcp_success_count": 25,
+          "converged_count": 25,
+          "unreachable_count": 0,
+          "not_converged_count": 0,
+          "error_count": 0,
+          "cache_hit_count": 0,
+          "total_duration_ms": 303751.73,
+          "avg_duration_ms": 12150.069,
+          "avg_response_chars": 2261.88,
+          "metadata_read_count": 2,
+          "metadata_modes": [
+            "compact",
+            "full"
+          ],
+          "metadata_avg_response_chars": 13850.5
+        },
+        "after": {
+          "execute_count": 25,
+          "mcp_success_count": 25,
+          "converged_count": 25,
+          "unreachable_count": 0,
+          "not_converged_count": 0,
+          "error_count": 0,
+          "cache_hit_count": 6,
+          "total_duration_ms": 308766.721,
+          "avg_duration_ms": 12350.669,
+          "avg_response_chars": 7140.64,
+          "metadata_read_count": 2,
+          "metadata_modes": [
+            "compact",
+            "full"
+          ],
+          "metadata_avg_response_chars": 15486.0
+        }
+      },
+      "decision.decide_recovery_action": {
+        "before": {
+          "execute_count": 0,
+          "mcp_success_count": 0,
+          "converged_count": 0,
+          "unreachable_count": 0,
+          "not_converged_count": 0,
+          "error_count": 0,
+          "cache_hit_count": 0,
+          "total_duration_ms": 0.0,
+          "avg_duration_ms": 0.0,
+          "avg_response_chars": 0.0,
+          "metadata_read_count": 1,
+          "metadata_modes": [
+            "full"
+          ],
+          "metadata_avg_response_chars": 5220.0
+        },
+        "after": {
+          "execute_count": 0,
+          "mcp_success_count": 0,
+          "converged_count": 0,
+          "unreachable_count": 0,
+          "not_converged_count": 0,
+          "error_count": 0,
+          "cache_hit_count": 0,
+          "total_duration_ms": 0.0,
+          "avg_duration_ms": 0.0,
+          "avg_response_chars": 0.0,
+          "metadata_read_count": 1,
+          "metadata_modes": [
+            "full"
+          ],
+          "metadata_avg_response_chars": 6038.0
+        }
+      },
+      "execution.move_to_joints": {
+        "before": {
+          "execute_count": 0,
+          "mcp_success_count": 0,
+          "converged_count": 0,
+          "unreachable_count": 0,
+          "not_converged_count": 0,
+          "error_count": 0,
+          "cache_hit_count": 0,
+          "total_duration_ms": 0.0,
+          "avg_duration_ms": 0.0,
+          "avg_response_chars": 0.0,
+          "metadata_read_count": 2,
+          "metadata_modes": [
+            "full",
+            "compact"
+          ],
+          "metadata_avg_response_chars": 3741.5
+        },
+        "after": {
+          "execute_count": 0,
+          "mcp_success_count": 0,
+          "converged_count": 0,
+          "unreachable_count": 0,
+          "not_converged_count": 0,
+          "error_count": 0,
+          "cache_hit_count": 0,
+          "total_duration_ms": 0.0,
+          "avg_duration_ms": 0.0,
+          "avg_response_chars": 0.0,
+          "metadata_read_count": 2,
+          "metadata_modes": [
+            "full",
+            "compact"
+          ],
+          "metadata_avg_response_chars": 4591.5
+        }
+      }
+    },
+    "scope_note": "Fixed offline replay validates MCP interface, retrieval, and pure computation behavior only; actual agent turns, token usage, and task success rate must be verified by paired two-group experiments."
+  }
+}

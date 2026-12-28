@@ -478,6 +478,9 @@ def _solve_ik_internal(
     timeout_s: float | None = None,
     start_time: float | None = None,
     prevalidated: bool = False,
+    active_lower: np.ndarray | None = None,
+    active_upper: np.ndarray | None = None,
+    return_candidates: bool = False,
 ) -> dict[str, Any]:
     if prevalidated:
         # Reachability 已在共享计时起点前完成 target/几何/权重/尺度校验；
@@ -526,7 +529,6 @@ def _solve_ik_internal(
             "best_attempt_orientation_error_rad": None,
             "seed_status_counts": {},
             "final_damping": None,
-            "budget_exhausted": False,
             "diagnostic_configuration": None,
             "diagnostic_scale_available": None,
             "condition_number": None,
@@ -541,6 +543,7 @@ def _solve_ik_internal(
             "sigma_min_z": None,
             "sigma_ratio_z": None,
             "near_singular": None,
+            "budget_exhausted": False,
             "position_reachable": False,
             "pose_reachable": (False if mode == "full_pose" else None),
             "reachability_evidence": "position_workspace_upper_bound",
@@ -554,14 +557,24 @@ def _solve_ik_internal(
     if global_deadline is None and deadline is not None:
         global_deadline = deadline
 
-    lower = np.asarray(model.joint_lower, dtype=float)
-    upper = np.asarray(model.joint_upper, dtype=float)
+    lower = np.asarray(model.joint_lower if active_lower is None else active_lower, dtype=float)
+    upper = np.asarray(model.joint_upper if active_upper is None else active_upper, dtype=float)
+    fixed_mask = (upper - lower) <= 1e-15
+    free_indices = np.flatnonzero(~fixed_mask)
+    has_fixed = bool(
+        (active_lower is not None or active_upper is not None)
+        and free_indices.size < model.dof
+    )
+
     seeds: list[np.ndarray] = [np.clip(np.asarray(model.home_configuration, dtype=float), lower, upper)]
     if seed_q is not None:
         seeds.append(np.clip(as_vector(seed_q, "seed_q", length=model.dof), lower, upper))
     rng = np.random.default_rng(RANDOM_SEED)
     for _ in range(int(random_starts)):
         seeds.append(np.clip(rng.uniform(lower, upper), lower, upper))
+    if has_fixed:
+        for s in seeds:
+            s[fixed_mask] = lower[fixed_mask]
 
     started = 0
     seed_counts: dict[str, int] = {}
@@ -634,6 +647,13 @@ def _solve_ik_internal(
             seed_counts[SEED_CONVERGED] = seed_counts.get(SEED_CONVERGED, 0) + 1
             continue
 
+        if has_fixed and free_indices.size == 0:
+            seed_terminal = SEED_STALL
+            seed_counts[SEED_STALL] = seed_counts.get(SEED_STALL, 0) + 1
+            if stall_reason is None:
+                stall_reason = "joint_limit"
+            continue
+
         # 只有初始未收敛时才计算 Jacobian；完成后再检查 Deadline，超时不得进入 DLS。
         J_geom = _geometric_jacobian(q, model)
         if check_deadline():
@@ -658,24 +678,40 @@ def _solve_ik_internal(
             W_x, W_q, S, J_z, b = _weighted_system(
                 J_ik, e, mode, model, position_tolerance, orientation_tolerance,
                 task_weights, joint_weights, scales)
+            if has_fixed:
+                J_ik_free = J_ik[:, free_indices]
+                W_q_free = W_q[np.ix_(free_indices, free_indices)]
+                S_free = np.diag(scales[free_indices])
+                J_z_step = (W_x @ (J_ik_free @ S_free)) @ np.linalg.solve(
+                    W_q_free, np.eye(len(free_indices))
+                )
+            else:
+                J_z_step = J_z
             current_cost = _cost(W_x, e)
             accepted = False
             stall_for_seed = False
             all_trials_clipped = True
-            last_J_z = J_z
+            last_J_z = J_z_step
             for attempt in range(1, max_damping_attempts + 1):
                 if check_deadline():
                     mark_seed_deadline()
                     break
-                last_J_z = J_z
-                z = _dls_solve(J_z, b, lam)
-                delta = S @ np.linalg.solve(W_q, z)
+                last_J_z = J_z_step
+                if has_fixed:
+                    z_free = _dls_solve(J_z_step, b, lam)
+                    delta = np.zeros(model.dof)
+                    delta[free_indices] = S_free @ np.linalg.solve(W_q_free, z_free)
+                else:
+                    z = _dls_solve(J_z, b, lam)
+                    delta = S @ np.linalg.solve(W_q, z)
                 alpha_try = alpha
                 for _ in range(MAX_BACKTRACK_ATTEMPTS):
                     if check_deadline():
                         mark_seed_deadline()
                         break
                     q_try = np.clip(q + alpha_try * delta, lower, upper)
+                    if has_fixed:
+                        q_try[fixed_mask] = lower[fixed_mask]
                     if not np.allclose(q_try, q, atol=1e-15, rtol=0):
                         all_trials_clipped = False
                     T_try, _, _ = _fk_internal(q_try, model)
@@ -815,6 +851,8 @@ def _solve_ik_internal(
         "stall_reason": stall_reason if status == STATUS_SINGULAR_STALL else None,
     }
     result.update(diagnostic_payload)
+    if return_candidates:
+        result["_deduped_candidates"] = kept
     return result
 
 
@@ -917,8 +955,91 @@ def _diagnose(candidate: _Candidate | None, target_position: np.ndarray,
     }
 
 
-def inverse_kinematics_3d(target_pose: Pose, model: RobotModel, **params: Any) -> dict[str, Any]:
-    """position / full-pose 加权 DLS IK，返回 V9.2 §5.2 的完整键集合。"""
+IK_3D_EXTENSION_KEYS = (
+    "fixed_joints",
+    "joint_bounds",
+    "constraint_stages",
+    "reference_q",
+    "candidate_ranking",
+)
+
+
+def _classify_ik_failure_reason(status: str, *, has_constraints: bool, budget_exhausted: bool) -> str | None:
+    if status == STATUS_CONVERGED:
+        return None
+    if status == STATUS_GEOMETRIC:
+        return "geometrically_unreachable"
+    if status == STATUS_TIMEOUT or budget_exhausted:
+        return "budget_exhausted"
+    if has_constraints:
+        return "no_solution_under_constraints"
+    return "numerical_not_converged"
+
+
+def _missing_residual_reason(status: str, *, has_constraints: bool, budget_exhausted: bool) -> str | None:
+    if status == STATUS_CONVERGED:
+        return None
+    if status == STATUS_GEOMETRIC:
+        return "geometrically_unreachable"
+    if status == STATUS_TIMEOUT or budget_exhausted:
+        return "timeout_no_converged_solution"
+    if has_constraints:
+        return "no_converged_solution_under_constraints"
+    return "numerical_not_converged"
+
+
+def _iterations_meaning(res: dict[str, Any]) -> str:
+    if res.get("converged"):
+        return "selected_solution_seed_iteration"
+    if res.get("best_attempt_joint_positions") is not None:
+        return "selected_best_attempt_seed_iteration"
+    return "not_evaluated"
+
+
+def _count_seeds_started(res: dict[str, Any]) -> int:
+    counts = res.get("seed_status_counts") or {}
+    return int(sum(int(v) for v in counts.values()))
+
+
+def _common_ik_diagnostics_report(
+    res: dict[str, Any],
+    *,
+    seeds_planned: int,
+    has_constraints: bool,
+    budget_exhausted: bool,
+) -> dict[str, Any]:
+    return {
+        "solver_random_seed": RANDOM_SEED,
+        "seeds_planned": int(seeds_planned),
+        "seeds_started": _count_seeds_started(res),
+        "iterations_meaning": _iterations_meaning(res),
+        "converged_candidates_preserved": int(res.get("candidate_count") or 0),
+        "missing_residual_reason": _missing_residual_reason(
+            str(res.get("status")),
+            has_constraints=has_constraints,
+            budget_exhausted=budget_exhausted,
+        ),
+        "best_attempt_diagnostic_only": bool(
+            not res.get("converged") and res.get("best_attempt_joint_positions") is not None
+        ),
+    }
+
+
+def inverse_kinematics_3d_with_report(
+    target_pose: Pose,
+    model: RobotModel,
+    **params: Any,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """position / full-pose 加权 DLS IK，返回 (V9.2 31键输出, 约束与阶段诊断报告)。"""
+    from .constraints_3d import (
+        FIXED_TOL,
+        joint_displacement_report,
+        rank_and_select_candidates,
+        resolve_ranking,
+        resolve_reference_q,
+        resolve_stages,
+    )
+
     require_serial_chain(model)
     mode = str(params.get("mode", "position"))
     if mode not in ("position", "full_pose"):
@@ -942,25 +1063,362 @@ def inverse_kinematics_3d(target_pose: Pose, model: RobotModel, **params: Any) -
     if timeout_s is not None:
         timeout_s = _validate_scalar(timeout_s, "timeout_s")
     clock = params.get("_clock", time.perf_counter)
-    # 不在公开入口计时：_solve_ik_internal 在输入校验与几何检查后启动 deadline。
-    return _solve_ik_internal(
-        target_pose, model, mode=mode,
-        position_tolerance=position_tolerance,
-        orientation_tolerance=orientation_tolerance,
-        max_iterations=max_iterations,
-        damping=damping,
-        random_starts=random_starts,
-        task_weights=params.get("task_weights"),
-        joint_weights=params.get("joint_weights"),
-        joint_scales=params.get("joint_scales"),
-        seed_q=params.get("seed_q"),
-        include_alternatives=include_alternatives,
-        max_solutions=max_solutions,
-        large_rotation_correction=bool(params.get("large_rotation_correction", False)),
-        characteristic_length_m=params.get("characteristic_length_m"),
-        clock=clock,
-        timeout_s=timeout_s,
+
+    has_extensions = any(params.get(k) is not None for k in IK_3D_EXTENSION_KEYS)
+    if not has_extensions:
+        wall_t0 = time.perf_counter()
+        res = _solve_ik_internal(
+            target_pose, model, mode=mode,
+            position_tolerance=position_tolerance,
+            orientation_tolerance=orientation_tolerance,
+            max_iterations=max_iterations,
+            damping=damping,
+            random_starts=random_starts,
+            task_weights=params.get("task_weights"),
+            joint_weights=params.get("joint_weights"),
+            joint_scales=params.get("joint_scales"),
+            seed_q=params.get("seed_q"),
+            include_alternatives=include_alternatives,
+            max_solutions=max_solutions,
+            large_rotation_correction=bool(params.get("large_rotation_correction", False)),
+            characteristic_length_m=params.get("characteristic_length_m"),
+            clock=clock,
+            timeout_s=timeout_s,
+        )
+        elapsed_s = float(time.perf_counter() - wall_t0)
+        ref_q = None if params.get("seed_q") is None else np.asarray(params["seed_q"], dtype=float)
+        seeds_planned = 1 + (1 if ref_q is not None else 0) + int(random_starts)
+        seeds_started = _count_seeds_started(res)
+        common_diag = _common_ik_diagnostics_report(
+            res,
+            seeds_planned=seeds_planned,
+            has_constraints=False,
+            budget_exhausted=bool(res["budget_exhausted"]),
+        )
+        report = {
+            "constraints_active": False,
+            "reference_source": "seed_q" if ref_q is not None else "none",
+            "stage_used": "default",
+            "stages_attempted": [{
+                "name": "default",
+                "status": res["status"],
+                "converged": bool(res["converged"]),
+                "candidate_count": int(res["candidate_count"]),
+                "elapsed_s": round(elapsed_s, 4),
+                "budget_exhausted": bool(res["budget_exhausted"]),
+                "failure_reason": _classify_ik_failure_reason(
+                    res["status"], has_constraints=False, budget_exhausted=bool(res["budget_exhausted"])
+                ),
+                "seeds_planned": seeds_planned,
+                "seeds_started": seeds_started,
+            }],
+            "failure_reason": _classify_ik_failure_reason(
+                res["status"], has_constraints=False, budget_exhausted=bool(res["budget_exhausted"])
+            ),
+            "fixed_joints_verified": True,
+            "max_fixed_joint_drift": 0.0,
+            "ranking_rule": "legacy_pose_cost",
+            "displacement_summary": joint_displacement_report(res["joint_positions"], ref_q, model)
+            if (res["converged"] and ref_q is not None) else {},
+            "elapsed_s": round(elapsed_s, 4),
+            **common_diag,
+        }
+        return res, report
+
+    # ---- Constrained / Staged / Ranked path ----
+    target_quat = validate_target_pose(target_pose, model)
+    target_position = np.asarray(target_pose.position, dtype=float)
+    scales = _joint_scales(params.get("joint_scales"), model)
+    mode_dim = 3 if mode == "position" else 6
+    _spd_matrix(params.get("task_weights"), mode_dim, "task_weights")
+    _spd_matrix(params.get("joint_weights"), model.dof, "joint_weights")
+    resolved_char_len = _characteristic_length(model, params.get("characteristic_length_m"))[0]
+    seed_q = params.get("seed_q")
+    if seed_q is not None:
+        as_vector(seed_q, "seed_q", length=model.dof)
+
+    ref_q, ref_source = resolve_reference_q(params.get("reference_q"), seed_q, model)
+    stages = resolve_stages(
+        fixed_joints=params.get("fixed_joints"),
+        joint_bounds=params.get("joint_bounds"),
+        constraint_stages=params.get("constraint_stages"),
+        model=model,
+        ref_q=ref_q,
     )
+    all_constrained_names = list(dict.fromkeys(
+        name for st in stages for name in st.constrained_names
+    ))
+    ranking = resolve_ranking(
+        params.get("candidate_ranking"),
+        model=model,
+        joint_scales=None if params.get("joint_scales") is None else scales,
+        default_priority_names=all_constrained_names,
+        has_constraints_or_ref=bool(all_constrained_names or ref_q is not None),
+    )
+
+    # Geometric upper-bound check on full model BEFORE starting the shared timer
+    bound = geometric_bound_m(model)
+    distance = float(np.linalg.norm(target_position))
+    if distance > bound + position_tolerance + GEOMETRIC_NUM_MARGIN:
+        geo_res = _solve_ik_internal(
+            target_pose, model, mode=mode,
+            position_tolerance=position_tolerance,
+            orientation_tolerance=orientation_tolerance,
+            max_iterations=max_iterations,
+            damping=damping,
+            random_starts=0,
+            task_weights=params.get("task_weights"),
+            joint_weights=params.get("joint_weights"),
+            joint_scales=params.get("joint_scales"),
+            seed_q=seed_q,
+            include_alternatives=include_alternatives,
+            max_solutions=max_solutions,
+            large_rotation_correction=bool(params.get("large_rotation_correction", False)),
+            characteristic_length_m=params.get("characteristic_length_m"),
+            clock=clock,
+            timeout_s=timeout_s,
+        )
+        geo_report = {
+            "constraints_active": bool(all_constrained_names),
+            "reference_source": ref_source,
+            "stage_used": None,
+            "stages_attempted": [],
+            "failure_reason": "geometrically_unreachable",
+            "fixed_joints_verified": True,
+            "max_fixed_joint_drift": 0.0,
+            "ranking_rule": ranking.rule_name,
+            "displacement_summary": {},
+            "elapsed_s": 0.0,
+            **_common_ik_diagnostics_report(
+                geo_res,
+                seeds_planned=0,
+                has_constraints=bool(all_constrained_names),
+                budget_exhausted=False,
+            ),
+        }
+        return geo_res, geo_report
+
+    t0 = clock()
+    global_deadline = None if timeout_s is None else t0 + timeout_s
+    stages_attempted: list[dict[str, Any]] = []
+    winning_stage = None
+    winning_result: dict[str, Any] | None = None
+    winning_candidates: list[Any] = []
+    fallback_result: dict[str, Any] | None = None
+    fallback_stage = None
+    global_budget_exhausted = False
+    large_rot = bool(params.get("large_rotation_correction", False))
+
+    total_seeds_planned = 0
+    total_seeds_started = 0
+    for stage in stages:
+        now = clock()
+        stage_rand_starts = random_starts if stage.random_starts is None else stage.random_starts
+        stage_seed = seed_q if seed_q is not None else ref_q
+        stage_seeds_planned = 1 + (1 if stage_seed is not None else 0) + int(stage_rand_starts)
+        total_seeds_planned += stage_seeds_planned
+        if global_deadline is not None and now >= global_deadline:
+            global_budget_exhausted = True
+            stages_attempted.append({
+                "name": stage.name,
+                "status": STATUS_TIMEOUT,
+                "converged": False,
+                "candidate_count": 0,
+                "elapsed_s": 0.0,
+                "budget_exhausted": True,
+                "failure_reason": "budget_exhausted",
+                "fixed_joints": dict(stage.fixed_joints),
+                "best_attempt_position_error_m": None,
+                "best_attempt_orientation_error_rad": None,
+                "seeds_planned": stage_seeds_planned,
+                "seeds_started": 0,
+            })
+            break
+
+        stage_deadline = global_deadline
+        if stage.timeout_s is not None:
+            local_dl = now + stage.timeout_s
+            stage_deadline = local_dl if global_deadline is None else min(global_deadline, local_dl)
+
+        stage_t0 = now
+        stage_res = _solve_ik_internal(
+            target_pose, model, mode=mode,
+            position_tolerance=position_tolerance,
+            orientation_tolerance=orientation_tolerance,
+            max_iterations=max_iterations if stage.max_iterations is None else stage.max_iterations,
+            damping=damping,
+            random_starts=stage_rand_starts,
+            task_weights=params.get("task_weights"),
+            joint_weights=params.get("joint_weights"),
+            joint_scales=params.get("joint_scales"),
+            seed_q=stage_seed,
+            include_alternatives=include_alternatives,
+            max_solutions=max_solutions,
+            large_rotation_correction=large_rot,
+            characteristic_length_m=resolved_char_len,
+            deadline=stage_deadline,
+            global_deadline=global_deadline,
+            clock=clock,
+            prevalidated=True,
+            active_lower=stage.lower,
+            active_upper=stage.upper,
+            return_candidates=True,
+        )
+        stage_elapsed = float(clock() - stage_t0)
+        kept = stage_res.pop("_deduped_candidates", [])
+        if stage_res.get("budget_exhausted"):
+            global_budget_exhausted = True
+        stage_seeds_started = _count_seeds_started(stage_res)
+        total_seeds_started += stage_seeds_started
+
+        stage_has_hard = bool(stage.fixed_joints or stage.constrained_names)
+        stage_fail_reason = _classify_ik_failure_reason(
+            stage_res["status"],
+            has_constraints=stage_has_hard,
+            budget_exhausted=bool(stage_res.get("budget_exhausted")),
+        )
+        stages_attempted.append({
+            "name": stage.name,
+            "status": stage_res["status"],
+            "converged": bool(stage_res["converged"]),
+            "candidate_count": len(kept),
+            "elapsed_s": round(stage_elapsed, 4),
+            "budget_exhausted": bool(stage_res.get("budget_exhausted")),
+            "failure_reason": stage_fail_reason,
+            "fixed_joints": dict(stage.fixed_joints),
+            "best_attempt_position_error_m": stage_res["best_attempt_position_error_m"],
+            "best_attempt_orientation_error_rad": stage_res["best_attempt_orientation_error_rad"],
+            "seeds_planned": stage_seeds_planned,
+            "seeds_started": stage_seeds_started,
+        })
+
+        if kept:
+            if winning_stage is None:
+                winning_stage = stage
+                winning_result = stage_res
+                winning_candidates = list(kept)
+            else:
+                winning_candidates = _deduplicate(winning_candidates + list(kept), scales)
+            if stage.stop_on_converged:
+                break
+        else:
+            if fallback_result is None:
+                fallback_result = stage_res
+                fallback_stage = stage
+            else:
+                # Keep the stage with lower best_attempt position error for reporting
+                cur_err = stage_res.get("best_attempt_position_error_m")
+                prev_err = fallback_result.get("best_attempt_position_error_m")
+                if cur_err is not None and (prev_err is None or cur_err < prev_err):
+                    fallback_result = stage_res
+                    fallback_stage = stage
+
+    total_elapsed = float(clock() - t0)
+    if winning_result is not None and winning_stage is not None and winning_candidates:
+        final_res = dict(winning_result)
+        if ranking.enabled:
+            best_cand, alternatives, _ = rank_and_select_candidates(
+                winning_candidates,
+                model=model,
+                mode=mode,
+                position_tolerance=position_tolerance,
+                orientation_tolerance=orientation_tolerance,
+                ref_q=ref_q,
+                ranking=ranking,
+                stage_lower=winning_stage.lower,
+                stage_upper=winning_stage.upper,
+                include_alternatives=include_alternatives,
+                max_solutions=max_solutions,
+            )
+            if best_cand is not None:
+                diag_payload = _diagnose(
+                    best_cand, target_position, target_quat, model, mode,
+                    position_tolerance, orientation_tolerance,
+                    params.get("task_weights"), params.get("joint_weights"),
+                    scales, resolved_char_len, large_rot, is_solution=True,
+                )
+                final_res.update(diag_payload)
+                final_res["joint_positions"] = best_cand.q.copy()
+                final_res["position_error_m"] = best_cand.position_error
+                final_res["orientation_error_rad"] = best_cand.orientation_error
+                final_res["iterations"] = best_cand.iteration
+                final_res["final_damping"] = best_cand.damping
+                final_res["candidate_count"] = len(winning_candidates)
+                final_res["alternatives"] = alternatives
+
+        # Verify zero drift on fixed joints of winning stage
+        max_drift = 0.0
+        name_to_idx = {n: i for i, n in enumerate(model.joint_names)}
+        q_sol = final_res["joint_positions"]
+        for jname, fval in winning_stage.fixed_joints.items():
+            idx = name_to_idx[jname]
+            max_drift = max(max_drift, abs(float(q_sol[idx]) - fval))
+        fixed_ok = bool(max_drift <= 1e-12)
+        final_res["budget_exhausted"] = bool(global_budget_exhausted)
+
+        report_joints = [model.joint_names[i] for i in ranking.priority_indices] or None
+        win_diag = _common_ik_diagnostics_report(
+            final_res,
+            seeds_planned=total_seeds_planned,
+            has_constraints=bool(all_constrained_names or winning_stage.fixed_joints),
+            budget_exhausted=bool(global_budget_exhausted),
+        )
+        win_diag["seeds_started"] = int(total_seeds_started)
+        report = {
+            "constraints_active": bool(all_constrained_names or winning_stage.fixed_joints),
+            "reference_source": ref_source,
+            "stage_used": winning_stage.name,
+            "stages_attempted": stages_attempted,
+            "failure_reason": None,
+            "fixed_joints_verified": fixed_ok,
+            "max_fixed_joint_drift": float(max_drift),
+            "ranking_rule": ranking.rule_name,
+            "displacement_summary": joint_displacement_report(q_sol, ref_q, model, report_joints),
+            "elapsed_s": round(total_elapsed, 4),
+            **win_diag,
+        }
+        return final_res, report
+
+    # No stage converged: NEVER promote best_attempt to joint_positions
+    assert fallback_result is not None
+    final_res = dict(fallback_result)
+    final_res["joint_positions"] = None
+    final_res["converged"] = False
+    final_res["budget_exhausted"] = bool(global_budget_exhausted)
+    if global_budget_exhausted and final_res["status"] != STATUS_GEOMETRIC:
+        final_res["status"] = STATUS_TIMEOUT
+    fail_reason = _classify_ik_failure_reason(
+        final_res["status"],
+        has_constraints=bool(all_constrained_names),
+        budget_exhausted=bool(global_budget_exhausted),
+    )
+    fail_diag = _common_ik_diagnostics_report(
+        final_res,
+        seeds_planned=total_seeds_planned,
+        has_constraints=bool(all_constrained_names),
+        budget_exhausted=bool(global_budget_exhausted),
+    )
+    fail_diag["seeds_started"] = int(total_seeds_started)
+    report = {
+        "constraints_active": bool(all_constrained_names),
+        "reference_source": ref_source,
+        "stage_used": None if fallback_stage is None else fallback_stage.name,
+        "stages_attempted": stages_attempted,
+        "failure_reason": fail_reason,
+        "fixed_joints_verified": True,
+        "max_fixed_joint_drift": 0.0,
+        "ranking_rule": ranking.rule_name,
+        "displacement_summary": {},
+        "elapsed_s": round(total_elapsed, 4),
+        **fail_diag,
+    }
+    return final_res, report
+
+
+def inverse_kinematics_3d(target_pose: Pose, model: RobotModel, **params: Any) -> dict[str, Any]:
+    """position / full-pose 加权 DLS IK，返回 V9.2 §5.2 的完整键集合。"""
+    result, _ = inverse_kinematics_3d_with_report(target_pose, model, **params)
+    return result
 
 
 def _position_task_weights(value: Any):

@@ -1,0 +1,285 @@
+{
+  "environment": {
+    "simulator": "mujoco",
+    "adapter": "MuJoCoAdapter",
+    "source": "simulation",
+    "model": "planar_revolute 3-DOF (0.3, 0.25, 0.15 m)",
+    "grasp_model": "MuJoCo weld equality (no contact-friction grasp)",
+    "vertical_motion": false
+  },
+  "experiments": [
+    {
+      "name": "simulator_provenance",
+      "success": true,
+      "error": "",
+      "source": "simulation",
+      "provenance": {
+        "execution_source": "simulation",
+        "observation_source": "none",
+        "adapter_type": "MuJoCoAdapter",
+        "validation_environment": "simulation",
+        "adapter_source": "simulation",
+        "execution_mode": "adapter"
+      },
+      "passed": true
+    },
+    {
+      "name": "kinematics_consistency",
+      "samples": 5,
+      "max_position_error_m": 3.323306005641735e-07,
+      "max_orientation_error_rad": 9.709796045807332e-07,
+      "passed": true
+    },
+    {
+      "name": "motion_accuracy",
+      "trials": 3,
+      "max_joint_error_rad": 3.667119930561569e-05,
+      "max_end_effector_error_m": 2.7281685697662467e-05,
+      "passed": true
+    },
+    {
+      "name": "pick_and_place",
+      "trials": [
+        {
+          "object_id": "red_cube",
+          "target": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "success": true,
+          "failure_reason": "",
+          "placement_error_m": 0.00012842475659114187,
+          "actual_object_position": [
+            0.49999459592812884,
+            6.965981205625092e-05,
+            -0.00010775539289053311
+          ],
+          "actual_object_z_m": -0.00010775539289053311,
+          "steps": [
+            "perception.detect_object",
+            "decision.select_target_object",
+            "decision.select_grasp_strategy",
+            "planning.solve_constrained_ik(precheck)",
+            "planning.compute_grasp_pose",
+            "planning.solve_constrained_ik(grasp)",
+            "planning.plan_trajectory(grasp)",
+            "execution.execute_trajectory(grasp)",
+            "execution.grasp",
+            "feedback.verify_grasp",
+            "planning.solve_constrained_ik(place)",
+            "planning.plan_trajectory(place)",
+            "execution.execute_trajectory(place)",
+            "execution.place",
+            "feedback.verify_placement"
+          ],
+          "step_count": 15,
+          "wall_time_s": 0.3031270000001314,
+          "sim_time_s": 6.791999999999474,
+          "adapter_source": "simulation",
+          "error": "",
+          "passed": true
+        },
+        {
+          "object_id": "red_cube",
+          "target": [
+            0.52,
+            0.08,
+            0.0
+          ],
+          "success": true,
+          "failure_reason": "",
+          "placement_error_m": 0.00021559525024721614,
+          "actual_object_position": [
+            0.5198471409717772,
+            0.08010725769622573,
+            -0.00010775535262939191
+          ],
+          "actual_object_z_m": -0.00010775535262939191,
+          "steps": [
+            "perception.detect_object",
+            "decision.select_target_object",
+            "decision.select_grasp_strategy",
+            "planning.solve_constrained_ik(precheck)",
+            "planning.compute_grasp_pose",
+            "planning.solve_constrained_ik(grasp)",
+            "planning.plan_trajectory(grasp)",
+            "execution.execute_trajectory(grasp)",
+            "execution.grasp",
+            "feedback.verify_grasp",
+            "planning.solve_constrained_ik(place)",
+            "planning.plan_trajectory(place)",
+            "execution.execute_trajectory(place)",
+            "execution.place",
+            "feedback.verify_placement"
+          ],
+          "step_count": 15,
+          "wall_time_s": 0.06209130000024743,
+          "sim_time_s": 5.517999999999614,
+          "adapter_source": "simulation",
+          "error": "",
+          "passed": true
+        },
+        {
+          "object_id": "green_cube",
+          "target": [
+            0.42,
+            0.12,
+            0.0
+          ],
+          "success": true,
+          "failure_reason": "",
+          "placement_error_m": 0.0001418058171095236,
+          "actual_object_position": [
+            0.42006488482738696,
+            0.11993451999860939,
+            -0.00010775536348111961
+          ],
+          "actual_object_z_m": -0.00010775536348111961,
+          "steps": [
+            "perception.detect_object",
+            "decision.select_target_object",
+            "decision.select_grasp_strategy",
+            "planning.solve_constrained_ik(precheck)",
+            "planning.compute_grasp_pose",
+            "planning.solve_constrained_ik(grasp)",
+            "planning.plan_trajectory(grasp)",
+            "execution.execute_trajectory(grasp)",
+            "execution.grasp",
+            "feedback.verify_grasp",
+            "planning.solve_constrained_ik(place)",
+            "planning.plan_trajectory(place)",
+            "execution.execute_trajectory(place)",
+            "execution.place",
+            "feedback.verify_placement"
+          ],
+          "step_count": 15,
+          "wall_time_s": 0.04723230000035983,
+          "sim_time_s": 6.7779999999994756,
+          "adapter_source": "simulation",
+          "error": "",
+          "passed": true
+        },
+        {
+          "object_id": "green_cube",
+          "target": [
+            0.48,
+            -0.05,
+            0.0
+          ],
+          "success": true,
+          "failure_reason": "",
+          "placement_error_m": 0.00015896036054049092,
+          "actual_object_position": [
+            0.47995375238364685,
+            -0.050107323516196886,
+            -0.00010775535752784397
+          ],
+          "actual_object_z_m": -0.00010775535752784397,
+          "steps": [
+            "perception.detect_object",
+            "decision.select_target_object",
+            "decision.select_grasp_strategy",
+            "planning.solve_constrained_ik(precheck)",
+            "planning.compute_grasp_pose",
+            "planning.solve_constrained_ik(grasp)",
+            "planning.plan_trajectory(grasp)",
+            "execution.execute_trajectory(grasp)",
+            "execution.grasp",
+            "feedback.verify_grasp",
+            "planning.solve_constrained_ik(place)",
+            "planning.plan_trajectory(place)",
+            "execution.execute_trajectory(place)",
+            "execution.place",
+            "feedback.verify_placement"
+          ],
+          "step_count": 15,
+          "wall_time_s": 0.034876900000199385,
+          "sim_time_s": 5.357999999999632,
+          "adapter_source": "simulation",
+          "error": "",
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "failure_paths",
+      "trials": [
+        {
+          "object_id": "red_cube",
+          "target": [
+            10.0,
+            10.0,
+            0.0
+          ],
+          "success": false,
+          "failure_reason": "target_unreachable",
+          "placement_error_m": null,
+          "actual_object_position": [
+            0.35,
+            0.15,
+            0.0
+          ],
+          "actual_object_z_m": 0.0,
+          "steps": [
+            "perception.detect_object",
+            "decision.select_target_object",
+            "decision.select_grasp_strategy",
+            "feedback.diagnose_failure"
+          ],
+          "step_count": 4,
+          "wall_time_s": 1.085345000000416,
+          "sim_time_s": 0.0,
+          "adapter_source": "simulation",
+          "error": "",
+          "passed": true
+        },
+        {
+          "object_id": "no_such_cube",
+          "target": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "success": false,
+          "failure_reason": "",
+          "placement_error_m": null,
+          "actual_object_position": null,
+          "actual_object_z_m": null,
+          "steps": [],
+          "step_count": 0,
+          "wall_time_s": 0.00035320000006322516,
+          "sim_time_s": 0.0,
+          "adapter_source": "simulation",
+          "error": "目标物体不存在 | {'object_id': 'no_such_cube', 'available': ['green_cube', 'red_cube']}",
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "vertical_capability_boundary",
+      "trials": [
+        {
+          "skill_id": "workflow.cube_lift",
+          "success": false,
+          "error": "Cube Lift 需要 vertical_motion 能力，当前机器人不支持 | {'failure_reason': 'capability_unsupported: vertical_motion', 'missing': ['vertical_motion'], 'execution_mode': 'kinematics', 'object_id': 'red_cube'}",
+          "passed": true
+        },
+        {
+          "skill_id": "workflow.cube_stack",
+          "success": false,
+          "error": "Cube Stack 需要 vertical_motion 能力，当前机器人不支持（可用 TaskStateSimulator 做任务级模拟） | {'failure_reason': 'capability_unsupported: vertical_motion', 'missing': ['vertical_motion'], 'execution_mode': 'kinematics'}",
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0
+  }
+}

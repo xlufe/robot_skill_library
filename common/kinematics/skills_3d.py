@@ -18,8 +18,9 @@ from core import (
 )
 from .core_3d import (
     DEFAULT_DAMPING, DEFAULT_MAX_ITERATIONS, DEFAULT_ORIENTATION_TOLERANCE,
-    DEFAULT_POSITION_TOLERANCE, DEFAULT_RANDOM_STARTS, STATUS_CONVERGED,
-    check_reachability_3d, compute_jacobian_6d, forward_kinematics_3d, inverse_kinematics_3d,
+    DEFAULT_POSITION_TOLERANCE, DEFAULT_RANDOM_STARTS, IK_3D_EXTENSION_KEYS,
+    STATUS_CONVERGED, check_reachability_3d, compute_jacobian_6d,
+    forward_kinematics_3d, inverse_kinematics_3d, inverse_kinematics_3d_with_report,
 )
 
 
@@ -27,7 +28,11 @@ def _model_spec() -> SkillParameter:
     return SkillParameter(
         "robot_model", "RobotModel", required=False, allows_none=True,
         description="可选显式 serial_chain 模型；缺省时使用执行上下文模型",
-        semantic="kinematics_type=serial_chain；joints 按 base→ee 顺序排列，长度等于 dof",
+        semantic=(
+            "kinematics_type=serial_chain；joints 按 base→ee 顺序排列且长度等于 dof；"
+            "joints[].origin_quaternion 为 [x, y, z, w] 单位四元数（父连杆系→关节零位系），"
+            "origin_position 单位 m；base_frame 缺省为 'base'"
+        ),
     )
 
 
@@ -254,7 +259,8 @@ class InverseKinematics3DSkill(BaseSkill):
             parameter_specs=(
                 _model_spec(),
                 SkillParameter("mode", "str", required=False, default="position",
-                               description="position 或 full_pose", semantic="position-only 或完整位姿"),
+                               description="position 或 full_pose",
+                               semantic="默认 position 仅校验位置误差（orientation_error_rad 仅供观察）；需同时收敛姿态时请显式传 full_pose"),
                 SkillParameter("position_tolerance", "float", required=False,
                                default=DEFAULT_POSITION_TOLERANCE, unit="m", value_range=(1e-12, 1.0),
                                description="FK 位置误差上限", semantic="position/full_pose 共用"),
@@ -298,11 +304,15 @@ class InverseKinematics3DSkill(BaseSkill):
                    "elapsed_s": "s", "characteristic_length_m": "m"},
             frame_requirement="target_pose.frame_id 必须严格等于 robot_model.base_frame",
             preconditions=("serial_chain 模型", "target_pose.valid=true", "frame 匹配"),
-            unsupported_conditions=("无限位关节", "分支/闭链", "姿态不可达的完备证明", "二级冗余优化"),
-            success_criteria=("仅 CONVERGED 提供有效 joint_positions",
+            unsupported_conditions=(
+                "无限位关节", "分支/闭链", "姿态不可达的完备证明", "二级冗余优化",
+                "未建模关节与整机耦合/动力学/碰撞安全评估",
+            ),
+            success_criteria=("仅 CONVERGED 提供有效 joint_positions（经 FK 回代且未静默放宽容差）",
                               "位置误差 <= position_tolerance；full_pose 另需姿态误差 <= orientation_tolerance",
-                              "有效解逐关节满足硬限位"),
-            scope="position/full-pose 数值 IK；v1 只做主任务，不执行二级冗余优化。",
+                              "有效解逐关节满足已建模关节静态硬限位（不代表整机动态安全或授权执行）"),
+            scope="仅覆盖 robot_model.joints 声明的受控串联链的 position/full-pose 静态数值 IK；"
+                  "不评估未建模关节（如对侧臂）、整机动力学、碰撞与任务完成，v1 不执行二级冗余优化。",
             tags=["kinematics", "ik", "dls", "3d"],
             math_formula="e=[e_p;e_o]；J_z=W_x J_ik S W_q^{-1}；z=DLS(J_z,b,λ)；Δq=S W_q^{-1}z；q←clip(q+αΔq)",
             algorithm="多起点加权 DLS + 自适应阻尼 + 回溯；五态汇总、候选评分去重、只读诊断复算。",
@@ -319,8 +329,11 @@ class InverseKinematics3DSkill(BaseSkill):
             "mode", "position_tolerance", "orientation_tolerance", "max_iterations", "damping",
             "random_starts", "timeout_s", "task_weights", "joint_weights", "joint_scales",
             "seed_q", "include_alternatives", "max_solutions", "large_rotation_correction",
-            "characteristic_length_m") if name in inputs}
-        return inverse_kinematics_3d(inputs["target_pose"], model, **params)
+            "characteristic_length_m", *IK_3D_EXTENSION_KEYS) if name in inputs}
+        result, report = inverse_kinematics_3d_with_report(inputs["target_pose"], model, **params)
+        if context is not None and hasattr(context, "set"):
+            context.set("_last_ik_constraint_report", report)
+        return result
 
     def verify(self, result, context=None):
         status = result.get("status")

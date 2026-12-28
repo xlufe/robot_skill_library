@@ -7,17 +7,23 @@ python3 -m examples.registry_example
 python3 -m examples.mock_adapter_example
 python3 -m examples.fk_ik_example
 python3 -m examples.pick_and_place_example
+python3 -m examples.mujoco_simulation_example --output docs/mujoco_simulation_results.json
+python3 -m examples.mujoco_camera_example   # 相机截图；--viewer 打开交互窗口
 ```
 
 | 文件 | 内容 |
 |---|---|
-| `_setup.py` | 构建 `SkillRegistry` + `SkillExecutor` + `MockRobotAdapter` 上下文；`ALL_CLASSES` 是 71 个技能的完整注册清单 |
+| `_setup.py` | 构建 `SkillRegistry` + `SkillExecutor` 上下文；默认 Mock，可传入 MuJoCo 等适配器；`ALL_CLASSES` 是 78 个技能的完整注册清单 |
 | `registry_example.py` | 注册、检索、describe 与依赖检查 |
 | `mock_adapter_example.py` | Mock 关节/笛卡尔运动、夹爪与轨迹 |
 | `fk_ik_example.py` | 平面 FK/IK 与 FK 回代验证 |
 | `pick_and_place_example.py` | 复合技能调用与步骤记录 |
+| `mujoco_simulation_example.py` | MuJoCo 仿真实验：FK 一致性、运动精度、Pick-and-Place、失败路径与能力边界（`source=simulation`） |
+| `mujoco_camera_example.py` | MuJoCo 相机：overview/top/wrist 离屏截图保存，`--viewer` 打开交互式窗口 |
 
-示例全部使用 `source=mock`，不代表真实机器人或物理仿真结果。
+除 `mujoco_simulation_example.py` 外，其余示例与默认测试使用 `source=mock`。
+MuJoCo 示例为平面臂简化仿真（weld 抓取、无垂直升降/接触摩擦），详见
+[`docs/MuJoCo仿真验证报告.md`](../docs/MuJoCo仿真验证报告.md)，不代表真实机器人验证。
 
 ## 实验版本历史
 

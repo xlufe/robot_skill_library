@@ -336,17 +336,18 @@ class CheckJointLimitsSkill(BaseSkill):
                 "关节值在模型关节空间中表达；revolute 为 rad，prismatic 为 m，"
                 "不涉及笛卡尔坐标系。"),
             scope=(
-                "接受 planar_revolute 与 serial_chain 模型；逐关节比较硬限位并裁剪。"
-                "不检查速度/加速度/碰撞，不做多解选择。"
+                "仅对传入模型的已建模关节逐关节做静态硬限位检查与裁剪（支持 planar_revolute 与 serial_chain）。"
+                "不检查未建模关节、整机动力学、速度/加速度/碰撞，也不能清除或复位运行时 safety_stop。"
             ),
             unsupported_conditions=(
                 "joint_positions 维度与 dof 不一致", "含 NaN/Inf",
+                "未建模关节或整机动态安全评估", "清除/复位 RLL Runtime 安全保护",
             ),
             success_criteria=(
                 "返回 (dof,) 的 clipped 且全部有限",
                 "within_limits 与 |clipped−q| <= tolerance 的判定一致",
             ),
-            tags=["kinematics", "safety"],
+            tags=["kinematics", "joint_limits", "limits", "static_check"],
             math_formula="clipped = clip(q, q_lower, q_upper)；within = all(|clipped−q| <= tolerance)",
             algorithm="复用 common.kinematics.core.check_joint_limits：比较原始与裁剪后的关节角",
             exceptions=(

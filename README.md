@@ -18,8 +18,13 @@ Cube Lift、Pick-and-Place 和 Cube Stack 保留为组合示例、集成测试�
   - **Common L1 28 个**：数学 3、几何 10、平面运动学 5、3D 串联链运动学 4、数值验证 6。
   - **五大能力域 L2 原子技能 46 个**：感知 16、决策 4、规划 8、执行 7、反馈 11。
   - **L3 技能 4 个**：`decision.generate_task_sequence`、Cube Lift、Pick-and-Place、Cube Stack。
-- 提供统一数据类型、技能注册/检索/执行接口、Mock 适配器、MCP stdio 接口与示例。
-- 当前执行结果 `source=mock`；**没有 MuJoCo 物理仿真验证，也没有真实硬件验证**。
+- 提供统一数据类型、技能注册/检索/执行接口、Mock 适配器、MuJoCo 平面臂简化仿真适配器、MCP stdio 接口与示例。
+- 默认示例与集成测试仍使用 `source=mock`；`MuJoCoAdapter` 在 MuJoCo 3.8.1 中执行平面臂
+  组合任务并输出 `source=simulation`（Pick-and-Place 等，见
+  [`docs/MuJoCo仿真验证报告.md`](docs/MuJoCo仿真验证报告.md)）。
+- 仿真是**简化平面模型**（weld 抓取、连杆关闭碰撞、无垂直升降/力控）；提供 `overview` / `top` / `wrist`
+  三个 MuJoCo 相机，可离屏渲染截图或打开交互式 viewer；**仍没有接触摩擦抓取、
+  三维堆叠/抬升仿真验证，也没有真实硬件验证**。
 - 核心技能库**没有集成自主 LLM Agent**；`llm_mcp_experiments/` 是独立的实验模块。
   其中的任务级 Agent（`task_agent.py`）通过 MCP 完成技能检索、Metadata 读取、
   多技能编排、失败诊断与有限恢复，默认只开放纯计算技能，Mock 动作需显式 opt-in；
@@ -81,9 +86,13 @@ python3 -m examples.registry_example        # 注册与检索示例
 python3 -m examples.mock_adapter_example    # Mock 适配器示例
 python3 -m examples.fk_ik_example           # FK/IK 示例
 python3 -m examples.pick_and_place_example  # 复合技能示例
+python3 -m examples.mujoco_simulation_example  # MuJoCo 仿真实验（需已安装 mujoco）
+python3 -m examples.mujoco_camera_example      # MuJoCo 相机截图（--viewer 打开交互窗口）
 ```
 
 - 仅需运行技能库与基础测试时，安装 `pip install -e .` 即可（numpy + PyYAML）。
+- MuJoCo 仿真适配器为可选能力，需额外安装 `mujoco`（本次验证版本 3.8.1）；
+  未安装时核心库与 `tests/simulation` 以外测试不受影响。
 - MCP Server 额外依赖 `mcp`；LLM-MCP 实验额外依赖 `openai`，见 `llm_mcp_experiments/requirements.txt`。
 - 测试运行器优先使用已安装的 PyYAML；仅当确认无法导入时才注入
   `llm_mcp_experiments/_yaml_shim`，并在报告中记录本次采用的来源。
@@ -106,10 +115,10 @@ python3 -m examples.pick_and_place_example  # 复合技能示例
 
 | 状态 | 当前情况 |
 |---|---|
-| 接口已实现 | 数据类型、注册/检索/执行、Mock Adapter、MCP 9 个工具 |
+| 接口已实现 | 数据类型、注册/检索/执行、Mock Adapter、MuJoCoAdapter、MCP 9 个工具（offline / mock / simulation 模式） |
 | 算法已实现并有数值测试 | Common 数学/几何/运动学/验证、平面 IK/FK/Jacobian、轨迹时间参数化 |
 | Mock 验证 | 五大域技能、三个工作流、执行层安全校验；均 `source=mock` |
-| 物理仿真验证 | **未开展**（无 MuJoCo Adapter） |
+| 物理仿真验证 | **平面臂简化仿真已开展**：MuJoCo 3.8.1 中 Pick-and-Place、运动精度、FK 一致性与能力拒绝路径通过，相机 `overview`/`top`/`wrist` 离屏渲染与截图可用；接触摩擦抓取、垂直升降/堆叠、视觉感知接入与力控未验证（见 [`docs/MuJoCo仿真验证报告.md`](docs/MuJoCo仿真验证报告.md)） |
 | 真实硬件验证 | **未开展**（无真实适配器与标定数据） |
 
 严禁以空函数或占位实现冒充已完成功能；已实现、已测试、仅 Mock 验证、仿真验证、硬件验证在上述表格与各子目录 README 中明确区分。详细交付清单、核心接口说明与未实现清单见 `docs/项目说明.md`。

@@ -1,0 +1,3763 @@
+{
+  "schema_version": "1.0",
+  "source_description": "Desensitized offline MCP replay fixture derived read-only from exp_lib_1 (skills.mode=offline)",
+  "sanitization_notes": [
+    "Wall-clock timestamps, run_id, context_id, and host paths are removed or replaced with placeholders.",
+    "Raw request keys are preserved verbatim without injecting default values for omitted fields.",
+    "Missing fields in raw historical inputs are explicitly listed in raw_missing_fields."
+  ],
+  "summary_counts": {
+    "total_mcp_calls": 72,
+    "by_tool": {
+      "get_skill_metadata": 5,
+      "create_context": 1,
+      "execute_skill": 25,
+      "search_skills": 28,
+      "list_skills": 13
+    },
+    "execute_skill_by_skill_id": {
+      "common.kinematics.inverse_kinematics_3d": 25
+    },
+    "unique_ik_requests": 13,
+    "duplicate_ik_requests": 12
+  },
+  "runtime_incidents_reference": {
+    "seq_72_safety_triggered": {
+      "event_type": "robot.safety_triggered",
+      "reason": "joint_limit:idx26_arm_l_joint6:q=1.7553,range=[-1.7400,1.7400]",
+      "note": "Left-arm joint idx26_arm_l_joint6 is NOT in the 9-DOF g1_right_arm_with_body IK model."
+    },
+    "seq_109_permission_denied": {
+      "error_type": "PermissionDenied",
+      "reason": "safety_stop_active",
+      "note": "RLL Runtime rejected subsequent physical motion while safety_stop was active."
+    }
+  },
+  "deterministic_replay_verification": [
+    {
+      "index": 4,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 8.049116928532385e-15,
+      "fk_pos_err": 6.621429026749288e-05,
+      "fk_ori_err": 0.00012610500403439833,
+      "replay_pos_err": 6.621429026757342e-05,
+      "replay_ori_err": 0.0001261050040343188
+    },
+    {
+      "index": 5,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 8.049116928532385e-15,
+      "fk_pos_err": 6.621429026749288e-05,
+      "fk_ori_err": 0.00012610500403439833,
+      "replay_pos_err": 6.621429026757342e-05,
+      "replay_ori_err": 0.0001261050040343188
+    },
+    {
+      "index": 6,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 8.881784197001252e-15,
+      "fk_pos_err": 0.0003337471739577565,
+      "fk_ori_err": 0.0006881456824607675,
+      "replay_pos_err": 0.0003337471739578291,
+      "replay_ori_err": 0.0006881456824607859
+    },
+    {
+      "index": 7,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 8.176792576364278e-14,
+      "fk_pos_err": 3.813364260357238e-05,
+      "fk_ori_err": 2.9618239495613164e-05,
+      "replay_pos_err": 3.8133642603638686e-05,
+      "replay_ori_err": 2.9618239495762042e-05
+    },
+    {
+      "index": 8,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 6.661338147750939e-16,
+      "fk_pos_err": 6.247916466685957e-05,
+      "fk_ori_err": 5.47034844174783e-05,
+      "replay_pos_err": 6.247916466675603e-05,
+      "replay_ori_err": 5.47034844172502e-05
+    },
+    {
+      "index": 9,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 1.1102230246251565e-15,
+      "fk_pos_err": 6.40940640888808e-05,
+      "fk_ori_err": 5.965189202669609e-05,
+      "replay_pos_err": 6.409406408898885e-05,
+      "replay_ori_err": 5.965189202686538e-05
+    },
+    {
+      "index": 10,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 6.661338147750939e-16,
+      "fk_pos_err": 6.247916466685957e-05,
+      "fk_ori_err": 5.47034844174783e-05,
+      "replay_pos_err": 6.247916466675603e-05,
+      "replay_ori_err": 5.47034844172502e-05
+    },
+    {
+      "index": 17,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 8.049116928532385e-15,
+      "fk_pos_err": 6.621429026749288e-05,
+      "fk_ori_err": 0.00012610500403439833,
+      "replay_pos_err": 6.621429026757342e-05,
+      "replay_ori_err": 0.0001261050040343188
+    },
+    {
+      "index": 18,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 8.881784197001252e-15,
+      "fk_pos_err": 0.0003337471739577565,
+      "fk_ori_err": 0.0006881456824607675,
+      "replay_pos_err": 0.0003337471739578291,
+      "replay_ori_err": 0.0006881456824607859
+    },
+    {
+      "index": 19,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 8.176792576364278e-14,
+      "fk_pos_err": 3.813364260357238e-05,
+      "fk_ori_err": 2.9618239495613164e-05,
+      "replay_pos_err": 3.8133642603638686e-05,
+      "replay_ori_err": 2.9618239495762042e-05
+    },
+    {
+      "index": 20,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 6.661338147750939e-16,
+      "fk_pos_err": 6.247916466685957e-05,
+      "fk_ori_err": 5.47034844174783e-05,
+      "replay_pos_err": 6.247916466675603e-05,
+      "replay_ori_err": 5.47034844172502e-05
+    },
+    {
+      "index": 21,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 1.1102230246251565e-15,
+      "fk_pos_err": 6.40940640888808e-05,
+      "fk_ori_err": 5.965189202669609e-05,
+      "replay_pos_err": 6.409406408898885e-05,
+      "replay_ori_err": 5.965189202686538e-05
+    },
+    {
+      "index": 22,
+      "replay_status": "CONVERGED",
+      "max_q_diff": 6.661338147750939e-16,
+      "fk_pos_err": 6.247916466685957e-05,
+      "fk_ori_err": 5.47034844174783e-05,
+      "replay_pos_err": 6.247916466675603e-05,
+      "replay_ori_err": 5.47034844172502e-05
+    }
+  ],
+  "robot_models": {
+    "model_f7e01afd0c74": {
+      "name": "g1_right_arm_with_body",
+      "dof": 9,
+      "joint_names": [
+        "idx01_body_joint1",
+        "idx02_body_joint2",
+        "idx61_arm_r_joint1",
+        "idx62_arm_r_joint2",
+        "idx63_arm_r_joint3",
+        "idx64_arm_r_joint4",
+        "idx65_arm_r_joint5",
+        "idx66_arm_r_joint6",
+        "idx67_arm_r_joint7"
+      ],
+      "kinematics_type": "serial_chain",
+      "joints": [
+        {
+          "name": "idx01_body_joint1",
+          "joint_type": "prismatic",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin_position": [
+            0.0,
+            0.0,
+            0.6485
+          ],
+          "origin_quaternion": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "lower": 0.0,
+          "upper": 0.55,
+          "home": 0.16996075000991034,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx02_body_joint2",
+          "joint_type": "revolute",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin_position": [
+            0.131,
+            0.0,
+            0.0
+          ],
+          "origin_quaternion": [
+            -0.7071067811865475,
+            0.0,
+            0.0,
+            0.7071067811865477
+          ],
+          "lower": 0.0,
+          "upper": 1.5708,
+          "home": 0.5427351600026308,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx61_arm_r_joint1",
+          "joint_type": "revolute",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin_position": [
+            0.0,
+            -0.3050000000000001,
+            -0.2129999999999999
+          ],
+          "origin_quaternion": [
+            0.0,
+            1.0,
+            -1.1102230246251568e-16,
+            0.0
+          ],
+          "lower": -3.14,
+          "upper": 3.14,
+          "home": 1.0735456000151664,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx62_arm_r_joint2",
+          "joint_type": "revolute",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "origin_quaternion": [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ],
+          "lower": -1.48,
+          "upper": 2.09,
+          "home": -0.2610725499518994,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx63_arm_r_joint3",
+          "joint_type": "revolute",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin_position": [
+            0.0,
+            -0.305,
+            0.0
+          ],
+          "origin_quaternion": [
+            0.5,
+            -0.5,
+            0.5,
+            0.5
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": -0.2799737999775132,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx64_arm_r_joint4",
+          "joint_type": "revolute",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "origin_quaternion": [
+            0.0,
+            -0.7071067811865476,
+            0.7071067811865476,
+            0.0
+          ],
+          "lower": -1.48,
+          "upper": 1.48,
+          "home": 1.2840105999729923,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx65_arm_r_joint5",
+          "joint_type": "revolute",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin_position": [
+            0.0,
+            -0.1975,
+            0.0
+          ],
+          "origin_quaternion": [
+            0.0,
+            -0.7071067811865476,
+            0.7071067811865476,
+            0.0
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": -0.7299805900009602,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx66_arm_r_joint6",
+          "joint_type": "revolute",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin_position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "origin_quaternion": [
+            -0.7071067811865475,
+            0.0,
+            0.0,
+            0.7071067811865477
+          ],
+          "lower": -1.74,
+          "upper": 1.74,
+          "home": -1.494994799994809,
+          "max_velocity": 5.0
+        },
+        {
+          "name": "idx67_arm_r_joint7",
+          "joint_type": "revolute",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin_position": [
+            0.0,
+            -0.1805,
+            0.0
+          ],
+          "origin_quaternion": [
+            0.7071067811865475,
+            0.0,
+            0.0,
+            0.7071067811865477
+          ],
+          "lower": -3.1,
+          "upper": 3.1,
+          "home": 0.18800149999999358,
+          "max_velocity": 5.0
+        }
+      ],
+      "end_effector_offset": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          9.958566616740522e-10
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          2.7755575615628914e-17
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0729999967679959
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "calls": [
+    {
+      "call_index": 1,
+      "original_seq": 15,
+      "tool": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "mode": "compact"
+      },
+      "historical_duration_ms": 574.45,
+      "historical_response_chars": 6171,
+      "historical_outcome": {
+        "metadata_mode": "compact",
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "error": null
+      }
+    },
+    {
+      "call_index": 2,
+      "original_seq": 20,
+      "tool": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "mode": "full"
+      },
+      "historical_duration_ms": 5.09,
+      "historical_response_chars": 21530,
+      "historical_outcome": {
+        "metadata_mode": "full",
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "error": null
+      }
+    },
+    {
+      "call_index": 3,
+      "original_seq": 25,
+      "tool": "create_context",
+      "arguments": {},
+      "historical_duration_ms": 3.87,
+      "historical_response_chars": 341,
+      "historical_outcome": {
+        "execution_mode": "offline",
+        "model": "mock_planar_arm",
+        "model_role": "offline_computation_model",
+        "robot_connected": false,
+        "available_execution_backends": [
+          "computation"
+        ]
+      }
+    },
+    {
+      "call_index": 4,
+      "original_seq": 26,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "mode": "full_pose",
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.5999,
+              0.665
+            ],
+            "orientation": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "frame_id": "base"
+          },
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 7288.01,
+      "historical_response_chars": 2262,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.seed_q",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.1719799216396751,
+          1.4929514942246969,
+          0.20354144093382273,
+          0.7923330067900523,
+          -1.3460182415666198,
+          0.29700560648544405,
+          1.109174913168355,
+          -1.6416911131934169,
+          -1.069069790308895
+        ],
+        "position_error_m": 6.621429026749288e-05,
+        "orientation_error_rad": 0.00012610500403434228,
+        "iterations": 4,
+        "candidate_count": 24,
+        "condition_number": 85.34578405791163,
+        "error": null
+      }
+    },
+    {
+      "call_index": 5,
+      "original_seq": 45,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.5999,
+              0.665
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.169961,
+            0.542735,
+            1.073546,
+            -0.261073,
+            -0.279974,
+            1.284011,
+            -0.729981,
+            -1.494995,
+            0.188002
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 8195.58,
+      "historical_response_chars": 2263,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.1719799216396751,
+          1.4929514942246969,
+          0.20354144093382273,
+          0.7923330067900523,
+          -1.3460182415666198,
+          0.29700560648544405,
+          1.109174913168355,
+          -1.6416911131934169,
+          -1.069069790308895
+        ],
+        "position_error_m": 6.621429026749288e-05,
+        "orientation_error_rad": 0.00012610500403434228,
+        "iterations": 4,
+        "candidate_count": 24,
+        "condition_number": 85.34578405791163,
+        "error": null
+      }
+    },
+    {
+      "call_index": 6,
+      "original_seq": 46,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.4999,
+              0.665
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.1719799216396751,
+            1.4929514942246969,
+            0.20354144093382273,
+            0.7923330067900523,
+            -1.3460182415666198,
+            0.29700560648544405,
+            1.109174913168355,
+            -1.6416911131934169,
+            -1.069069790308895
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 5490.13,
+      "historical_response_chars": 2261,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.294462152753863,
+          1.3274960056234804,
+          2.1468938718207546,
+          -0.5470788489789804,
+          -0.6263320508919843,
+          1.0801429125383843,
+          -2.016854799833277,
+          -1.6247990412259457,
+          -0.1339875370966514
+        ],
+        "position_error_m": 0.0003337471739577565,
+        "orientation_error_rad": 0.0006881456824607675,
+        "iterations": 5,
+        "candidate_count": 26,
+        "condition_number": 51.25855443442563,
+        "error": null
+      }
+    },
+    {
+      "call_index": 7,
+      "original_seq": 47,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.4999,
+              0.82
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.294462152753863,
+            1.3274960056234804,
+            2.1468938718207546,
+            -0.5470788489789804,
+            -0.6263320508919843,
+            1.0801429125383843,
+            -2.016854799833277,
+            -1.6247990412259457,
+            -0.1339875370966514
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 5562.94,
+      "historical_response_chars": 2260,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.09697614128298634,
+          0.7679810762713296,
+          -0.4498595260464353,
+          0.9659563193565058,
+          3.0393176253303067,
+          -0.17815382166897398,
+          3.0410465682604944,
+          -1.681890034770818,
+          -0.6163806618472218
+        ],
+        "position_error_m": 3.813364260357238e-05,
+        "orientation_error_rad": 2.961823949564873e-05,
+        "iterations": 59,
+        "candidate_count": 26,
+        "condition_number": 27.580694012193824,
+        "error": null
+      }
+    },
+    {
+      "call_index": 8,
+      "original_seq": 48,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.777,
+              -0.0338,
+              0.96
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.09697614128298634,
+            0.7679810762713296,
+            -0.4498595260464353,
+            0.9659563193565058,
+            3.0393176253303067,
+            -0.17815382166897398,
+            3.0410465682604944,
+            -1.681890034770818,
+            -0.6163806618472218
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 18621.59,
+      "historical_response_chars": 2264,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.35363145914807953,
+          1.2190758287623575,
+          -0.0319614723506453,
+          1.5539291663969443,
+          -1.6362607454521574,
+          -1.2262441539008107,
+          -1.2499028766002316,
+          1.6235441213256838,
+          -1.934220316824633
+        ],
+        "position_error_m": 6.247916466685957e-05,
+        "orientation_error_rad": 5.47034844174783e-05,
+        "iterations": 5,
+        "candidate_count": 10,
+        "condition_number": 26.231733558802524,
+        "error": null
+      }
+    },
+    {
+      "call_index": 9,
+      "original_seq": 49,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.777,
+              -0.0338,
+              0.855
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.35363145914807953,
+            1.2190758287623575,
+            -0.0319614723506453,
+            1.5539291663969443,
+            -1.6362607454521574,
+            -1.2262441539008107,
+            -1.2499028766002316,
+            1.6235441213256838,
+            -1.934220316824633
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 18477.17,
+      "historical_response_chars": 2258,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.25298053982149893,
+          1.2251829807935994,
+          -0.03349930350036655,
+          1.5521887609315497,
+          -1.632908429474893,
+          -1.2350852665545924,
+          -1.257895068236906,
+          1.6216105112672086,
+          -1.9268582201378
+        ],
+        "position_error_m": 6.40940640888808e-05,
+        "orientation_error_rad": 5.965189202669609e-05,
+        "iterations": 5,
+        "candidate_count": 10,
+        "condition_number": 26.462019728967352,
+        "error": null
+      }
+    },
+    {
+      "call_index": 10,
+      "original_seq": 50,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.777,
+              -0.0338,
+              0.96
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.25298053982149893,
+            1.2251829807935994,
+            -0.03349930350036655,
+            1.5521887609315497,
+            -1.632908429474893,
+            -1.2350852665545924,
+            -1.257895068236906,
+            1.6216105112672086,
+            -1.9268582201378
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 17879.66,
+      "historical_response_chars": 2265,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.35363145914807953,
+          1.2190758287623575,
+          -0.0319614723506453,
+          1.5539291663969443,
+          -1.6362607454521574,
+          -1.2262441539008107,
+          -1.2499028766002316,
+          1.6235441213256838,
+          -1.934220316824633
+        ],
+        "position_error_m": 6.247916466685957e-05,
+        "orientation_error_rad": 5.47034844174783e-05,
+        "iterations": 5,
+        "candidate_count": 10,
+        "condition_number": 26.231733558802524,
+        "error": null
+      }
+    },
+    {
+      "call_index": 11,
+      "original_seq": 58,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.5999,
+              0.665
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.169961,
+            0.542735,
+            1.073546,
+            -0.261073,
+            -0.279974,
+            1.284011,
+            -0.729981,
+            -1.494995,
+            0.188002
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 8303.7,
+      "historical_response_chars": 2263,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.1719799216396751,
+          1.4929514942246969,
+          0.20354144093382273,
+          0.7923330067900523,
+          -1.3460182415666198,
+          0.29700560648544405,
+          1.109174913168355,
+          -1.6416911131934169,
+          -1.069069790308895
+        ],
+        "position_error_m": 6.621429026749288e-05,
+        "orientation_error_rad": 0.00012610500403434228,
+        "iterations": 4,
+        "candidate_count": 24,
+        "condition_number": 85.34578405791163,
+        "error": null
+      }
+    },
+    {
+      "call_index": 12,
+      "original_seq": 59,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.4999,
+              0.665
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.1719799216396751,
+            1.4929514942246969,
+            0.20354144093382273,
+            0.7923330067900523,
+            -1.3460182415666198,
+            0.29700560648544405,
+            1.109174913168355,
+            -1.6416911131934169,
+            -1.069069790308895
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 5584.78,
+      "historical_response_chars": 2261,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.294462152753863,
+          1.3274960056234804,
+          2.1468938718207546,
+          -0.5470788489789804,
+          -0.6263320508919843,
+          1.0801429125383843,
+          -2.016854799833277,
+          -1.6247990412259457,
+          -0.1339875370966514
+        ],
+        "position_error_m": 0.0003337471739577565,
+        "orientation_error_rad": 0.0006881456824607675,
+        "iterations": 5,
+        "candidate_count": 26,
+        "condition_number": 51.25855443442563,
+        "error": null
+      }
+    },
+    {
+      "call_index": 13,
+      "original_seq": 60,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.4999,
+              0.82
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.294462152753863,
+            1.3274960056234804,
+            2.1468938718207546,
+            -0.5470788489789804,
+            -0.6263320508919843,
+            1.0801429125383843,
+            -2.016854799833277,
+            -1.6247990412259457,
+            -0.1339875370966514
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 5575.52,
+      "historical_response_chars": 2262,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.09697614128298634,
+          0.7679810762713296,
+          -0.4498595260464353,
+          0.9659563193565058,
+          3.0393176253303067,
+          -0.17815382166897398,
+          3.0410465682604944,
+          -1.681890034770818,
+          -0.6163806618472218
+        ],
+        "position_error_m": 3.813364260357238e-05,
+        "orientation_error_rad": 2.961823949564873e-05,
+        "iterations": 59,
+        "candidate_count": 26,
+        "condition_number": 27.580694012193824,
+        "error": null
+      }
+    },
+    {
+      "call_index": 14,
+      "original_seq": 61,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.777,
+              -0.0338,
+              0.96
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.09697614128298634,
+            0.7679810762713296,
+            -0.4498595260464353,
+            0.9659563193565058,
+            3.0393176253303067,
+            -0.17815382166897398,
+            3.0410465682604944,
+            -1.681890034770818,
+            -0.6163806618472218
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 18410.54,
+      "historical_response_chars": 2265,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.35363145914807953,
+          1.2190758287623575,
+          -0.0319614723506453,
+          1.5539291663969443,
+          -1.6362607454521574,
+          -1.2262441539008107,
+          -1.2499028766002316,
+          1.6235441213256838,
+          -1.934220316824633
+        ],
+        "position_error_m": 6.247916466685957e-05,
+        "orientation_error_rad": 5.47034844174783e-05,
+        "iterations": 5,
+        "candidate_count": 10,
+        "condition_number": 26.231733558802524,
+        "error": null
+      }
+    },
+    {
+      "call_index": 15,
+      "original_seq": 62,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.777,
+              -0.0338,
+              0.855
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.35363145914807953,
+            1.2190758287623575,
+            -0.0319614723506453,
+            1.5539291663969443,
+            -1.6362607454521574,
+            -1.2262441539008107,
+            -1.2499028766002316,
+            1.6235441213256838,
+            -1.934220316824633
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 19148.57,
+      "historical_response_chars": 2258,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.25298053982149893,
+          1.2251829807935994,
+          -0.03349930350036655,
+          1.5521887609315497,
+          -1.632908429474893,
+          -1.2350852665545924,
+          -1.257895068236906,
+          1.6216105112672086,
+          -1.9268582201378
+        ],
+        "position_error_m": 6.40940640888808e-05,
+        "orientation_error_rad": 5.965189202669609e-05,
+        "iterations": 5,
+        "candidate_count": 10,
+        "condition_number": 26.462019728967352,
+        "error": null
+      }
+    },
+    {
+      "call_index": 16,
+      "original_seq": 63,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.777,
+              -0.0338,
+              0.96
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.25298053982149893,
+            1.2251829807935994,
+            -0.03349930350036655,
+            1.5521887609315497,
+            -1.632908429474893,
+            -1.2350852665545924,
+            -1.257895068236906,
+            1.6216105112672086,
+            -1.9268582201378
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 17930.88,
+      "historical_response_chars": 2264,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.35363145914807953,
+          1.2190758287623575,
+          -0.0319614723506453,
+          1.5539291663969443,
+          -1.6362607454521574,
+          -1.2262441539008107,
+          -1.2499028766002316,
+          1.6235441213256838,
+          -1.934220316824633
+        ],
+        "position_error_m": 6.247916466685957e-05,
+        "orientation_error_rad": 5.47034844174783e-05,
+        "iterations": 5,
+        "candidate_count": 10,
+        "condition_number": 26.231733558802524,
+        "error": null
+      }
+    },
+    {
+      "call_index": 17,
+      "original_seq": 90,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.5999,
+              0.665
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.240468,
+            0.975608,
+            0.625139,
+            0.279408,
+            -0.829388,
+            0.776279,
+            0.21614,
+            -1.570471,
+            -0.458942
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 7743.22,
+      "historical_response_chars": 2263,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.1719799216396751,
+          1.4929514942246969,
+          0.20354144093382273,
+          0.7923330067900523,
+          -1.3460182415666198,
+          0.29700560648544405,
+          1.109174913168355,
+          -1.6416911131934169,
+          -1.069069790308895
+        ],
+        "position_error_m": 6.621429026749288e-05,
+        "orientation_error_rad": 0.00012610500403434228,
+        "iterations": 4,
+        "candidate_count": 25,
+        "condition_number": 85.34578405791163,
+        "error": null
+      }
+    },
+    {
+      "call_index": 18,
+      "original_seq": 91,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.4999,
+              0.665
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.240468,
+            0.975608,
+            0.20354144093382273,
+            0.7923330067900523,
+            -1.3460182415666198,
+            0.29700560648544405,
+            1.109174913168355,
+            -1.6416911131934169,
+            -1.069069790308895
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 5539.15,
+      "historical_response_chars": 2260,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.294462152753863,
+          1.3274960056234804,
+          2.1468938718207546,
+          -0.5470788489789804,
+          -0.6263320508919843,
+          1.0801429125383843,
+          -2.016854799833277,
+          -1.6247990412259457,
+          -0.1339875370966514
+        ],
+        "position_error_m": 0.0003337471739577565,
+        "orientation_error_rad": 0.0006881456824607675,
+        "iterations": 5,
+        "candidate_count": 26,
+        "condition_number": 51.25855443442563,
+        "error": null
+      }
+    },
+    {
+      "call_index": 19,
+      "original_seq": 92,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.4999,
+              0.82
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.240468,
+            0.975608,
+            2.1468938718207546,
+            -0.5470788489789804,
+            -0.6263320508919843,
+            1.0801429125383843,
+            -2.016854799833277,
+            -1.6247990412259457,
+            -0.1339875370966514
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 5435.79,
+      "historical_response_chars": 2262,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.09697614128298634,
+          0.7679810762713296,
+          -0.4498595260464353,
+          0.9659563193565058,
+          3.0393176253303067,
+          -0.17815382166897398,
+          3.0410465682604944,
+          -1.681890034770818,
+          -0.6163806618472218
+        ],
+        "position_error_m": 3.813364260357238e-05,
+        "orientation_error_rad": 2.961823949564873e-05,
+        "iterations": 59,
+        "candidate_count": 26,
+        "condition_number": 27.580694012193824,
+        "error": null
+      }
+    },
+    {
+      "call_index": 20,
+      "original_seq": 93,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.777,
+              -0.0338,
+              0.96
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.240468,
+            0.975608,
+            -0.4498595260464353,
+            0.9659563193565058,
+            3.0393176253303067,
+            -0.17815382166897398,
+            3.0410465682604944,
+            -1.681890034770818,
+            -0.6163806618472218
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 17705.75,
+      "historical_response_chars": 2264,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.35363145914807953,
+          1.2190758287623575,
+          -0.0319614723506453,
+          1.5539291663969443,
+          -1.6362607454521574,
+          -1.2262441539008107,
+          -1.2499028766002316,
+          1.6235441213256838,
+          -1.934220316824633
+        ],
+        "position_error_m": 6.247916466685957e-05,
+        "orientation_error_rad": 5.47034844174783e-05,
+        "iterations": 5,
+        "candidate_count": 10,
+        "condition_number": 26.231733558802524,
+        "error": null
+      }
+    },
+    {
+      "call_index": 21,
+      "original_seq": 94,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.777,
+              -0.0338,
+              0.855
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.240468,
+            0.975608,
+            -0.0319614723506453,
+            1.5539291663969443,
+            -1.6362607454521574,
+            -1.2262441539008107,
+            -1.2499028766002316,
+            1.6235441213256838,
+            -1.934220316824633
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 17808.97,
+      "historical_response_chars": 2256,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.25298053982149893,
+          1.2251829807935994,
+          -0.03349930350036655,
+          1.5521887609315497,
+          -1.632908429474893,
+          -1.2350852665545924,
+          -1.257895068236906,
+          1.6216105112672086,
+          -1.9268582201378
+        ],
+        "position_error_m": 6.40940640888808e-05,
+        "orientation_error_rad": 5.965189202669609e-05,
+        "iterations": 5,
+        "candidate_count": 10,
+        "condition_number": 26.462019728967352,
+        "error": null
+      }
+    },
+    {
+      "call_index": 22,
+      "original_seq": 95,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.777,
+              -0.0338,
+              0.96
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.240468,
+            0.975608,
+            -0.03349930350036655,
+            1.5521887609315497,
+            -1.632908429474893,
+            -1.2350852665545924,
+            -1.257895068236906,
+            1.6216105112672086,
+            -1.9268582201378
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 17908.78,
+      "historical_response_chars": 2265,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.35363145914807953,
+          1.2190758287623575,
+          -0.0319614723506453,
+          1.5539291663969443,
+          -1.6362607454521574,
+          -1.2262441539008107,
+          -1.2499028766002316,
+          1.6235441213256838,
+          -1.934220316824633
+        ],
+        "position_error_m": 6.247916466685957e-05,
+        "orientation_error_rad": 5.47034844174783e-05,
+        "iterations": 5,
+        "candidate_count": 10,
+        "condition_number": 26.231733558802524,
+        "error": null
+      }
+    },
+    {
+      "call_index": 23,
+      "original_seq": 103,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.5999,
+              0.665
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.240468,
+            0.975608,
+            0.625139,
+            0.279408,
+            -0.829388,
+            0.776279,
+            0.21614,
+            -1.570471,
+            -0.458942
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 7741.97,
+      "historical_response_chars": 2263,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.1719799216396751,
+          1.4929514942246969,
+          0.20354144093382273,
+          0.7923330067900523,
+          -1.3460182415666198,
+          0.29700560648544405,
+          1.109174913168355,
+          -1.6416911131934169,
+          -1.069069790308895
+        ],
+        "position_error_m": 6.621429026749288e-05,
+        "orientation_error_rad": 0.00012610500403434228,
+        "iterations": 4,
+        "candidate_count": 25,
+        "condition_number": 85.34578405791163,
+        "error": null
+      }
+    },
+    {
+      "call_index": 24,
+      "original_seq": 104,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.4999,
+              0.665
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.240468,
+            0.975608,
+            0.20354144093382273,
+            0.7923330067900523,
+            -1.3460182415666198,
+            0.29700560648544405,
+            1.109174913168355,
+            -1.6416911131934169,
+            -1.069069790308895
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 5666.84,
+      "historical_response_chars": 2261,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.294462152753863,
+          1.3274960056234804,
+          2.1468938718207546,
+          -0.5470788489789804,
+          -0.6263320508919843,
+          1.0801429125383843,
+          -2.016854799833277,
+          -1.6247990412259457,
+          -0.1339875370966514
+        ],
+        "position_error_m": 0.0003337471739577565,
+        "orientation_error_rad": 0.0006881456824607675,
+        "iterations": 5,
+        "candidate_count": 26,
+        "condition_number": 51.25855443442563,
+        "error": null
+      }
+    },
+    {
+      "call_index": 25,
+      "original_seq": 105,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.7385,
+              -0.4999,
+              0.82
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.240468,
+            0.975608,
+            2.1468938718207546,
+            -0.5470788489789804,
+            -0.6263320508919843,
+            1.0801429125383843,
+            -2.016854799833277,
+            -1.6247990412259457,
+            -0.1339875370966514
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 5544.52,
+      "historical_response_chars": 2262,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.09697614128298634,
+          0.7679810762713296,
+          -0.4498595260464353,
+          0.9659563193565058,
+          3.0393176253303067,
+          -0.17815382166897398,
+          3.0410465682604944,
+          -1.681890034770818,
+          -0.6163806618472218
+        ],
+        "position_error_m": 3.813364260357238e-05,
+        "orientation_error_rad": 2.961823949564873e-05,
+        "iterations": 59,
+        "candidate_count": 26,
+        "condition_number": 27.580694012193824,
+        "error": null
+      }
+    },
+    {
+      "call_index": 26,
+      "original_seq": 106,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.777,
+              -0.0338,
+              0.96
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.240468,
+            0.975608,
+            -0.4498595260464353,
+            0.9659563193565058,
+            3.0393176253303067,
+            -0.17815382166897398,
+            3.0410465682604944,
+            -1.681890034770818,
+            -0.6163806618472218
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 19176.68,
+      "historical_response_chars": 2264,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.35363145914807953,
+          1.2190758287623575,
+          -0.0319614723506453,
+          1.5539291663969443,
+          -1.6362607454521574,
+          -1.2262441539008107,
+          -1.2499028766002316,
+          1.6235441213256838,
+          -1.934220316824633
+        ],
+        "position_error_m": 6.247916466685957e-05,
+        "orientation_error_rad": 5.47034844174783e-05,
+        "iterations": 5,
+        "candidate_count": 10,
+        "condition_number": 26.231733558802524,
+        "error": null
+      }
+    },
+    {
+      "call_index": 27,
+      "original_seq": 107,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.777,
+              -0.0338,
+              0.855
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.240468,
+            0.975608,
+            -0.0319614723506453,
+            1.5539291663969443,
+            -1.6362607454521574,
+            -1.2262441539008107,
+            -1.2499028766002316,
+            1.6235441213256838,
+            -1.934220316824633
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 17902.78,
+      "historical_response_chars": 2257,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.25298053982149893,
+          1.2251829807935994,
+          -0.03349930350036655,
+          1.5521887609315497,
+          -1.632908429474893,
+          -1.2350852665545924,
+          -1.257895068236906,
+          1.6216105112672086,
+          -1.9268582201378
+        ],
+        "position_error_m": 6.40940640888808e-05,
+        "orientation_error_rad": 5.965189202669609e-05,
+        "iterations": 5,
+        "candidate_count": 10,
+        "condition_number": 26.462019728967352,
+        "error": null
+      }
+    },
+    {
+      "call_index": 28,
+      "original_seq": 108,
+      "tool": "execute_skill",
+      "arguments": {
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "inputs": {
+          "target_pose": {
+            "position": [
+              0.777,
+              -0.0338,
+              0.96
+            ],
+            "orientation": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "frame_id": "base"
+          },
+          "mode": "full_pose",
+          "position_tolerance": 0.002,
+          "orientation_tolerance": 0.01,
+          "random_starts": 30,
+          "timeout_s": 20,
+          "large_rotation_correction": true,
+          "seed_q": [
+            0.240468,
+            0.975608,
+            -0.03349930350036655,
+            1.5521887609315497,
+            -1.632908429474893,
+            -1.2350852665545924,
+            -1.257895068236906,
+            1.6216105112672086,
+            -1.9268582201378
+          ],
+          "$robot_model_ref": "model_f7e01afd0c74"
+        },
+        "context_id": "<context_id>"
+      },
+      "historical_duration_ms": 19108.21,
+      "historical_response_chars": 2264,
+      "raw_missing_fields": [
+        "target_pose.$type",
+        "target_pose.timestamp",
+        "robot_model.$type",
+        "robot_model.base_frame",
+        "robot_model.end_effector_frame",
+        "robot_model.capabilities",
+        "robot_model.max_velocity",
+        "robot_model.joint_lower",
+        "robot_model.joint_upper",
+        "robot_model.home_configuration",
+        "inputs.max_iterations",
+        "inputs.damping",
+        "inputs.task_weights",
+        "inputs.joint_weights",
+        "inputs.joint_scales",
+        "inputs.include_alternatives",
+        "inputs.max_solutions",
+        "inputs.characteristic_length_m"
+      ],
+      "historical_outcome": {
+        "mcp_result_status": "success",
+        "ik_status": "CONVERGED",
+        "converged": true,
+        "joint_positions": [
+          0.35363145914807953,
+          1.2190758287623575,
+          -0.0319614723506453,
+          1.5539291663969443,
+          -1.6362607454521574,
+          -1.2262441539008107,
+          -1.2499028766002316,
+          1.6235441213256838,
+          -1.934220316824633
+        ],
+        "position_error_m": 6.247916466685957e-05,
+        "orientation_error_rad": 5.47034844174783e-05,
+        "iterations": 5,
+        "candidate_count": 10,
+        "condition_number": 26.231733558802524,
+        "error": null
+      }
+    },
+    {
+      "call_index": 29,
+      "original_seq": 117,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop reset clear recover",
+        "top_k": 10
+      },
+      "historical_duration_ms": 7.62,
+      "historical_response_chars": 657,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 2,
+        "skill_ids": [
+          "decision.decide_recovery_action",
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 30,
+      "original_seq": 127,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop reset clear recover",
+        "top_k": 10
+      },
+      "historical_duration_ms": 4.03,
+      "historical_response_chars": 657,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 2,
+        "skill_ids": [
+          "decision.decide_recovery_action",
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 31,
+      "original_seq": 132,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop clear reset",
+        "top_k": 10
+      },
+      "historical_duration_ms": 2.84,
+      "historical_response_chars": 370,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 1,
+        "skill_ids": [
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 32,
+      "original_seq": 135,
+      "tool": "list_skills",
+      "arguments": {
+        "domain": "execution"
+      },
+      "historical_duration_ms": 2.6,
+      "historical_response_chars": 1270,
+      "historical_outcome": {
+        "total": 7,
+        "skill_ids": [
+          "execution.close_gripper",
+          "execution.execute_trajectory",
+          "execution.grasp",
+          "execution.move_to_joints",
+          "execution.move_to_pose",
+          "execution.open_gripper",
+          "execution.place"
+        ]
+      }
+    },
+    {
+      "call_index": 33,
+      "original_seq": 140,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety",
+        "top_k": 20
+      },
+      "historical_duration_ms": 2.66,
+      "historical_response_chars": 354,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 1,
+        "skill_ids": [
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 34,
+      "original_seq": 143,
+      "tool": "list_skills",
+      "arguments": {
+        "domain": "feedback"
+      },
+      "historical_duration_ms": 2.12,
+      "historical_response_chars": 2108,
+      "historical_outcome": {
+        "total": 11,
+        "skill_ids": [
+          "feedback.compare_scene_changes",
+          "feedback.detect_collision_event",
+          "feedback.detect_object_slippage",
+          "feedback.diagnose_failure",
+          "feedback.evaluate_task_success",
+          "feedback.verify_grasp",
+          "feedback.verify_insertion",
+          "feedback.verify_lift",
+          "feedback.verify_placement",
+          "feedback.verify_stack",
+          "feedback.verify_target_pose"
+        ]
+      }
+    },
+    {
+      "call_index": 35,
+      "original_seq": 154,
+      "tool": "list_skills",
+      "arguments": {},
+      "historical_duration_ms": 5.61,
+      "historical_response_chars": 16062,
+      "historical_outcome": {
+        "total": 78,
+        "skill_ids": [
+          "common.geometry.coordinate_transform",
+          "common.geometry.decompose_transform",
+          "common.geometry.pose_compose",
+          "common.geometry.pose_inverse",
+          "common.geometry.pose_to_transform",
+          "common.geometry.quat_to_rotmat",
+          "common.geometry.rotmat_to_quat",
+          "common.geometry.transform_compose",
+          "common.geometry.transform_inverse",
+          "common.geometry.transform_to_pose",
+          "common.kinematics.check_joint_limits",
+          "common.kinematics.check_reachability",
+          "common.kinematics.check_reachability_3d",
+          "common.kinematics.compute_jacobian",
+          "common.kinematics.compute_jacobian_6d",
+          "common.kinematics.forward_kinematics",
+          "common.kinematics.forward_kinematics_3d",
+          "common.kinematics.inverse_kinematics",
+          "common.kinematics.inverse_kinematics_3d",
+          "common.math.interpolate_segment",
+          "common.math.normalize_vector",
+          "common.math.transform_points",
+          "common.verification.fk_ik_residual",
+          "common.verification.jacobian_numerical_verification",
+          "common.verification.pose_error",
+          "common.verification.quaternion_validity",
+          "common.verification.rotation_matrix_validity",
+          "common.verification.transform_inverse_consistency",
+          "decision.decide_recovery_action",
+          "decision.generate_task_sequence",
+          "decision.select_grasp_strategy",
+          "decision.select_skill",
+          "decision.select_target_object",
+          "execution.close_gripper",
+          "execution.execute_trajectory",
+          "execution.grasp",
+          "execution.move_to_joints",
+          "execution.move_to_pose",
+          "execution.open_gripper",
+          "execution.place",
+          "feedback.compare_scene_changes",
+          "feedback.detect_collision_event",
+          "feedback.detect_object_slippage",
+          "feedback.diagnose_failure",
+          "feedback.evaluate_task_success",
+          "feedback.verify_grasp",
+          "feedback.verify_insertion",
+          "feedback.verify_lift",
+          "feedback.verify_placement",
+          "feedback.verify_stack",
+          "feedback.verify_target_pose",
+          "perception.depth_to_point_cloud",
+          "perception.detect_contact",
+          "perception.detect_object",
+          "perception.estimate_object_dimensions",
+          "perception.estimate_object_geometry_from_points",
+          "perception.estimate_object_pose",
+          "perception.estimate_robot_state",
+          "perception.get_scene_state",
+          "perception.pass_through_filter",
+          "perception.pixel_to_world_point",
+          "perception.project_points",
+          "perception.remove_outliers",
+          "perception.segment_object",
+          "perception.segment_plane",
+          "perception.unproject_pixels",
+          "perception.voxel_downsample",
+          "planning.check_collision",
+          "planning.compute_grasp_pose",
+          "planning.compute_lift_pose",
+          "planning.compute_placement_pose",
+          "planning.compute_target_pose",
+          "planning.plan_cartesian_trajectory",
+          "planning.plan_trajectory",
+          "planning.solve_constrained_ik",
+          "workflow.cube_lift",
+          "workflow.cube_stack",
+          "workflow.pick_and_place"
+        ]
+      }
+    },
+    {
+      "call_index": 36,
+      "original_seq": 157,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop clear reset recover watchdog",
+        "top_k": 20
+      },
+      "historical_duration_ms": 2.24,
+      "historical_response_chars": 666,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 2,
+        "skill_ids": [
+          "decision.decide_recovery_action",
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 37,
+      "original_seq": 168,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop clear reset recover",
+        "top_k": 30,
+        "category": "common"
+      },
+      "historical_duration_ms": 2.85,
+      "historical_response_chars": 382,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 1,
+        "skill_ids": [
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 38,
+      "original_seq": 171,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "robot state safety stop",
+        "top_k": 30
+      },
+      "historical_duration_ms": 2.54,
+      "historical_response_chars": 1865,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 7,
+        "skill_ids": [
+          "perception.estimate_robot_state",
+          "perception.get_scene_state",
+          "common.kinematics.check_joint_limits",
+          "workflow.cube_stack",
+          "common.kinematics.forward_kinematics",
+          "feedback.detect_collision_event",
+          "planning.check_collision"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 39,
+      "original_seq": 176,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety_stop clear reset recover",
+        "top_k": 30
+      },
+      "historical_duration_ms": 2.92,
+      "historical_response_chars": 417,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 1,
+        "skill_ids": [
+          "decision.decide_recovery_action"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 40,
+      "original_seq": 179,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "stop",
+        "top_k": 30
+      },
+      "historical_duration_ms": 2.29,
+      "historical_response_chars": 167,
+      "historical_outcome": {
+        "match_mode": "no_match",
+        "total": 0,
+        "skill_ids": [],
+        "error": null
+      }
+    },
+    {
+      "call_index": 41,
+      "original_seq": 184,
+      "tool": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "decision.decide_recovery_action",
+        "mode": "full"
+      },
+      "historical_duration_ms": 4.17,
+      "historical_response_chars": 5220,
+      "historical_outcome": {
+        "metadata_mode": "full",
+        "skill_id": "decision.decide_recovery_action",
+        "error": null
+      }
+    },
+    {
+      "call_index": 42,
+      "original_seq": 187,
+      "tool": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "execution.move_to_joints",
+        "mode": "full"
+      },
+      "historical_duration_ms": 4.05,
+      "historical_response_chars": 5795,
+      "historical_outcome": {
+        "metadata_mode": "full",
+        "skill_id": "execution.move_to_joints",
+        "error": null
+      }
+    },
+    {
+      "call_index": 43,
+      "original_seq": 192,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "clear safety stop reset emergency",
+        "top_k": 30
+      },
+      "historical_duration_ms": 2.97,
+      "historical_response_chars": 380,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 1,
+        "skill_ids": [
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 44,
+      "original_seq": 195,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety_stop",
+        "top_k": 30
+      },
+      "historical_duration_ms": 2.9,
+      "historical_response_chars": 174,
+      "historical_outcome": {
+        "match_mode": "no_match",
+        "total": 0,
+        "skill_ids": [],
+        "error": null
+      }
+    },
+    {
+      "call_index": 45,
+      "original_seq": 200,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop clear reset recover",
+        "top_k": 30
+      },
+      "historical_duration_ms": 3.05,
+      "historical_response_chars": 657,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 2,
+        "skill_ids": [
+          "decision.decide_recovery_action",
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 46,
+      "original_seq": 203,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "robot safety",
+        "top_k": 30
+      },
+      "historical_duration_ms": 2.08,
+      "historical_response_chars": 877,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 3,
+        "skill_ids": [
+          "perception.estimate_robot_state",
+          "common.kinematics.check_joint_limits",
+          "common.kinematics.forward_kinematics"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 47,
+      "original_seq": 208,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop clear reset recover",
+        "top_k": 30
+      },
+      "historical_duration_ms": 2.84,
+      "historical_response_chars": 657,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 2,
+        "skill_ids": [
+          "decision.decide_recovery_action",
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 48,
+      "original_seq": 211,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop clear reset recover",
+        "top_k": 30
+      },
+      "historical_duration_ms": 2.12,
+      "historical_response_chars": 657,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 2,
+        "skill_ids": [
+          "decision.decide_recovery_action",
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 49,
+      "original_seq": 224,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop reset clear",
+        "top_k": 5
+      },
+      "historical_duration_ms": 2.92,
+      "historical_response_chars": 369,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 1,
+        "skill_ids": [
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 50,
+      "original_seq": 229,
+      "tool": "list_skills",
+      "arguments": {},
+      "historical_duration_ms": 4.02,
+      "historical_response_chars": 16062,
+      "historical_outcome": {
+        "total": 78,
+        "skill_ids": [
+          "common.geometry.coordinate_transform",
+          "common.geometry.decompose_transform",
+          "common.geometry.pose_compose",
+          "common.geometry.pose_inverse",
+          "common.geometry.pose_to_transform",
+          "common.geometry.quat_to_rotmat",
+          "common.geometry.rotmat_to_quat",
+          "common.geometry.transform_compose",
+          "common.geometry.transform_inverse",
+          "common.geometry.transform_to_pose",
+          "common.kinematics.check_joint_limits",
+          "common.kinematics.check_reachability",
+          "common.kinematics.check_reachability_3d",
+          "common.kinematics.compute_jacobian",
+          "common.kinematics.compute_jacobian_6d",
+          "common.kinematics.forward_kinematics",
+          "common.kinematics.forward_kinematics_3d",
+          "common.kinematics.inverse_kinematics",
+          "common.kinematics.inverse_kinematics_3d",
+          "common.math.interpolate_segment",
+          "common.math.normalize_vector",
+          "common.math.transform_points",
+          "common.verification.fk_ik_residual",
+          "common.verification.jacobian_numerical_verification",
+          "common.verification.pose_error",
+          "common.verification.quaternion_validity",
+          "common.verification.rotation_matrix_validity",
+          "common.verification.transform_inverse_consistency",
+          "decision.decide_recovery_action",
+          "decision.generate_task_sequence",
+          "decision.select_grasp_strategy",
+          "decision.select_skill",
+          "decision.select_target_object",
+          "execution.close_gripper",
+          "execution.execute_trajectory",
+          "execution.grasp",
+          "execution.move_to_joints",
+          "execution.move_to_pose",
+          "execution.open_gripper",
+          "execution.place",
+          "feedback.compare_scene_changes",
+          "feedback.detect_collision_event",
+          "feedback.detect_object_slippage",
+          "feedback.diagnose_failure",
+          "feedback.evaluate_task_success",
+          "feedback.verify_grasp",
+          "feedback.verify_insertion",
+          "feedback.verify_lift",
+          "feedback.verify_placement",
+          "feedback.verify_stack",
+          "feedback.verify_target_pose",
+          "perception.depth_to_point_cloud",
+          "perception.detect_contact",
+          "perception.detect_object",
+          "perception.estimate_object_dimensions",
+          "perception.estimate_object_geometry_from_points",
+          "perception.estimate_object_pose",
+          "perception.estimate_robot_state",
+          "perception.get_scene_state",
+          "perception.pass_through_filter",
+          "perception.pixel_to_world_point",
+          "perception.project_points",
+          "perception.remove_outliers",
+          "perception.segment_object",
+          "perception.segment_plane",
+          "perception.unproject_pixels",
+          "perception.voxel_downsample",
+          "planning.check_collision",
+          "planning.compute_grasp_pose",
+          "planning.compute_lift_pose",
+          "planning.compute_placement_pose",
+          "planning.compute_target_pose",
+          "planning.plan_cartesian_trajectory",
+          "planning.plan_trajectory",
+          "planning.solve_constrained_ik",
+          "workflow.cube_lift",
+          "workflow.cube_stack",
+          "workflow.pick_and_place"
+        ]
+      }
+    },
+    {
+      "call_index": 51,
+      "original_seq": 236,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop clear reset recover runtime",
+        "top_k": 10
+      },
+      "historical_duration_ms": 3.01,
+      "historical_response_chars": 665,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 2,
+        "skill_ids": [
+          "decision.decide_recovery_action",
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 52,
+      "original_seq": 239,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "move joints execution",
+        "top_k": 5
+      },
+      "historical_duration_ms": 2.19,
+      "historical_response_chars": 1329,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 5,
+        "skill_ids": [
+          "execution.move_to_joints",
+          "execution.move_to_pose",
+          "perception.remove_outliers",
+          "execution.close_gripper",
+          "execution.execute_trajectory"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 53,
+      "original_seq": 244,
+      "tool": "get_skill_metadata",
+      "arguments": {
+        "skill_id": "execution.move_to_joints",
+        "mode": "compact"
+      },
+      "historical_duration_ms": 2.83,
+      "historical_response_chars": 1688,
+      "historical_outcome": {
+        "metadata_mode": "compact",
+        "skill_id": "execution.move_to_joints",
+        "error": null
+      }
+    },
+    {
+      "call_index": 54,
+      "original_seq": 257,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop release clear emergency",
+        "top_k": 10
+      },
+      "historical_duration_ms": 2.95,
+      "historical_response_chars": 382,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 1,
+        "skill_ids": [
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 55,
+      "original_seq": 260,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "robot stop safety state",
+        "top_k": 10
+      },
+      "historical_duration_ms": 2.2,
+      "historical_response_chars": 1865,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 7,
+        "skill_ids": [
+          "perception.estimate_robot_state",
+          "perception.get_scene_state",
+          "common.kinematics.check_joint_limits",
+          "workflow.cube_stack",
+          "common.kinematics.forward_kinematics",
+          "feedback.detect_collision_event",
+          "planning.check_collision"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 56,
+      "original_seq": 265,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "reset safety stop clear fault recover",
+        "top_k": 20
+      },
+      "historical_duration_ms": 2.82,
+      "historical_response_chars": 663,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 2,
+        "skill_ids": [
+          "decision.decide_recovery_action",
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 57,
+      "original_seq": 268,
+      "tool": "list_skills",
+      "arguments": {
+        "domain": "execution"
+      },
+      "historical_duration_ms": 2.46,
+      "historical_response_chars": 1270,
+      "historical_outcome": {
+        "total": 7,
+        "skill_ids": [
+          "execution.close_gripper",
+          "execution.execute_trajectory",
+          "execution.grasp",
+          "execution.move_to_joints",
+          "execution.move_to_pose",
+          "execution.open_gripper",
+          "execution.place"
+        ]
+      }
+    },
+    {
+      "call_index": 58,
+      "original_seq": 273,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety_stop clear reset",
+        "top_k": 20,
+        "category": "common"
+      },
+      "historical_duration_ms": 2.53,
+      "historical_response_chars": 190,
+      "historical_outcome": {
+        "match_mode": "no_match",
+        "total": 0,
+        "skill_ids": [],
+        "error": null
+      }
+    },
+    {
+      "call_index": 59,
+      "original_seq": 276,
+      "tool": "list_skills",
+      "arguments": {
+        "domain": "common"
+      },
+      "historical_duration_ms": 2.11,
+      "historical_response_chars": 6358,
+      "historical_outcome": {
+        "total": 28,
+        "skill_ids": [
+          "common.geometry.coordinate_transform",
+          "common.geometry.decompose_transform",
+          "common.geometry.pose_compose",
+          "common.geometry.pose_inverse",
+          "common.geometry.pose_to_transform",
+          "common.geometry.quat_to_rotmat",
+          "common.geometry.rotmat_to_quat",
+          "common.geometry.transform_compose",
+          "common.geometry.transform_inverse",
+          "common.geometry.transform_to_pose",
+          "common.kinematics.check_joint_limits",
+          "common.kinematics.check_reachability",
+          "common.kinematics.check_reachability_3d",
+          "common.kinematics.compute_jacobian",
+          "common.kinematics.compute_jacobian_6d",
+          "common.kinematics.forward_kinematics",
+          "common.kinematics.forward_kinematics_3d",
+          "common.kinematics.inverse_kinematics",
+          "common.kinematics.inverse_kinematics_3d",
+          "common.math.interpolate_segment",
+          "common.math.normalize_vector",
+          "common.math.transform_points",
+          "common.verification.fk_ik_residual",
+          "common.verification.jacobian_numerical_verification",
+          "common.verification.pose_error",
+          "common.verification.quaternion_validity",
+          "common.verification.rotation_matrix_validity",
+          "common.verification.transform_inverse_consistency"
+        ]
+      }
+    },
+    {
+      "call_index": 60,
+      "original_seq": 281,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop clear reset recover",
+        "top_k": 20
+      },
+      "historical_duration_ms": 2.86,
+      "historical_response_chars": 657,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 2,
+        "skill_ids": [
+          "decision.decide_recovery_action",
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 61,
+      "original_seq": 284,
+      "tool": "list_skills",
+      "arguments": {
+        "domain": "feedback"
+      },
+      "historical_duration_ms": 2.04,
+      "historical_response_chars": 2108,
+      "historical_outcome": {
+        "total": 11,
+        "skill_ids": [
+          "feedback.compare_scene_changes",
+          "feedback.detect_collision_event",
+          "feedback.detect_object_slippage",
+          "feedback.diagnose_failure",
+          "feedback.evaluate_task_success",
+          "feedback.verify_grasp",
+          "feedback.verify_insertion",
+          "feedback.verify_lift",
+          "feedback.verify_placement",
+          "feedback.verify_stack",
+          "feedback.verify_target_pose"
+        ]
+      }
+    },
+    {
+      "call_index": 62,
+      "original_seq": 289,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop reset clear",
+        "top_k": 20
+      },
+      "historical_duration_ms": 2.58,
+      "historical_response_chars": 370,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 1,
+        "skill_ids": [
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 63,
+      "original_seq": 292,
+      "tool": "list_skills",
+      "arguments": {
+        "domain": "decision"
+      },
+      "historical_duration_ms": 2.11,
+      "historical_response_chars": 966,
+      "historical_outcome": {
+        "total": 5,
+        "skill_ids": [
+          "decision.decide_recovery_action",
+          "decision.generate_task_sequence",
+          "decision.select_grasp_strategy",
+          "decision.select_skill",
+          "decision.select_target_object"
+        ]
+      }
+    },
+    {
+      "call_index": 64,
+      "original_seq": 297,
+      "tool": "list_skills",
+      "arguments": {
+        "domain": "planning"
+      },
+      "historical_duration_ms": 2.76,
+      "historical_response_chars": 2109,
+      "historical_outcome": {
+        "total": 11,
+        "skill_ids": [
+          "planning.check_collision",
+          "planning.compute_grasp_pose",
+          "planning.compute_lift_pose",
+          "planning.compute_placement_pose",
+          "planning.compute_target_pose",
+          "planning.plan_cartesian_trajectory",
+          "planning.plan_trajectory",
+          "planning.solve_constrained_ik",
+          "workflow.cube_lift",
+          "workflow.cube_stack",
+          "workflow.pick_and_place"
+        ]
+      }
+    },
+    {
+      "call_index": 65,
+      "original_seq": 300,
+      "tool": "list_skills",
+      "arguments": {
+        "domain": "perception"
+      },
+      "historical_duration_ms": 2.11,
+      "historical_response_chars": 3311,
+      "historical_outcome": {
+        "total": 16,
+        "skill_ids": [
+          "perception.depth_to_point_cloud",
+          "perception.detect_contact",
+          "perception.detect_object",
+          "perception.estimate_object_dimensions",
+          "perception.estimate_object_geometry_from_points",
+          "perception.estimate_object_pose",
+          "perception.estimate_robot_state",
+          "perception.get_scene_state",
+          "perception.pass_through_filter",
+          "perception.pixel_to_world_point",
+          "perception.project_points",
+          "perception.remove_outliers",
+          "perception.segment_object",
+          "perception.segment_plane",
+          "perception.unproject_pixels",
+          "perception.voxel_downsample"
+        ]
+      }
+    },
+    {
+      "call_index": 66,
+      "original_seq": 305,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop clear reset release",
+        "top_k": 20
+      },
+      "historical_duration_ms": 3.12,
+      "historical_response_chars": 378,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 1,
+        "skill_ids": [
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 67,
+      "original_seq": 308,
+      "tool": "list_skills",
+      "arguments": {
+        "domain": "execution",
+        "level": "L1"
+      },
+      "historical_duration_ms": 3.15,
+      "historical_response_chars": 14,
+      "historical_outcome": {
+        "total": 0,
+        "skill_ids": []
+      }
+    },
+    {
+      "call_index": 68,
+      "original_seq": 319,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop reset clear fault recover",
+        "top_k": 8
+      },
+      "historical_duration_ms": 3.07,
+      "historical_response_chars": 662,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 2,
+        "skill_ids": [
+          "decision.decide_recovery_action",
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 69,
+      "original_seq": 324,
+      "tool": "list_skills",
+      "arguments": {
+        "domain": "execution"
+      },
+      "historical_duration_ms": 2.57,
+      "historical_response_chars": 1270,
+      "historical_outcome": {
+        "total": 7,
+        "skill_ids": [
+          "execution.close_gripper",
+          "execution.execute_trajectory",
+          "execution.grasp",
+          "execution.move_to_joints",
+          "execution.move_to_pose",
+          "execution.open_gripper",
+          "execution.place"
+        ]
+      }
+    },
+    {
+      "call_index": 70,
+      "original_seq": 327,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop clear reset",
+        "top_k": 10
+      },
+      "historical_duration_ms": 2.2,
+      "historical_response_chars": 370,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 1,
+        "skill_ids": [
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    },
+    {
+      "call_index": 71,
+      "original_seq": 332,
+      "tool": "list_skills",
+      "arguments": {},
+      "historical_duration_ms": 3.55,
+      "historical_response_chars": 16062,
+      "historical_outcome": {
+        "total": 78,
+        "skill_ids": [
+          "common.geometry.coordinate_transform",
+          "common.geometry.decompose_transform",
+          "common.geometry.pose_compose",
+          "common.geometry.pose_inverse",
+          "common.geometry.pose_to_transform",
+          "common.geometry.quat_to_rotmat",
+          "common.geometry.rotmat_to_quat",
+          "common.geometry.transform_compose",
+          "common.geometry.transform_inverse",
+          "common.geometry.transform_to_pose",
+          "common.kinematics.check_joint_limits",
+          "common.kinematics.check_reachability",
+          "common.kinematics.check_reachability_3d",
+          "common.kinematics.compute_jacobian",
+          "common.kinematics.compute_jacobian_6d",
+          "common.kinematics.forward_kinematics",
+          "common.kinematics.forward_kinematics_3d",
+          "common.kinematics.inverse_kinematics",
+          "common.kinematics.inverse_kinematics_3d",
+          "common.math.interpolate_segment",
+          "common.math.normalize_vector",
+          "common.math.transform_points",
+          "common.verification.fk_ik_residual",
+          "common.verification.jacobian_numerical_verification",
+          "common.verification.pose_error",
+          "common.verification.quaternion_validity",
+          "common.verification.rotation_matrix_validity",
+          "common.verification.transform_inverse_consistency",
+          "decision.decide_recovery_action",
+          "decision.generate_task_sequence",
+          "decision.select_grasp_strategy",
+          "decision.select_skill",
+          "decision.select_target_object",
+          "execution.close_gripper",
+          "execution.execute_trajectory",
+          "execution.grasp",
+          "execution.move_to_joints",
+          "execution.move_to_pose",
+          "execution.open_gripper",
+          "execution.place",
+          "feedback.compare_scene_changes",
+          "feedback.detect_collision_event",
+          "feedback.detect_object_slippage",
+          "feedback.diagnose_failure",
+          "feedback.evaluate_task_success",
+          "feedback.verify_grasp",
+          "feedback.verify_insertion",
+          "feedback.verify_lift",
+          "feedback.verify_placement",
+          "feedback.verify_stack",
+          "feedback.verify_target_pose",
+          "perception.depth_to_point_cloud",
+          "perception.detect_contact",
+          "perception.detect_object",
+          "perception.estimate_object_dimensions",
+          "perception.estimate_object_geometry_from_points",
+          "perception.estimate_object_pose",
+          "perception.estimate_robot_state",
+          "perception.get_scene_state",
+          "perception.pass_through_filter",
+          "perception.pixel_to_world_point",
+          "perception.project_points",
+          "perception.remove_outliers",
+          "perception.segment_object",
+          "perception.segment_plane",
+          "perception.unproject_pixels",
+          "perception.voxel_downsample",
+          "planning.check_collision",
+          "planning.compute_grasp_pose",
+          "planning.compute_lift_pose",
+          "planning.compute_placement_pose",
+          "planning.compute_target_pose",
+          "planning.plan_cartesian_trajectory",
+          "planning.plan_trajectory",
+          "planning.solve_constrained_ik",
+          "workflow.cube_lift",
+          "workflow.cube_stack",
+          "workflow.pick_and_place"
+        ]
+      }
+    },
+    {
+      "call_index": 72,
+      "original_seq": 335,
+      "tool": "search_skills",
+      "arguments": {
+        "query": "safety stop",
+        "top_k": 10
+      },
+      "historical_duration_ms": 2.48,
+      "historical_response_chars": 358,
+      "historical_outcome": {
+        "match_mode": "ranked",
+        "total": 1,
+        "skill_ids": [
+          "common.kinematics.check_joint_limits"
+        ],
+        "error": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,589 @@
+{
+  "case_id": "pair01_with_lib_pre",
+  "joint_names": [
+    "idx01_body_joint1",
+    "idx02_body_joint2",
+    "idx61_arm_r_joint1",
+    "idx62_arm_r_joint2",
+    "idx63_arm_r_joint3",
+    "idx64_arm_r_joint4",
+    "idx65_arm_r_joint5",
+    "idx66_arm_r_joint6",
+    "idx67_arm_r_joint7"
+  ],
+  "start_q": [
+    0.169961,
+    0.542735,
+    1.073546,
+    -0.261073,
+    -0.279974,
+    1.284011,
+    -0.729981,
+    -1.494995,
+    0.188001
+  ],
+  "request": {
+    "tool": "execute_skill",
+    "arguments": {
+      "skill_id": "common.kinematics.inverse_kinematics_3d",
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.665
+          ],
+          "orientation": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "frame_id": "base"
+        },
+        "robot_model": {
+          "name": "g1_right_arm_with_body",
+          "dof": 9,
+          "joint_names": [
+            "idx01_body_joint1",
+            "idx02_body_joint2",
+            "idx61_arm_r_joint1",
+            "idx62_arm_r_joint2",
+            "idx63_arm_r_joint3",
+            "idx64_arm_r_joint4",
+            "idx65_arm_r_joint5",
+            "idx66_arm_r_joint6",
+            "idx67_arm_r_joint7"
+          ],
+          "kinematics_type": "serial_chain",
+          "base_frame": "base",
+          "joints": [
+            {
+              "name": "idx01_body_joint1",
+              "joint_type": "prismatic",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                0.0,
+                0.6485
+              ],
+              "origin_quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "lower": 0.0,
+              "upper": 0.55,
+              "home": 0.16996075000991034,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx02_body_joint2",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.131,
+                0.0,
+                0.0
+              ],
+              "origin_quaternion": [
+                -0.7071067811865475,
+                0.0,
+                0.0,
+                0.7071067811865477
+              ],
+              "lower": 0.0,
+              "upper": 1.5708,
+              "home": 0.5427351600026308,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx61_arm_r_joint1",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                -0.3050000000000001,
+                -0.2129999999999999
+              ],
+              "origin_quaternion": [
+                0.0,
+                1.0,
+                -1.1102230246251568e-16,
+                0.0
+              ],
+              "lower": -3.14,
+              "upper": 3.14,
+              "home": 1.0735456000151664,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx62_arm_r_joint2",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "origin_quaternion": [
+                0.5,
+                -0.5,
+                0.5,
+                -0.5
+              ],
+              "lower": -1.48,
+              "upper": 2.09,
+              "home": -0.2610725499518994,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx63_arm_r_joint3",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                -0.305,
+                0.0
+              ],
+              "origin_quaternion": [
+                0.5,
+                -0.5,
+                0.5,
+                0.5
+              ],
+              "lower": -3.1,
+              "upper": 3.1,
+              "home": -0.2799737999775132,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx64_arm_r_joint4",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "origin_quaternion": [
+                0.0,
+                -0.7071067811865476,
+                0.7071067811865476,
+                0.0
+              ],
+              "lower": -1.48,
+              "upper": 1.48,
+              "home": 1.2840105999729923,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx65_arm_r_joint5",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                -0.1975,
+                0.0
+              ],
+              "origin_quaternion": [
+                0.0,
+                -0.7071067811865476,
+                0.7071067811865476,
+                0.0
+              ],
+              "lower": -3.1,
+              "upper": 3.1,
+              "home": -0.7299805900009602,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx66_arm_r_joint6",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "origin_quaternion": [
+                -0.7071067811865475,
+                0.0,
+                0.0,
+                0.7071067811865477
+              ],
+              "lower": -1.74,
+              "upper": 1.74,
+              "home": -1.494994799994809,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx67_arm_r_joint7",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                -0.1805,
+                0.0
+              ],
+              "origin_quaternion": [
+                0.7071067811865475,
+                0.0,
+                0.0,
+                0.7071067811865477
+              ],
+              "lower": -3.1,
+              "upper": 3.1,
+              "home": 0.18800149999999358,
+              "max_velocity": 5.0
+            }
+          ],
+          "end_effector_offset": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              9.958566616740522e-10
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              2.7755575615628914e-17
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0729999967679959
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "mode": "full_pose",
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.02,
+        "random_starts": 30,
+        "timeout_s": 20.0,
+        "large_rotation_correction": true,
+        "include_alternatives": false,
+        "seed_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188001
+        ]
+      },
+      "context_id": "<context_id>"
+    }
+  },
+  "response": {
+    "run_id": "<run_id>",
+    "context_id": "<context_id>",
+    "result": {
+      "skill_id": "common.kinematics.inverse_kinematics_3d",
+      "status": "success",
+      "outputs": {
+        "joint_positions": [
+          0.17932256001486796,
+          1.3733007597769702,
+          -0.16837789341333487,
+          0.5495499729844998,
+          1.911441823953425,
+          0.33697757006436707,
+          1.228948077924292,
+          1.703698795821714,
+          2.437004987902922
+        ],
+        "converged": true,
+        "status": "CONVERGED",
+        "position_error_m": 6.685226657535375e-05,
+        "orientation_error_rad": 5.90076554575912e-05,
+        "iterations": 10,
+        "candidate_count": 22,
+        "alternatives": [],
+        "best_attempt_joint_positions": [
+          0.17932256001486796,
+          1.3733007597769702,
+          -0.16837789341333487,
+          0.5495499729844998,
+          1.911441823953425,
+          0.33697757006436707,
+          1.228948077924292,
+          1.703698795821714,
+          2.437004987902922
+        ],
+        "best_attempt_position_error_m": 6.685226657535375e-05,
+        "best_attempt_orientation_error_rad": 5.90076554575912e-05,
+        "position_reachable": true,
+        "pose_reachable": true,
+        "reachability_evidence": "ik_solution",
+        "seed_status_counts": {
+          "SEED_MAX_ITERATIONS": 10,
+          "SEED_CONVERGED": 22
+        },
+        "final_damping": 0.050805263425290854,
+        "budget_exhausted": false,
+        "redundancy_optimized": false,
+        "stall_reason": null,
+        "diagnostic_configuration": "solution",
+        "diagnostic_scale_available": true,
+        "condition_number": 98.65968013948768,
+        "singular_at_solution": false,
+        "primary_task_full_row_rank": true,
+        "primary_task_exact": true,
+        "least_squares_projection_preserved": true,
+        "null_space_dimension": 3,
+        "rank_z": 6,
+        "sigma_min_z": 9.696508922005918,
+        "sigma_ratio_z": 0.01575690644977244,
+        "near_singular": false
+      },
+      "error": "",
+      "error_type": "",
+      "error_code": "",
+      "error_details": {},
+      "recoverable": false,
+      "execution_time_ms": 10123.816981000004,
+      "verification": {
+        "passed": true,
+        "checks": {
+          "status_valid": true,
+          "solution_consistent": true
+        },
+        "message": ""
+      },
+      "source": "mock",
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "none",
+        "validation_environment": "offline",
+        "adapter_source": "none",
+        "execution_mode": "computation"
+      },
+      "logs": [
+        "execute: common.kinematics.inverse_kinematics_3d",
+        "dependencies: ok",
+        "validate: passed",
+        "execute: done",
+        "verify: passed"
+      ],
+      "timestamp": 0.0
+    },
+    "error": null,
+    "diagnostics": {
+      "execution_mode": "offline",
+      "outcome_category": "converged",
+      "cache_hit": false,
+      "status_layers": {
+        "mcp_call_succeeded": true,
+        "numerical_converged": true,
+        "controlled_joints_static_limits": "satisfied",
+        "whole_body_dynamic_safety": "not_evaluated",
+        "task_completed": "not_evaluated",
+        "execution_authorized": false
+      },
+      "model_coverage": {
+        "model_name": "g1_right_arm_with_body",
+        "kinematics_type": "serial_chain",
+        "dof": 9,
+        "modeled_joint_names": [
+          "idx01_body_joint1",
+          "idx02_body_joint2",
+          "idx61_arm_r_joint1",
+          "idx62_arm_r_joint2",
+          "idx63_arm_r_joint3",
+          "idx64_arm_r_joint4",
+          "idx65_arm_r_joint5",
+          "idx66_arm_r_joint6",
+          "idx67_arm_r_joint7"
+        ],
+        "modeled_joint_types": [
+          "prismatic",
+          "revolute",
+          "revolute",
+          "revolute",
+          "revolute",
+          "revolute",
+          "revolute",
+          "revolute",
+          "revolute"
+        ],
+        "modeled_joint_units": [
+          "m",
+          "rad",
+          "rad",
+          "rad",
+          "rad",
+          "rad",
+          "rad",
+          "rad",
+          "rad"
+        ],
+        "base_frame": "base",
+        "base_frame_explicit": true,
+        "end_effector_frame": "ee",
+        "end_effector_frame_explicit": false,
+        "whole_body_state_provided": false,
+        "dynamics_model_provided": false
+      },
+      "checked_items": [
+        "modeled_chain_fk_position_error",
+        "modeled_chain_fk_orientation_error",
+        "modeled_joints_static_hard_limits"
+      ],
+      "unchecked_items": [
+        "unmodeled_joints",
+        "whole_body_kinematic_coupling",
+        "whole_body_dynamic_safety",
+        "self_collision_and_environment_collision",
+        "trajectory_continuity_and_execution_duration",
+        "physical_task_completion"
+      ],
+      "joint_limit_margins": {
+        "evaluated_on": "solution",
+        "within_limits": true,
+        "min_margin": 0.03630120417828597,
+        "min_margin_joint": "idx66_arm_r_joint6",
+        "min_margin_unit": "rad",
+        "min_margin_by_unit": {
+          "m": {
+            "value": 0.17932256001486796,
+            "joint": "idx01_body_joint1",
+            "unit": "m"
+          },
+          "rad": {
+            "value": 0.03630120417828597,
+            "joint": "idx66_arm_r_joint6",
+            "unit": "rad"
+          }
+        },
+        "near_limit_joints": [
+          {
+            "joint": "idx66_arm_r_joint6",
+            "unit": "rad",
+            "min_margin": 0.03630120417828597,
+            "bound": "upper"
+          }
+        ]
+      },
+      "implicit_defaults_used": [
+        "robot_model.end_effector_frame (omitted; defaulted to 'ee')",
+        "robot_model.capabilities (omitted)",
+        "robot_model.max_velocity (omitted; joint velocity limits not evaluated)"
+      ],
+      "input_limitations": [
+        "Bare numeric joint vectors (e.g., seed_q / joint_positions without joint names) cannot detect permuted joint ordering; values are interpreted strictly in robot_model.joint_names order."
+      ],
+      "safety_notice": "Offline computation/check result only: does NOT evaluate whole-body dynamic safety, unmodeled joints, collision, or physical task completion, and does NOT authorize direct execution."
+    }
+  },
+  "source": "pair01_with_lib_s42/trace.jsonl#seq=56 (matched to act_1798189405397_3, task_fingerprint=bab1d7cc2a88650e)",
+  "notes": {
+    "task_id": "tube_rack_to_centrifuge",
+    "seed": 42,
+    "task_fingerprint": "bab1d7cc2a88650e",
+    "matched_action_id": "act_1798189405397_3",
+    "model_coverage": "9-DOF g1_right_arm_with_body (torso idx01/idx02 + right arm idx61..idx67); does NOT include left arm (arm_l / gripper_l) or static_lab_centrifuge.",
+    "include_alternatives_in_run": false,
+    "replay_collision_reference": {
+      "contact_time_s": 1.1417,
+      "contact_pair": "static_lab_centrifuge/gripper_l_inner_link4",
+      "log_final_errors": {
+        "idx01_body_joint1_m": 0.19593,
+        "idx02_body_joint2_rad": -0.11805
+      },
+      "replay_errors": {
+        "idx01_body_joint1": 0.196065,
+        "idx02_body_joint2": -0.117971,
+        "idx61_arm_r_joint1": 0.0,
+        "idx62_arm_r_joint2": 0.0,
+        "idx63_arm_r_joint3": 0.0,
+        "idx64_arm_r_joint4": 0.0,
+        "idx65_arm_r_joint5": 0.0,
+        "idx66_arm_r_joint6": -0.0,
+        "idx67_arm_r_joint7": 0.0
+      },
+      "safety_triggered": false
+    },
+    "seq_32_pose_validation_failure": {
+      "original_seq_mcp": 32,
+      "original_seq_python_result": 33,
+      "cause": "Caller sent 'quaternion' instead of 'orientation' in target_pose; strict Pose schema rejected unknown field with generic message lacking field path and allowed schema.",
+      "raw_target_pose": {
+        "position": [
+          0.7385,
+          -0.5999,
+          0.665
+        ],
+        "quaternion": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "frame_id": "base",
+        "valid": true
+      },
+      "historical_error": {
+        "error_code": "VALIDATION_ERROR",
+        "failure_category": "input_error",
+        "message": "Unknown data field | {'type_name': 'Pose'}",
+        "details": {
+          "type_name": "Pose"
+        },
+        "skill_id": "common.kinematics.inverse_kinematics_3d",
+        "recoverable": true,
+        "code": "validation_error"
+      }
+    }
+  }
+}

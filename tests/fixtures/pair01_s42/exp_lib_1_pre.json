@@ -1,0 +1,433 @@
+{
+  "case_id": "exp_lib_1_pre",
+  "joint_names": [
+    "idx01_body_joint1",
+    "idx02_body_joint2",
+    "idx61_arm_r_joint1",
+    "idx62_arm_r_joint2",
+    "idx63_arm_r_joint3",
+    "idx64_arm_r_joint4",
+    "idx65_arm_r_joint5",
+    "idx66_arm_r_joint6",
+    "idx67_arm_r_joint7"
+  ],
+  "start_q": [
+    0.169961,
+    0.542735,
+    1.073546,
+    -0.261073,
+    -0.279974,
+    1.284011,
+    -0.729981,
+    -1.494995,
+    0.188002
+  ],
+  "request": {
+    "tool": "execute_skill",
+    "arguments": {
+      "skill_id": "common.kinematics.inverse_kinematics_3d",
+      "inputs": {
+        "target_pose": {
+          "position": [
+            0.7385,
+            -0.5999,
+            0.665
+          ],
+          "orientation": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "frame_id": "base"
+        },
+        "robot_model": {
+          "name": "g1_right_arm_with_body",
+          "dof": 9,
+          "joint_names": [
+            "idx01_body_joint1",
+            "idx02_body_joint2",
+            "idx61_arm_r_joint1",
+            "idx62_arm_r_joint2",
+            "idx63_arm_r_joint3",
+            "idx64_arm_r_joint4",
+            "idx65_arm_r_joint5",
+            "idx66_arm_r_joint6",
+            "idx67_arm_r_joint7"
+          ],
+          "kinematics_type": "serial_chain",
+          "joints": [
+            {
+              "name": "idx01_body_joint1",
+              "joint_type": "prismatic",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                0.0,
+                0.6485
+              ],
+              "origin_quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "lower": 0.0,
+              "upper": 0.55,
+              "home": 0.16996075000991034,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx02_body_joint2",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.131,
+                0.0,
+                0.0
+              ],
+              "origin_quaternion": [
+                -0.7071067811865475,
+                0.0,
+                0.0,
+                0.7071067811865477
+              ],
+              "lower": 0.0,
+              "upper": 1.5708,
+              "home": 0.5427351600026308,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx61_arm_r_joint1",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                -0.3050000000000001,
+                -0.2129999999999999
+              ],
+              "origin_quaternion": [
+                0.0,
+                1.0,
+                -1.1102230246251568e-16,
+                0.0
+              ],
+              "lower": -3.14,
+              "upper": 3.14,
+              "home": 1.0735456000151664,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx62_arm_r_joint2",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "origin_quaternion": [
+                0.5,
+                -0.5,
+                0.5,
+                -0.5
+              ],
+              "lower": -1.48,
+              "upper": 2.09,
+              "home": -0.2610725499518994,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx63_arm_r_joint3",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                -0.305,
+                0.0
+              ],
+              "origin_quaternion": [
+                0.5,
+                -0.5,
+                0.5,
+                0.5
+              ],
+              "lower": -3.1,
+              "upper": 3.1,
+              "home": -0.2799737999775132,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx64_arm_r_joint4",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "origin_quaternion": [
+                0.0,
+                -0.7071067811865476,
+                0.7071067811865476,
+                0.0
+              ],
+              "lower": -1.48,
+              "upper": 1.48,
+              "home": 1.2840105999729923,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx65_arm_r_joint5",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                -0.1975,
+                0.0
+              ],
+              "origin_quaternion": [
+                0.0,
+                -0.7071067811865476,
+                0.7071067811865476,
+                0.0
+              ],
+              "lower": -3.1,
+              "upper": 3.1,
+              "home": -0.7299805900009602,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx66_arm_r_joint6",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "origin_quaternion": [
+                -0.7071067811865475,
+                0.0,
+                0.0,
+                0.7071067811865477
+              ],
+              "lower": -1.74,
+              "upper": 1.74,
+              "home": -1.494994799994809,
+              "max_velocity": 5.0
+            },
+            {
+              "name": "idx67_arm_r_joint7",
+              "joint_type": "revolute",
+              "axis": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "origin_position": [
+                0.0,
+                -0.1805,
+                0.0
+              ],
+              "origin_quaternion": [
+                0.7071067811865475,
+                0.0,
+                0.0,
+                0.7071067811865477
+              ],
+              "lower": -3.1,
+              "upper": 3.1,
+              "home": 0.18800149999999358,
+              "max_velocity": 5.0
+            }
+          ],
+          "end_effector_offset": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              9.958566616740522e-10
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              2.7755575615628914e-17
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0729999967679959
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "mode": "full_pose",
+        "position_tolerance": 0.002,
+        "orientation_tolerance": 0.01,
+        "random_starts": 30,
+        "timeout_s": 20,
+        "large_rotation_correction": true,
+        "seed_q": [
+          0.169961,
+          0.542735,
+          1.073546,
+          -0.261073,
+          -0.279974,
+          1.284011,
+          -0.729981,
+          -1.494995,
+          0.188002
+        ]
+      },
+      "context_id": "<context_id>"
+    }
+  },
+  "response": {
+    "run_id": "<run_id>",
+    "context_id": "<context_id>",
+    "result": {
+      "skill_id": "common.kinematics.inverse_kinematics_3d",
+      "status": "success",
+      "outputs": {
+        "joint_positions": [
+          0.1719799216396751,
+          1.4929514942246969,
+          0.20354144093382273,
+          0.7923330067900523,
+          -1.3460182415666198,
+          0.29700560648544405,
+          1.109174913168355,
+          -1.6416911131934169,
+          -1.069069790308895
+        ],
+        "converged": true,
+        "status": "CONVERGED",
+        "position_error_m": 6.621429026749288e-05,
+        "orientation_error_rad": 0.00012610500403434228,
+        "iterations": 4,
+        "candidate_count": 24,
+        "alternatives": [],
+        "best_attempt_joint_positions": [
+          0.1719799216396751,
+          1.4929514942246969,
+          0.20354144093382273,
+          0.7923330067900523,
+          -1.3460182415666198,
+          0.29700560648544405,
+          1.109174913168355,
+          -1.6416911131934169,
+          -1.069069790308895
+        ],
+        "best_attempt_position_error_m": 6.621429026749288e-05,
+        "best_attempt_orientation_error_rad": 0.00012610500403434228,
+        "position_reachable": true,
+        "pose_reachable": true,
+        "reachability_evidence": "ik_solution",
+        "seed_status_counts": {
+          "SEED_MAX_ITERATIONS": 8,
+          "SEED_CONVERGED": 24
+        },
+        "final_damping": 3.7037037037037037e-05,
+        "budget_exhausted": false,
+        "redundancy_optimized": false,
+        "stall_reason": null,
+        "diagnostic_configuration": "solution",
+        "diagnostic_scale_available": true,
+        "condition_number": 85.34578405791163,
+        "singular_at_solution": false,
+        "primary_task_full_row_rank": true,
+        "primary_task_exact": true,
+        "least_squares_projection_preserved": true,
+        "null_space_dimension": 3,
+        "rank_z": 6,
+        "sigma_min_z": 18.093704837953183,
+        "sigma_ratio_z": 0.029087607966944543,
+        "near_singular": false
+      },
+      "error": "",
+      "error_type": "",
+      "error_code": "",
+      "error_details": {},
+      "recoverable": false,
+      "execution_time_ms": 8190.082621000329,
+      "verification": {
+        "passed": true,
+        "checks": {
+          "status_valid": true,
+          "solution_consistent": true
+        },
+        "message": ""
+      },
+      "source": "mock",
+      "provenance": {
+        "execution_source": "computation",
+        "observation_source": "none",
+        "adapter_type": "none",
+        "validation_environment": "offline",
+        "adapter_source": "none",
+        "execution_mode": "computation"
+      },
+      "logs": [
+        "execute: common.kinematics.inverse_kinematics_3d",
+        "dependencies: ok",
+        "validate: passed",
+        "execute: done",
+        "verify: passed"
+      ],
+      "timestamp": 0.0
+    },
+    "error": null
+  },
+  "source": "exp_lib_1/trace.jsonl#seq=45 + retest_igLh3A/alternatives.json",
+  "notes": {
+    "distinct_from_pair01": true,
+    "historical_run": "exp_lib_1 (25/25 IK calls CONVERGED; ori_tol=0.01 rad vs pair01 ori_tol=0.02 rad; raw robot_model omitted base_frame).",
+    "known_collision_alternatives_summary": {
+      "total_deduped_candidates_in_retest": 24,
+      "replayed_in_agent": 11,
+      "replayed_colliding_count": 11,
+      "untested_remaining_candidates": 13,
+      "caveat": "Cannot infer that the remaining 13 deduplicated candidates collide or that the task is unreachable."
+    }
+  }
+}

@@ -53,35 +53,63 @@ def encode(value):
     raise ValidationError("Unsupported output type", type_name=type(value).__name__)
 
 
-def decode(value, expected=None):
+DATA_TYPE_EXAMPLES = {
+    "Pose": {"position": [0.5, 0.0, 0.5], "orientation": [0.0, 0.0, 0.0, 1.0], "frame_id": "base"},
+    "JointVector": {"values": [0.0, 0.0, 0.0], "names": ["j1", "j2", "j3"]},
+}
+
+
+def decode(value, expected=None, *, path: str = ""):
     if expected in ARRAY_TYPES:
         array = np.asarray(value, dtype=float)
         if not np.all(np.isfinite(array)):
-            raise ValidationError("Array must contain finite numbers")
+            raise ValidationError("Array must contain finite numbers", field_path=path or None)
         return array
     if isinstance(value, list):
-        return [decode(item) for item in value]
+        return [decode(item, path=f"{path}[{i}]" if path else f"[{i}]") for i, item in enumerate(value)]
     if not isinstance(value, dict):
         if isinstance(value, float) and not math.isfinite(value):
-            raise ValidationError("Number must be finite")
+            raise ValidationError("Number must be finite", field_path=path or None)
         return value
     tag = value.get("$type", expected if expected in DATA_TYPES else None)
     if tag is None:
-        return {k: decode(v) for k, v in value.items()}
+        return {k: decode(v, path=f"{path}.{k}" if path else str(k)) for k, v in value.items()}
     if tag not in DATA_TYPES or (expected in DATA_TYPES and tag != expected):
-        raise ValidationError("Unsupported or conflicting data type", expected=expected)
+        raise ValidationError("Unsupported or conflicting data type", expected=expected, field_path=path or None)
     cls = DATA_TYPES[tag]
     names = {f.name for f in fields(cls)}
-    if set(value) - names - {"$type"}:
-        raise ValidationError("Unknown data field", type_name=tag)
-    data = {k: decode(v) for k, v in value.items() if k != "$type"}
+    unknown = sorted(set(value) - names - {"$type"})
+    if unknown:
+        unknown_paths = [f"{path}.{k}" if path else k for k in unknown]
+        details = {
+            "type_name": tag,
+            "field_path": path or tag,
+            "unknown_fields": unknown,
+            "unknown_field_paths": unknown_paths,
+            "allowed_fields": sorted(names),
+        }
+        if tag in DATA_TYPE_EXAMPLES:
+            details["minimal_example"] = DATA_TYPE_EXAMPLES[tag]
+        if cls is Pose and any("quat" in field.lower() for field in unknown):
+            details["hint"] = (
+                "Pose uses 'orientation' (4-element xyzw quaternion [x, y, z, w]), not 'quaternion'."
+            )
+        raise ValidationError(
+            f"Unknown data field(s) on {tag}: {', '.join(unknown_paths)}; "
+            f"allowed fields: {', '.join(sorted(names))}",
+            **details,
+        )
+    data = {k: decode(v, path=f"{path}.{k}" if path else str(k)) for k, v in value.items() if k != "$type"}
     if cls is Trajectory:
         kind = "JointVector" if data.get("kind", "joint") == "joint" else "Pose"
-        data["points"] = [decode(point, kind) for point in value.get("points", [])]
+        data["points"] = [
+            decode(point, kind, path=f"{path}.points[{i}]" if path else f"points[{i}]")
+            for i, point in enumerate(value.get("points", []))
+        ]
     if cls is ObjectState:
-        data["pose"] = decode(value.get("pose"), "Pose")
+        data["pose"] = decode(value.get("pose"), "Pose", path=f"{path}.pose" if path else "pose")
         if not isinstance(data["pose"], Pose):
-            raise ValidationError("ObjectState requires a Pose")
+            raise ValidationError("ObjectState requires a Pose", field_path=f"{path}.pose" if path else "pose")
     if cls is RobotCapabilities:
         data = _decode_capabilities(data)
     if cls is RobotModel:

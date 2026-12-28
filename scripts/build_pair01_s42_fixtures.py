@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Build desensitized pair01_s42 fixtures (read-only from RLL-agent runs)."""
+from __future__ import annotations
+
+import copy
+import json
+import os
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+OUT_DIR = REPO_ROOT / "tests" / "fixtures" / "pair01_s42"
+
+if os.name == "nt":
+    RLL_ROOT = Path(r"\\wsl$\Ubuntu-26.04\home\xlufe\rll_full\RLL-agent")
+else:
+    RLL_ROOT = Path("/home/xlufe/rll_full/RLL-agent")
+
+
+def _sanitize_mcp_args(args: dict) -> dict:
+    clean = copy.deepcopy(args)
+    if "context_id" in clean:
+        clean["context_id"] = "<context_id>"
+    return clean
+
+
+def _sanitize_mcp_response(resp: dict) -> dict:
+    clean = copy.deepcopy(resp)
+    if "run_id" in clean:
+        clean["run_id"] = "<run_id>"
+    if "context_id" in clean:
+        clean["context_id"] = "<context_id>"
+    if isinstance(clean.get("result"), dict) and "timestamp" in clean["result"]:
+        clean["result"]["timestamp"] = 0.0
+    return clean
+
+
+def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 1. pair01_with_lib_pre (seq 56 matched to act_1798189405397_3) + seq 32 Pose error ref
+    wl_lines = [
+        json.loads(l)
+        for l in (RLL_ROOT / "runs" / "pair01_with_lib_s42" / "trace.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    r32 = next(r for r in wl_lines if r.get("seq") == 32)
+    r56 = next(r for r in wl_lines if r.get("seq") == 56)
+    wl_pre_replay = json.loads((RLL_ROOT / "_runs" / "retest_igLh3A" / "pair01_pregrasp.json").read_text(encoding="utf-8"))
+    alts_11 = json.loads((RLL_ROOT / "_runs" / "retest_igLh3A" / "alternatives.json").read_text(encoding="utf-8"))
+
+    joint_names = list(r56["arguments"]["inputs"]["robot_model"]["joint_names"])
+    start_q = list(r56["arguments"]["inputs"]["seed_q"])
+
+    pair01_with_lib = {
+        "case_id": "pair01_with_lib_pre",
+        "joint_names": joint_names,
+        "start_q": start_q,
+        "request": {
+            "tool": "execute_skill",
+            "arguments": _sanitize_mcp_args(r56["arguments"]),
+        },
+        "response": _sanitize_mcp_response(r56["result"]),
+        "source": "pair01_with_lib_s42/trace.jsonl#seq=56 (matched to act_1798189405397_3, task_fingerprint=bab1d7cc2a88650e)",
+        "notes": {
+            "task_id": "tube_rack_to_centrifuge",
+            "seed": 42,
+            "task_fingerprint": "bab1d7cc2a88650e",
+            "matched_action_id": "act_1798189405397_3",
+            "model_coverage": "9-DOF g1_right_arm_with_body (torso idx01/idx02 + right arm idx61..idx67); does NOT include left arm (arm_l / gripper_l) or static_lab_centrifuge.",
+            "include_alternatives_in_run": False,
+            "replay_collision_reference": {
+                "contact_time_s": 1.1417,
+                "contact_pair": "static_lab_centrifuge/gripper_l_inner_link4",
+                "log_final_errors": {"idx01_body_joint1_m": 0.19593, "idx02_body_joint2_rad": -0.11805},
+                "replay_errors": wl_pre_replay["errors"],
+                "safety_triggered": wl_pre_replay["safety"],
+            },
+            "seq_32_pose_validation_failure": {
+                "original_seq_mcp": 32,
+                "original_seq_python_result": 33,
+                "cause": "Caller sent 'quaternion' instead of 'orientation' in target_pose; strict Pose schema rejected unknown field with generic message lacking field path and allowed schema.",
+                "raw_target_pose": copy.deepcopy(r32["arguments"]["inputs"]["target_pose"]),
+                "historical_error": copy.deepcopy(r32["result"]["error"]),
+            },
+        },
+    }
+    (OUT_DIR / "pair01_with_lib_pre.json").write_text(
+        json.dumps(pair01_with_lib, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+    # 2. pair01_no_lib_pre (risk reference only, request=null, response=null)
+    nl_events = [
+        json.loads(l)
+        for l in (RLL_ROOT / "runs" / "pair01_no_lib_s42" / "events.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    nl_first_move = next(
+        e for e in nl_events
+        if e.get("type") == "action.requested" and (e.get("payload") or {}).get("kind") == "move_joints"
+    )
+    nl_pre_replay = json.loads((RLL_ROOT / "_runs" / "retest_igLh3A" / "pair01_nolib_pregrasp.json").read_text(encoding="utf-8"))
+    nl_targets = nl_first_move["payload"]["request"]["targets"]
+    pair01_no_lib = {
+        "case_id": "pair01_no_lib_pre",
+        "joint_names": joint_names,
+        "start_q": start_q,
+        "request": None,
+        "response": None,
+        "source": "pair01_no_lib_s42/events.jsonl (act_1798190095665_2) + retest_igLh3A/pair01_nolib_pregrasp.json",
+        "notes": {
+            "task_id": "tube_rack_to_centrifuge",
+            "seed": 42,
+            "task_fingerprint": "bab1d7cc2a88650e",
+            "risk_reference_only": True,
+            "motion_target_origin": "Generated by no-lib Python program (rev_0010 run_sequence) without MCP skill calls; sent via move_joints action act_1798190095665_2.",
+            "commanded_q": [nl_targets[n] for n in joint_names],
+            "replay_collision_reference": {
+                "contact_time_s": 1.4083,
+                "contact_pair": "static_lab_centrifuge/gripper_l_inner_link4",
+                "log_final_errors": {"idx01_body_joint1_m": 0.15354, "idx02_body_joint2_rad": -0.10713},
+                "replay_errors": nl_pre_replay["errors"],
+                "safety_triggered": nl_pre_replay["safety"],
+            },
+        },
+    }
+    (OUT_DIR / "pair01_no_lib_pre.json").write_text(
+        json.dumps(pair01_no_lib, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+    # 3. exp_lib_1_pre (historical exp_lib_1 seq 45, distinct from pair01)
+    exp_lines = [
+        json.loads(l)
+        for l in (RLL_ROOT / "runs" / "exp_lib_1" / "trace.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    r45 = next(r for r in exp_lines if r.get("seq") == 45)
+    exp_lib_1_pre = {
+        "case_id": "exp_lib_1_pre",
+        "joint_names": list(r45["arguments"]["inputs"]["robot_model"]["joint_names"]),
+        "start_q": list(r45["arguments"]["inputs"]["seed_q"]),
+        "request": {
+            "tool": "execute_skill",
+            "arguments": _sanitize_mcp_args(r45["arguments"]),
+        },
+        "response": _sanitize_mcp_response(r45["result"]),
+        "source": "exp_lib_1/trace.jsonl#seq=45 + retest_igLh3A/alternatives.json",
+        "notes": {
+            "distinct_from_pair01": True,
+            "historical_run": "exp_lib_1 (25/25 IK calls CONVERGED; ori_tol=0.01 rad vs pair01 ori_tol=0.02 rad; raw robot_model omitted base_frame).",
+            "known_collision_alternatives_summary": {
+                "total_deduped_candidates_in_retest": 24,
+                "replayed_in_agent": len(alts_11),
+                "replayed_colliding_count": sum(1 for item in alts_11 if item.get("contacts")),
+                "untested_remaining_candidates": 24 - len(alts_11),
+                "caveat": "Cannot infer that the remaining 13 deduplicated candidates collide or that the task is unreachable.",
+            },
+        },
+    }
+    (OUT_DIR / "exp_lib_1_pre.json").write_text(
+        json.dumps(exp_lib_1_pre, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+    # 4. known_collision_11.json (regression reference)
+    (OUT_DIR / "known_collision_11.json").write_text(
+        json.dumps({
+            "case_id": "exp_lib_1_known_collision_11",
+            "joint_names": joint_names,
+            "start_q": start_q,
+            "source": "retest_igLh3A/alternatives.json (1 main + 10 alternatives out of 24 deduped candidates)",
+            "candidates": alts_11,
+        }, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Wrote 4 fixture files into {OUT_DIR}")
+
+
+if __name__ == "__main__":
+    main()

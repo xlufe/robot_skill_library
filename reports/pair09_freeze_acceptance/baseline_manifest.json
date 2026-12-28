@@ -1,0 +1,115 @@
+{
+  "manifest_version": "pair09_freeze_baseline_v1",
+  "frozen_at": "2026-12-28T10:05:20+08:00",
+  "supersedes_manifest": {
+    "path": "reports/phase3_freeze_acceptance/baseline_manifest.json",
+    "manifest_version": "phase3_freeze_baseline_v1",
+    "sha256": "ae002ff9f394e05af5cb699c586339ef29fb7a7b82e524d3f987f4e53006d6b0"
+  },
+  "repository_paths": {
+    "windows": "D:\\桌面\\mind_workroom\\lib\\robot_skill_library",
+    "wsl_ubuntu_26_04": "/home/xlufe/rll_full/lib/robot_skill_library"
+  },
+  "environment_wsl": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python_version": "3.12.16",
+    "numpy_version": "2.5.5",
+    "mcp_version": "1.30.0",
+    "execution_mode": "offline"
+  },
+  "random_seeds": {
+    "task_id_reference": "tube_rack_to_centrifuge_autonomous_v3",
+    "task_fingerprint": "af16931ae6c27424",
+    "task_seed_reference": 42,
+    "solver_random_seed": 7,
+    "solver_random_seed_source": "common/kinematics/core_3d.py::RANDOM_SEED",
+    "separation_note": "Simulation/task seed 42 (Pair 09 v3 task_fingerprint af16931ae6c27424) is distinct from solver RANDOM_SEED=7 controlling np.random.default_rng(7) inside inverse_kinematics_3d."
+  },
+  "preflight_commands": {
+    "windows_sync_check": "python scripts/sync_wsl.py --check",
+    "wsl_verify_command": "/home/xlufe/rll_full/.venv/bin/python -B -c \"import hashlib, importlib.metadata, json, platform, numpy as np; from pathlib import Path; from common.kinematics.core_3d import RANDOM_SEED; m=json.loads(Path('reports/pair09_freeze_acceptance/baseline_manifest.json').read_text()); bad=[k for k,v in m['files'].items() if hashlib.sha256(Path(k).read_bytes()).hexdigest()!=v['sha256']]; print({'manifest_version':m['manifest_version'],'py':platform.python_version(),'np':np.__version__,'mcp':importlib.metadata.version('mcp'),'seed':RANDOM_SEED,'files':len(m['files']),'hash_mismatches':bad})\"",
+    "wsl_integration_tests": "/home/xlufe/rll_full/.venv/bin/python -B -m unittest tests.integration.test_astra_1226_ik_timeout_diagnostics tests.integration.test_ik_audit_and_mcp_rectification tests.integration.test_pair01_torso_constraints_and_candidates"
+  },
+  "files": {
+    "common/kinematics/core_3d.py": {
+      "sha256": "012c391b4a3210470ca95c334a20934c579512611bb573e25a72ab397ad3cf30",
+      "bytes": 69211,
+      "win_wsl_match": true
+    },
+    "common/kinematics/constraints_3d.py": {
+      "sha256": "cc64744836dc43dbc4db5e46626e6eff0200fbe309a1548afe369ba07a59c083",
+      "bytes": 26904,
+      "win_wsl_match": true
+    },
+    "common/kinematics/skills_3d.py": {
+      "sha256": "7a8266d55d0f9e8a334a6900b1087fd729843224f32cc2e7fd8a31604c210a67",
+      "bytes": 32147,
+      "win_wsl_match": true
+    },
+    "robot_skill_mcp/__main__.py": {
+      "sha256": "ef28519cc2192fcebfed2975ff8b80c8ed4591a354e510ab98012a07346816f0",
+      "bytes": 5967,
+      "win_wsl_match": true
+    },
+    "robot_skill_mcp/service.py": {
+      "sha256": "88ef1fd1a2a11361c5fd32f8e47935f92f45498ec01118afd195528bb931089f",
+      "bytes": 23510,
+      "win_wsl_match": true
+    },
+    "robot_skill_mcp/catalog.py": {
+      "sha256": "727d8e3aa9ab8dd079fd8692a42d1ad22d43725ab60084ce41b632b059672ca9",
+      "bytes": 32421,
+      "win_wsl_match": true
+    },
+    "robot_skill_mcp/codec.py": {
+      "sha256": "2d5e4fc19d9662a721bc5837d39d2f2897b53da64a80ca05c5f6d8e891e2cbf2",
+      "bytes": 11314,
+      "win_wsl_match": true
+    },
+    "robot_skill_mcp/diagnostics.py": {
+      "sha256": "6e3abbaed166ef2a1b8ecdea41a21b4e3da51b32df37ec2581d1ab7c680bc6ef",
+      "bytes": 19918,
+      "win_wsl_match": true
+    },
+    "robot_skill_mcp/replay.py": {
+      "sha256": "a7b6a46fcf0cac6be5654425af1e3c7ab3a04cee45ee2c8d996f5a67edbb474a",
+      "bytes": 15400,
+      "win_wsl_match": true
+    },
+    "robot_skill_mcp/backends.py": {
+      "sha256": "4c79be769a12927f0d66e6c8d92f7e3ef7502b3027a005cc7827fa68d0a228bb",
+      "bytes": 1456,
+      "win_wsl_match": true
+    },
+    "tests/fixtures/astra_1226_170609/ik_28_calls.json": {
+      "sha256": "1a07e3e61fe679f50dd9741bed52eb450105a502c4a5586c7548c08a2fe390cb",
+      "bytes": 105897,
+      "win_wsl_match": true
+    },
+    "tests/integration/test_astra_1226_ik_timeout_diagnostics.py": {
+      "sha256": "cefc01a5da31a4cde56457f8b192812c671be92fb8a8378815aedce097682d98",
+      "bytes": 19952,
+      "win_wsl_match": true
+    },
+    "scripts/build_astra_1226_ik_fixture.py": {
+      "sha256": "fb0f1feb81f9a06cbc562deab2efb534a23c5dc481aa9fddcf219f35f6fc6d9f",
+      "bytes": 8239,
+      "win_wsl_match": true
+    },
+    "scripts/astra_1226_ik_replay.py": {
+      "sha256": "6e96ad7e37d0ebbae32182902aa540916be6f76c72aab6f48f216f979f1e59be",
+      "bytes": 18185,
+      "win_wsl_match": true
+    },
+    "docs/astra_1226_IK超时复现与协议说明.md": {
+      "sha256": "3e8e51abf7ddb8d57abbc94a05786231c8de14f591f3aae24eb5b936d4f82de4",
+      "bytes": 22552,
+      "win_wsl_match": true
+    },
+    "docs/astra_1226_ik_replay_report.json": {
+      "sha256": "28521916e3a42f2df2d063b76677643de2d378059bf85203bc2f08056ec368a5",
+      "bytes": 113686,
+      "win_wsl_match": true
+    }
+  }
+}

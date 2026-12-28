@@ -1,0 +1,399 @@
+{
+  "report_version": "pair09_diff_and_verification_v1",
+  "generated_at": "2026-12-28T10:05:20+08:00",
+  "artifact_roles": {
+    "old_manifest": "reports/phase3_freeze_acceptance/baseline_manifest.json is an immutable historical Phase 3 integrity snapshot (hashes only; cannot restore old source code by itself).",
+    "new_manifest": "reports/pair09_freeze_acceptance/baseline_manifest.json is the active Pair 09 frozen baseline manifest recording current disk SHA-256 values of the 16 agreed baseline files.",
+    "historical_source_code": "Recovering previous file bytes requires git history / backup outside the manifest JSON."
+  },
+  "old_manifest_verification": {
+    "path": "reports/phase3_freeze_acceptance/baseline_manifest.json",
+    "expected_sha256": "ae002ff9f394e05af5cb699c586339ef29fb7a7b82e524d3f987f4e53006d6b0",
+    "actual_sha256_win": "ae002ff9f394e05af5cb699c586339ef29fb7a7b82e524d3f987f4e53006d6b0",
+    "actual_sha256_wsl": "ae002ff9f394e05af5cb699c586339ef29fb7a7b82e524d3f987f4e53006d6b0",
+    "unchanged": true
+  },
+  "baseline_diff_16_files": {
+    "total": 16,
+    "added": 0,
+    "missing": 0,
+    "changed_count": 4,
+    "unchanged_count": 12,
+    "win_wsl_mismatch_count": 0,
+    "changed": [
+      {
+        "path": "common/kinematics/skills_3d.py",
+        "old_sha256": "41d6903f52cee60b0f3966631fe3e633ab719cd8f2f21f418c143ec6c5365d01",
+        "new_sha256": "7a8266d55d0f9e8a334a6900b1087fd729843224f32cc2e7fd8a31604c210a67",
+        "old_bytes": 31805,
+        "new_bytes": 32147
+      },
+      {
+        "path": "robot_skill_mcp/catalog.py",
+        "old_sha256": "8e1f6de9f34c0bac17949c9f9812cfab56e5a5107ee31138629f4fd65627aeb5",
+        "new_sha256": "727d8e3aa9ab8dd079fd8692a42d1ad22d43725ab60084ce41b632b059672ca9",
+        "old_bytes": 31547,
+        "new_bytes": 32421
+      },
+      {
+        "path": "robot_skill_mcp/codec.py",
+        "old_sha256": "330c21b2b1512534f8794400a8555b754a04173a3a8ae6a7a9827abfe02003d2",
+        "new_sha256": "2d5e4fc19d9662a721bc5837d39d2f2897b53da64a80ca05c5f6d8e891e2cbf2",
+        "old_bytes": 11288,
+        "new_bytes": 11314
+      },
+      {
+        "path": "tests/integration/test_astra_1226_ik_timeout_diagnostics.py",
+        "old_sha256": "316d3df97cf1c879d3a6b72f35ac08db02df9afa8ca0ac458452eea0e79f8785",
+        "new_sha256": "cefc01a5da31a4cde56457f8b192812c671be92fb8a8378815aedce097682d98",
+        "old_bytes": 17941,
+        "new_bytes": 19952
+      }
+    ],
+    "unchanged": [
+      "common/kinematics/core_3d.py",
+      "common/kinematics/constraints_3d.py",
+      "robot_skill_mcp/__main__.py",
+      "robot_skill_mcp/service.py",
+      "robot_skill_mcp/diagnostics.py",
+      "robot_skill_mcp/replay.py",
+      "robot_skill_mcp/backends.py",
+      "tests/fixtures/astra_1226_170609/ik_28_calls.json",
+      "scripts/build_astra_1226_ik_fixture.py",
+      "scripts/astra_1226_ik_replay.py",
+      "docs/astra_1226_IK超时复现与协议说明.md",
+      "docs/astra_1226_ik_replay_report.json"
+    ],
+    "core_3d_sha256": "012c391b4a3210470ca95c334a20934c579512611bb573e25a72ab397ad3cf30",
+    "constraints_3d_sha256": "cc64744836dc43dbc4db5e46626e6eff0200fbe309a1548afe369ba07a59c083",
+    "solver_random_seed": 7
+  },
+  "integration_tests_wsl": {
+    "command": "/home/xlufe/rll_full/.venv/bin/python -B -m unittest tests.integration.test_astra_1226_ik_timeout_diagnostics tests.integration.test_ik_audit_and_mcp_rectification tests.integration.test_pair01_torso_constraints_and_candidates",
+    "total": 37,
+    "passed": 37,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_s": 44.026,
+    "status": "OK"
+  },
+  "metadata_audit_offline": {
+    "common.kinematics.forward_kinematics_3d": {
+      "compact": {
+        "serialization": "json.dumps(metadata, ensure_ascii=False | ensure_ascii=True)",
+        "json_chars_ensure_ascii_false": 2906,
+        "json_chars_ensure_ascii_true": 4116,
+        "has_wire_schemas_pose": true,
+        "has_wire_schemas_joint_model": true,
+        "pose_orientation_format": "xyzw unit quaternion [x, y, z, w] (do NOT use 'quaternion')",
+        "joint_origin_quaternion_format": "xyzw unit quaternion [x, y, z, w] (parent link frame -> joint zero frame)",
+        "base_frame_default": "base",
+        "quaternion_order": "xyzw",
+        "robot_model_semantic_has_origin_quat_xyzw": true,
+        "ik_mode_default": null,
+        "ik_mode_semantic_mentions_full_pose": null,
+        "candidate_ranking_weights_keys_documented": null
+      },
+      "full": {
+        "serialization": "json.dumps(metadata, ensure_ascii=False | ensure_ascii=True)",
+        "json_chars_ensure_ascii_false": 7329,
+        "json_chars_ensure_ascii_true": 9954,
+        "has_wire_schemas_pose": true,
+        "has_wire_schemas_joint_model": true,
+        "pose_orientation_format": "xyzw unit quaternion [x, y, z, w] (do NOT use 'quaternion')",
+        "joint_origin_quaternion_format": "xyzw unit quaternion [x, y, z, w] (parent link frame -> joint zero frame)",
+        "base_frame_default": "base",
+        "quaternion_order": "xyzw",
+        "robot_model_semantic_has_origin_quat_xyzw": true,
+        "ik_mode_default": null,
+        "ik_mode_semantic_mentions_full_pose": null,
+        "candidate_ranking_weights_keys_documented": null
+      }
+    },
+    "common.kinematics.inverse_kinematics_3d": {
+      "compact": {
+        "serialization": "json.dumps(metadata, ensure_ascii=False | ensure_ascii=True)",
+        "json_chars_ensure_ascii_false": 10309,
+        "json_chars_ensure_ascii_true": 15624,
+        "has_wire_schemas_pose": true,
+        "has_wire_schemas_joint_model": true,
+        "pose_orientation_format": "xyzw unit quaternion [x, y, z, w] (do NOT use 'quaternion')",
+        "joint_origin_quaternion_format": "xyzw unit quaternion [x, y, z, w] (parent link frame -> joint zero frame)",
+        "base_frame_default": "base",
+        "quaternion_order": "xyzw",
+        "robot_model_semantic_has_origin_quat_xyzw": true,
+        "ik_mode_default": "position",
+        "ik_mode_semantic_mentions_full_pose": true,
+        "candidate_ranking_weights_keys_documented": true
+      },
+      "full": {
+        "serialization": "json.dumps(metadata, ensure_ascii=False | ensure_ascii=True)",
+        "json_chars_ensure_ascii_false": 25475,
+        "json_chars_ensure_ascii_true": 36100,
+        "has_wire_schemas_pose": true,
+        "has_wire_schemas_joint_model": true,
+        "pose_orientation_format": "xyzw unit quaternion [x, y, z, w] (do NOT use 'quaternion')",
+        "joint_origin_quaternion_format": "xyzw unit quaternion [x, y, z, w] (parent link frame -> joint zero frame)",
+        "base_frame_default": "base",
+        "quaternion_order": "xyzw",
+        "robot_model_semantic_has_origin_quat_xyzw": true,
+        "ik_mode_default": "position",
+        "ik_mode_semantic_mentions_full_pose": true,
+        "candidate_ranking_weights_keys_documented": true
+      }
+    }
+  },
+  "pair08_ik_replay_offline": {
+    "source_trace": "runs/deepseek_08_20261228_093000_b2f7ec/results/pair08_deepseek_s42_with_lib/trace.jsonl",
+    "total_ik_calls": 8,
+    "succeeded_calls": 3,
+    "validation_failed_calls": 5,
+    "position_only_converged_calls": 2,
+    "full_pose_converged_calls": 1,
+    "all_status_and_error_match": true,
+    "max_joint_abs_diff_across_converged": 0.0,
+    "rows": [
+      {
+        "seq": 36,
+        "requested_mode": "position (default)",
+        "e2e_ms": 0.52,
+        "before": {
+          "mcp_result_status": "failed",
+          "error_code": "VALIDATION_ERROR",
+          "failure_category": "input_error",
+          "ik_status": null,
+          "converged": null,
+          "position_error_m": null,
+          "orientation_error_rad": null,
+          "pose_reachable": null
+        },
+        "after": {
+          "mcp_result_status": "failed",
+          "error_code": "VALIDATION_ERROR",
+          "failure_category": "input_error",
+          "error_hint": null,
+          "ik_status": null,
+          "converged": null,
+          "convergence_scope": null,
+          "position_error_m": null,
+          "orientation_error_rad": null,
+          "pose_reachable": null,
+          "outcome_category": "input_error"
+        },
+        "joint_positions_max_abs_diff": null,
+        "status_and_error_match": true
+      },
+      {
+        "seq": 41,
+        "requested_mode": "position (default)",
+        "e2e_ms": 0.44,
+        "before": {
+          "mcp_result_status": "failed",
+          "error_code": "VALIDATION_ERROR",
+          "failure_category": "input_error",
+          "ik_status": null,
+          "converged": null,
+          "position_error_m": null,
+          "orientation_error_rad": null,
+          "pose_reachable": null
+        },
+        "after": {
+          "mcp_result_status": "failed",
+          "error_code": "VALIDATION_ERROR",
+          "failure_category": "input_error",
+          "error_hint": null,
+          "ik_status": null,
+          "converged": null,
+          "convergence_scope": null,
+          "position_error_m": null,
+          "orientation_error_rad": null,
+          "pose_reachable": null,
+          "outcome_category": "input_error"
+        },
+        "joint_positions_max_abs_diff": null,
+        "status_and_error_match": true
+      },
+      {
+        "seq": 46,
+        "requested_mode": "position (default)",
+        "e2e_ms": 1.2,
+        "before": {
+          "mcp_result_status": "failed",
+          "error_code": "VALIDATION_ERROR",
+          "failure_category": "input_error",
+          "ik_status": null,
+          "converged": null,
+          "position_error_m": null,
+          "orientation_error_rad": null,
+          "pose_reachable": null
+        },
+        "after": {
+          "mcp_result_status": "failed",
+          "error_code": "VALIDATION_ERROR",
+          "failure_category": "input_error",
+          "error_hint": "Pose uses 'orientation' (4-element xyzw quaternion [x, y, z, w]), not 'quaternion'.",
+          "ik_status": null,
+          "converged": null,
+          "convergence_scope": null,
+          "position_error_m": null,
+          "orientation_error_rad": null,
+          "pose_reachable": null,
+          "outcome_category": "input_error"
+        },
+        "joint_positions_max_abs_diff": null,
+        "status_and_error_match": true
+      },
+      {
+        "seq": 51,
+        "requested_mode": "position (default)",
+        "e2e_ms": 2.46,
+        "before": {
+          "mcp_result_status": "failed",
+          "error_code": "VALIDATION_ERROR",
+          "failure_category": "input_error",
+          "ik_status": null,
+          "converged": null,
+          "position_error_m": null,
+          "orientation_error_rad": null,
+          "pose_reachable": null
+        },
+        "after": {
+          "mcp_result_status": "failed",
+          "error_code": "VALIDATION_ERROR",
+          "failure_category": "input_error",
+          "error_hint": null,
+          "ik_status": null,
+          "converged": null,
+          "convergence_scope": null,
+          "position_error_m": null,
+          "orientation_error_rad": null,
+          "pose_reachable": null,
+          "outcome_category": "input_error"
+        },
+        "joint_positions_max_abs_diff": null,
+        "status_and_error_match": true
+      },
+      {
+        "seq": 56,
+        "requested_mode": "position (default)",
+        "e2e_ms": 1072.34,
+        "before": {
+          "mcp_result_status": "success",
+          "error_code": null,
+          "failure_category": null,
+          "ik_status": "CONVERGED",
+          "converged": true,
+          "position_error_m": 1.0170056934393424e-06,
+          "orientation_error_rad": 2.907947333149809,
+          "pose_reachable": null
+        },
+        "after": {
+          "mcp_result_status": "success",
+          "error_code": null,
+          "failure_category": null,
+          "error_hint": null,
+          "ik_status": "CONVERGED",
+          "converged": true,
+          "convergence_scope": "position_only_converged",
+          "position_error_m": 1.0170056934393424e-06,
+          "orientation_error_rad": 2.907947333149809,
+          "pose_reachable": null,
+          "outcome_category": "converged"
+        },
+        "joint_positions_max_abs_diff": 0.0,
+        "status_and_error_match": true
+      },
+      {
+        "seq": 61,
+        "requested_mode": "position (default)",
+        "e2e_ms": 1409.84,
+        "before": {
+          "mcp_result_status": "success",
+          "error_code": null,
+          "failure_category": null,
+          "ik_status": "CONVERGED",
+          "converged": true,
+          "position_error_m": 1.0170056934393424e-06,
+          "orientation_error_rad": 2.522071348746723,
+          "pose_reachable": null
+        },
+        "after": {
+          "mcp_result_status": "success",
+          "error_code": null,
+          "failure_category": null,
+          "error_hint": null,
+          "ik_status": "CONVERGED",
+          "converged": true,
+          "convergence_scope": "position_only_converged",
+          "position_error_m": 1.0170056934393424e-06,
+          "orientation_error_rad": 2.522071348746723,
+          "pose_reachable": null,
+          "outcome_category": "converged"
+        },
+        "joint_positions_max_abs_diff": 0.0,
+        "status_and_error_match": true
+      },
+      {
+        "seq": 71,
+        "requested_mode": "full_pose",
+        "e2e_ms": 6907.86,
+        "before": {
+          "mcp_result_status": "success",
+          "error_code": null,
+          "failure_category": null,
+          "ik_status": "CONVERGED",
+          "converged": true,
+          "position_error_m": 1.297539573031546e-05,
+          "orientation_error_rad": 2.7341772623626713e-05,
+          "pose_reachable": true
+        },
+        "after": {
+          "mcp_result_status": "success",
+          "error_code": null,
+          "failure_category": null,
+          "error_hint": null,
+          "ik_status": "CONVERGED",
+          "converged": true,
+          "convergence_scope": "full_pose_converged",
+          "position_error_m": 1.297539573031546e-05,
+          "orientation_error_rad": 2.7341772623626713e-05,
+          "pose_reachable": true,
+          "outcome_category": "converged"
+        },
+        "joint_positions_max_abs_diff": 0.0,
+        "status_and_error_match": true
+      },
+      {
+        "seq": 76,
+        "requested_mode": "full_pose",
+        "e2e_ms": 1.86,
+        "before": {
+          "mcp_result_status": "failed",
+          "error_code": "VALIDATION_ERROR",
+          "failure_category": "input_error",
+          "ik_status": null,
+          "converged": null,
+          "position_error_m": null,
+          "orientation_error_rad": null,
+          "pose_reachable": null
+        },
+        "after": {
+          "mcp_result_status": "failed",
+          "error_code": "VALIDATION_ERROR",
+          "failure_category": "input_error",
+          "error_hint": null,
+          "ik_status": null,
+          "converged": null,
+          "convergence_scope": null,
+          "position_error_m": null,
+          "orientation_error_rad": null,
+          "pose_reachable": null,
+          "outcome_category": "input_error"
+        },
+        "joint_positions_max_abs_diff": null,
+        "status_and_error_match": true
+      }
+    ]
+  }
+}
